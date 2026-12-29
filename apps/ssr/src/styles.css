@@ -1,0 +1,12 @@
+/* Only the overrides under test. Hieno needs no stylesheet import here. */
+.token-override {
+  --hn-color-action: rgb(0, 100, 0);
+}
+
+.property-override {
+  --hn-button-background: rgb(0, 0, 100);
+}
+
+.class-override {
+  background-color: rgb(100, 0, 0);
+}
