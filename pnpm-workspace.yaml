@@ -40,6 +40,7 @@ catalog:
   '@nx/workspace': 24.2.1
   '@playwright/test': 1.66.1
   '@spartan-ng/brain': 1.11.3
+  '@storybook/addon-a11y': 11.1.2
   '@storybook/addon-docs': 11.1.2
   '@storybook/addon-vitest': 11.1.2
   '@storybook/angular-vite': 11.1.2
@@ -57,7 +58,9 @@ catalog:
   nx: 24.2.1
   playwright: 1.66.1
   prettier: 3.10.3
+  remark-gfm: 4.0.1
   rxjs: 7.8.2
+  storybook-addon-pseudo-states: 11.1.2
   storybook: 11.1.2
   style-dictionary: 5.8.1
   tslib: 2.9.1

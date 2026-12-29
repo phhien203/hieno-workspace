@@ -3,6 +3,11 @@
   "compilerOptions": {
     "types": ["node"]
   },
-  "include": ["vitest.config.ts", "test-setup.ts", "*/*.ts"],
+  "include": [
+    "vitest.config.ts",
+    "playwright.config.ts",
+    "test-setup.ts",
+    "*/*.ts"
+  ],
   "exclude": ["**/*.stories.ts"]
 }

@@ -10,5 +10,5 @@
     "compilationMode": "partial"
   },
   "include": ["*/*.ts"],
-  "exclude": ["**/*.spec.ts", "**/*.stories.ts"]
+  "exclude": ["**/*.spec.ts", "**/*.stories.ts", "e2e"]
 }

@@ -10,6 +10,8 @@
     "typecheck": "nx run-many -t typecheck",
     "test": "nx run-many -t test",
     "test-storybook": "nx run-many -t test-storybook",
+    "test-visual": "nx run-many -t test-visual",
+    "update-visual": "nx run-many -t update-visual",
     "e2e": "nx run-many -t e2e",
     "format": "nx format:write --all",
     "format:check": "nx format:check --all",

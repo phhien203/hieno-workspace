@@ -6,6 +6,23 @@ import type { Preview } from '@storybook/angular-vite'
 
 const preview: Preview = {
   tags: ['autodocs'],
+  parameters: {
+    a11y: {
+      // A violation fails the story test.
+      test: 'error',
+      options: {
+        runOnly: [
+          'wcag2a',
+          'wcag2aa',
+          'wcag21a',
+          'wcag21aa',
+          'wcag22aa',
+          'best-practice',
+        ],
+      },
+    },
+    docs: { canvas: { sourceState: 'shown' } },
+  },
 }
 
 export default preview

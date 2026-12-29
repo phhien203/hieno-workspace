@@ -1,0 +1,27 @@
+import { defineConfig } from '@playwright/test'
+
+const url = 'http://localhost:6100'
+
+// Run this with `pnpm test-visual`, which uses the same container as CI.
+export default defineConfig({
+  testDir: 'e2e',
+  testMatch: '*.e2e.ts',
+  outputDir: 'test-output/results',
+  fullyParallel: true,
+  forbidOnly: Boolean(process.env['CI']),
+  // A story without a baseline fails, and does not create one.
+  updateSnapshots: 'none',
+  snapshotPathTemplate: 'e2e/baselines/{arg}{ext}',
+  // The default tolerance (0.2) misses small changes to pale colours.
+  expect: { toHaveScreenshot: { threshold: 0.02 } },
+  reporter: [
+    ['list'],
+    ['html', { open: 'never', outputFolder: 'test-output/report' }],
+  ],
+  use: { baseURL: url, viewport: { width: 900, height: 300 } },
+  webServer: {
+    command:
+      'node_modules/.bin/vite preview --outDir dist-storybook --host 127.0.0.1 --port 6100 --strictPort',
+    url,
+  },
+})
