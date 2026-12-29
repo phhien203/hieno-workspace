@@ -2,10 +2,12 @@ import {
   ChangeDetectionStrategy,
   Component,
   Directive,
+  type Signal,
   ViewEncapsulation,
   computed,
   contentChild,
   effect,
+  forwardRef,
   inject,
   input,
 } from '@angular/core'
@@ -22,6 +24,18 @@ import {
 export type HnHelperTextVariant = 'success'
 
 let nextId = 0
+
+/**
+ * What `hn-field-error` shows the error of: a field, or a group of options.
+ *
+ * @internal
+ */
+export abstract class HnErrorSource {
+  /** Whether it is time to show the error. */
+  abstract readonly isErrorShown: Signal<boolean>
+  /** The first error, as its kind and details. */
+  abstract readonly firstError: Signal<[string, unknown] | undefined>
+}
 
 /**
  * Holds one form control with its label, helper text and error, and links them for
@@ -42,14 +56,27 @@ let nextId = 0
   ],
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [
+    { provide: HnErrorSource, useExisting: forwardRef(() => HnField) },
+  ],
   hostDirectives: [BrnField],
   host: { class: 'hn-field' },
 })
-export class HnField {
+export class HnField implements HnErrorSource {
   private readonly brain = inject(BrnField)
   private readonly formField = contentChild(FORM_FIELD, { descendants: true })
 
-  /** @internal The first error of the control, as its kind and details. */
+  private readonly label = contentChild(BrnLabel, { descendants: true })
+
+  /** @internal The id of the label, for groups inside the field. */
+  readonly labelId = computed(() => this.label()?.id())
+
+  /** @internal */
+  readonly isErrorShown = computed(
+    () => this.brain.controlState()?.spartanInvalid ?? false,
+  )
+
+  /** @internal */
   readonly firstError = computed((): [string, unknown] | undefined => {
     // Brain keeps only the last Signal Forms error of each kind.
     const error = this.formField()?.errors()[0]
@@ -72,8 +99,19 @@ export class HnField {
 export class HnLabel {}
 
 /**
- * Text that describes the control in the same `hn-field`. Screen readers announce it
- * when it changes.
+ * The name of a `hnFieldset` or `hnSelectionGroup`. It is the first element inside it.
+ *
+ * @import import { HnLegend } from '@hieno/angular/field'
+ */
+@Directive({
+  selector: 'legend[hnLegend]',
+  host: { class: 'hn-legend' },
+})
+export class HnLegend {}
+
+/**
+ * Text that describes the control in the same `hn-field`, or the group or fieldset that
+ * it is in. Screen readers announce it when it changes.
  *
  * @import import { HnHelperText } from '@hieno/angular/field'
  */
@@ -107,8 +145,9 @@ export class HnHelperText {
 }
 
 /**
- * The error of the control in the same `hn-field`. It appears after the person leaves
- * the control or submits the form, and screen readers announce it.
+ * The error of the control in the same `hn-field`, or of the `hnSelectionGroup` that it is
+ * in. It appears after the person leaves the control or submits the form, and screen
+ * readers announce it.
  *
  * It shows the message of the form, or else a built-in text. Content inside the element
  * replaces both.
@@ -120,7 +159,7 @@ export class HnHelperText {
   // Screen readers announce changes inside a live region, so the element itself is
   // always present.
   template: `
-    @if (isShown()) {
+    @if (source.isErrorShown()) {
       <span class="hn-field-error-message"
         ><ng-content>{{ message() }}</ng-content></span
       >
@@ -136,8 +175,7 @@ export class HnHelperText {
   },
 })
 export class HnFieldError {
-  private readonly field = inject(HnField)
-  private readonly brain = inject(BrnField)
+  protected readonly source = inject(HnErrorSource)
   private readonly sharedTexts = inject(HN_FIELD_ERROR_TEXTS)
 
   /** The native `id`. The field links it to the control while there is an error. */
@@ -146,11 +184,8 @@ export class HnFieldError {
   /** Built-in texts to replace in this field. The others stay the same. */
   readonly texts = input<Partial<HnFieldErrorTexts>>({})
 
-  protected readonly isShown = computed(
-    () => this.brain.controlState()?.spartanInvalid ?? false,
-  )
   protected readonly message = computed(() => {
-    const [kind, details] = this.field.firstError() ?? ['invalid', null]
+    const [kind, details] = this.source.firstError() ?? ['invalid', null]
     return fieldErrorText(kind, details, {
       ...this.sharedTexts(),
       ...this.texts(),
@@ -160,7 +195,7 @@ export class HnFieldError {
   constructor() {
     const links = inject(BrnFieldA11yService)
     effect((onCleanup) => {
-      if (!this.isShown()) return
+      if (!this.source.isErrorShown()) return
       const id = this.id()
       links.registerError(id)
       onCleanup(() => links.unregisterError(id))

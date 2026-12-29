@@ -1,4 +1,3 @@
-import type { Type } from '@angular/core'
 import {
   type Meta,
   type StoryObj,
@@ -11,6 +10,7 @@ import {
   HnHelperText,
   HnLabel,
 } from '@hieno/angular/field'
+import { description, example } from '../.storybook/example'
 import { ContactForm } from './examples/contact-form'
 import contactFormSource from './examples/contact-form.ts?raw'
 import { EmailField } from './examples/email-field'
@@ -40,22 +40,6 @@ const meta: Meta<HnInput> = {
 export default meta
 
 type Story = StoryObj<HnInput>
-
-// An example with a form is a component of its own, and its file is the example code.
-function example(component: Type<unknown>, code: string): Story {
-  return {
-    decorators: [moduleMetadata({ imports: [component] })],
-    parameters: { docs: { source: { code, language: 'ts' } } },
-  }
-}
-
-/** The text that `aria-describedby` points to, in the order of the ids. */
-function description(input: HTMLElement) {
-  return (input.getAttribute('aria-describedby') ?? '')
-    .split(' ')
-    .map((id) => document.getElementById(id)?.textContent?.trim())
-    .join(' ')
-}
 
 /** A label, a native input and helper text. The field links them. */
 export const Default: Story = {
