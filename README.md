@@ -22,6 +22,15 @@
 - Third-party versions live in the `catalog` in `pnpm-workspace.yaml`; every `package.json` refers to them with `catalog:`. `pnpm add` does this automatically.
 - Nx generators write versions directly into `package.json`. After `nx add` or `nx g`, run `pnpm deps:pin && pnpm install`.
 
+### How packages find each other
+
+Packages in `libs/*` and `apps/*` import each other through pnpm links, not through `paths` in `tsconfig.base.json`:
+
+- Declare every `@hieno/*` import in the importing package's `package.json` with `workspace:^`. Angular libraries declare it in `peerDependencies`, as ng-packagr requires.
+- Each library's `exports` points to its built output.
+- Nx generators add `paths` to `tsconfig.base.json`. Remove them after generating a library.
+- Do not enable `composite` in `tsconfig.base.json`. Angular does not support TypeScript project references, and Nx would then block its Angular generators.
+
 ## Run tasks
 
 To run tasks with Nx use:
