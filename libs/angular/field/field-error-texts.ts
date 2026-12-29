@@ -9,6 +9,10 @@ export interface HnFieldErrorTexts {
   readonly minLength: (length: number) => string
   readonly maxLength: (length: number) => string
   readonly pattern: string
+  /** `example` is a date in the format of the app. */
+  readonly date: (example: string) => string
+  readonly time: string
+  readonly phone: string
   /** Every other error. */
   readonly invalid: string
 }
@@ -24,6 +28,9 @@ const ENGLISH: HnFieldErrorTexts = {
   minLength: (length) => `Enter at least ${characters(length)}`,
   maxLength: (length) => `Enter at most ${characters(length)}`,
   pattern: 'Enter the value in the requested format',
+  date: (example) => `Enter a date, such as ${example}`,
+  time: 'Enter a time, such as 14:30',
+  phone: 'Enter a phone number, such as +358 40 123 4567',
   invalid: 'Check this field',
 }
 
@@ -71,7 +78,13 @@ export function fieldErrorText(
     case 'required':
     case 'email':
     case 'pattern':
+    case 'time':
+    case 'phone':
       return texts[kind]
+    case 'date': {
+      const { example } = values
+      return typeof example === 'string' ? texts.date(example) : texts.invalid
+    }
     case 'min':
       return withLimit(texts.min, values['min'])
     case 'max':

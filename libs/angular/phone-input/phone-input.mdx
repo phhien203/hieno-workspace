@@ -1,0 +1,83 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './phone-input.stories'
+
+<Meta of={Stories} />
+
+# Phone Input
+
+A phone input collects a phone number. It is a native `<input type="tel">`, so phones show a number pad and browsers can fill it in.
+
+```ts
+import {
+  HnField,
+  HnFieldError,
+  HnHelperText,
+  HnLabel,
+} from '@hieno/angular/field'
+import { HnPhoneInput } from '@hieno/angular/phone-input'
+```
+
+<Canvas of={Stories.Default} />
+
+## Value
+
+The form gets the number without spaces, hyphens, brackets and other separators. The text on the screen stays as people wrote it, because they group digits in the way that they remember them.
+
+| People type          | The form gets                        |
+| -------------------- | ------------------------------------ |
+| `050 123 4567`       | `0501234567`                         |
+| `+358 (0)50-1234567` | `+3580501234567`                     |
+| `call me`            | An empty text, and the error `phone` |
+
+A number has 3 to 15 digits, with an optional `+` before them. The input does not check that the number exists, and does not add or change a country code. If you need one, ask for it in the helper text.
+
+## API
+
+The input keeps the API of [Text Input](?path=/docs/components-text-input--docs) and its native attributes. For the number of another person, set `autocomplete="off"`. Without a form, bind the number with `[(value)]`.
+
+## Forms
+
+<Canvas of={Stories.Invalid} />
+<Canvas of={Stories.ReactiveForms} />
+
+While people have written something that is not a phone number, the value is empty and the control has the error `phone`. Replace its text as `phone` in [the built-in texts](?path=/docs/components-text-input--docs).
+
+## States
+
+<Canvas of={Stories.Hover} />
+<Canvas of={Stories.Focus} />
+<Canvas of={Stories.Disabled} />
+<Canvas of={Stories.ReadOnly} />
+<Canvas of={Stories.Success} />
+
+## Long texts and right to left
+
+<Canvas of={Stories.LongTexts} />
+<Canvas of={Stories.RightToLeft} />
+
+The number runs from left to right in every language, and the text starts at the same side as other inputs.
+
+## Accessibility
+
+- **Keyboard:** the same as a native input.
+- **Autocomplete:** the input has `autocomplete="tel"`, so that people do not have to type their own number (WCAG 1.3.5).
+- **Errors:** people can use any usual separator, so few numbers give an error.
+- **Target size:** the input is at least 56 pixels high.
+- **Motion:** there are no transitions or animations.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+A phone input uses the custom properties of [Text Input](?path=/docs/components-text-input--docs). Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+## Differences from HDS
+
+Compared with PhoneInput in `hds-react` 6.0.10. The size, the spacing and the use of colour are the same. The [differences of Text Input](?path=/docs/components-text-input--docs) apply here too, and also these:
+
+| HDS                       | Hieno                                      | Reason                                    |
+| ------------------------- | ------------------------------------------ | ----------------------------------------- |
+| The form gets the text    | The form gets only the digits and `+`      | The same number always has the same value |
+| The app checks the number | A text that cannot be a number is an error | Every form behaves in the same way        |
+| No autocomplete           | `autocomplete="tel"`                       | People do not have to type their number   |
+| The direction of the page | Always from left to right                  | `+` stays before the number               |

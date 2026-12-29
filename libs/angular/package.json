@@ -14,8 +14,8 @@
     "./input": "./input/index.ts",
     "./number-input": "./number-input/index.ts",
     "./password-input": "./password-input/index.ts",
+    "./phone-input": "./phone-input/index.ts",
     "./radio-button": "./radio-button/index.ts",
-    "./selection-group": "./selection-group/index.ts",
     "./switch": "./switch/index.ts",
     "./textarea": "./textarea/index.ts"
   },

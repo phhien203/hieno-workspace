@@ -32,6 +32,11 @@ export function hnErrorDetails(
   return [error.kind, 'context' in error ? error.context : error]
 }
 
+/** Reactive Forms keeps the whole error of the control itself, with its kind. */
+function isParseError([kind, details]: [string, unknown]): boolean {
+  return (Object(details) as { kind?: unknown }).kind === kind
+}
+
 /**
  * What `hn-field-error` shows the error of: a field, or a group of options.
  *
@@ -85,11 +90,16 @@ export class HnField implements HnErrorSource {
 
   /** @internal */
   readonly firstError = computed((): [string, unknown] | undefined => {
+    // A text that is not understood also leaves the value empty. People should read what
+    // is wrong with the text, not that it is missing.
+    // In Signal Forms, only an error of the control itself has a `formField`.
     // Brain keeps only the last Signal Forms error of each kind.
-    const error = this.formField()?.errors()[0]
+    const fieldErrors = this.formField()?.errors() ?? []
+    const error = fieldErrors.find((error) => error.formField) ?? fieldErrors[0]
     if (error) return hnErrorDetails(error)
 
-    return Object.entries(this.brain.errors() ?? {})[0]
+    const errors = Object.entries(this.brain.errors() ?? {})
+    return errors.find(isParseError) ?? errors[0]
   })
 }
 

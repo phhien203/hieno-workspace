@@ -1,0 +1,10 @@
+/*
+ * Contract:
+ *   .hn-phone-input   an .hn-input with type="tel" and dir="ltr", see input.css
+ */
+@layer hieno {
+  /* The number runs from left to right, but starts on the same side as other fields. */
+  [dir='rtl'] .hn-phone-input {
+    text-align: end;
+  }
+}
