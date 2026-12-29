@@ -76,14 +76,14 @@ Use Node.js 24 and pnpm, then run `pnpm install`.
 
 ### Test a component
 
-Every component has these checks. `libs/angular/button` is the example to follow.
+Every component has these checks. `libs/angular/button` is the example to follow, and `libs/angular/input` for form controls.
 
 - **Unit tests**, in `<name>.spec.ts`, cover inputs, outputs, state and the attributes that `@hieno/styles` depends on.
 - **Stories** cover every variant, size and state. Show hover, focus and active with `parameters: { pseudo: { hover: true } }`. `pnpm test-storybook` runs each story with its `play` function and axe. A violation of the WCAG 2.2 AA or best-practice rules fails.
 - **Visual baselines**, in `libs/angular/e2e/baselines`, exist for every story. After an intended change, run `pnpm update-visual`, look at the changed images and commit them. When CI fails, its `visual-report` artifact shows the differences.
 - **Browser tests**, in `libs/angular/e2e/<name>.e2e.ts`, cover what a story cannot do: a real pointer, forced colours and reduced motion. `pnpm test-visual` runs them too.
 
-Write the template of a story in full, without `${}`. Storybook derives the example code from it and shows a warning sign when it cannot. The `@import` tag of a component sets the import in that code.
+Write the template of a story in full, without `${}`. Storybook derives the example code from it and shows a warning sign when it cannot. An example that needs a class, such as a form, is a component in `<name>/examples`; the story shows its file as the example code. The `@import` tag of a component sets the import in that code.
 
 #### Keyboard tests
 
@@ -120,6 +120,7 @@ Packages in `libs/*` and `apps/*` import each other through pnpm links, not thro
 - `@hieno/tokens` and `@hieno/styles` point `exports` to their built output.
 - `@hieno/angular` points `exports` to its TypeScript entry points, which `@angular/build:library` compiles. `publishConfig.directory` makes pnpm link other packages to `libs/angular/dist`, so they use the built package.
 - To add a component, create `libs/styles/src/<name>.css` and `libs/angular/<name>/index.ts`, and add each to `exports` in its package's `package.json`.
+- Do not use backticks in the CSS of `@hieno/styles`, not even in comments. The story tests put the CSS in a template literal without escaping it, and then fail with a syntax error.
 - To add a token, edit `libs/tokens/src/tokens.json`. Components use Role Tokens only. Add each new colour role to the pairs in `libs/tokens/contrast.spec.js`.
 - When work on a component starts or ends, update `libs/angular/.storybook/status/components.ts`.
 - Nx generators add `paths` to `tsconfig.base.json`. Remove them after generating a library.
