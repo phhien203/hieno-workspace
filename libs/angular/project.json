@@ -59,20 +59,19 @@
       "options": { "cwd": "{projectRoot}" }
     },
     "test-visual": {
-      "command": "node ../../tools/playwright-container.mjs",
+      "command": "playwright test",
       "cache": true,
       "dependsOn": ["build-storybook"],
       "inputs": [
         "default",
         "^production",
         "{workspaceRoot}/LICENSE",
-        "{workspaceRoot}/THIRD_PARTY_NOTICES.md",
-        "{workspaceRoot}/tools/playwright-container.mjs"
+        "{workspaceRoot}/THIRD_PARTY_NOTICES.md"
       ],
       "options": { "cwd": "{projectRoot}" }
     },
     "update-visual": {
-      "command": "node ../../tools/playwright-container.mjs visual --update-snapshots=changed",
+      "command": "playwright test visual --grep \"looks the same\" --update-snapshots=changed",
       "dependsOn": ["build-storybook"],
       "options": { "cwd": "{projectRoot}" }
     }

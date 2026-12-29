@@ -2,7 +2,8 @@ import { defineConfig } from '@playwright/test'
 
 const url = 'http://localhost:6100'
 
-// Run this with `pnpm test-visual`, which uses the same container as CI.
+// The baselines are made on the GitHub runner that checks them, because fonts render
+// differently on other systems. The workflow "Update visual baselines" makes them.
 export default defineConfig({
   testDir: 'e2e',
   testMatch: '*.e2e.ts',

@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  # The workflow that updates the baselines starts CI for its commit.
+  workflow_dispatch:
 
 permissions:
   contents: read

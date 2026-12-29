@@ -1,0 +1,47 @@
+name: Update visual baselines
+
+# Start this by hand after an intended change to the appearance. It makes the baselines on
+# the same runner as CI, and commits them to the branch that it runs on.
+on:
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+
+env:
+  NX_DAEMON: 'false'
+
+jobs:
+  update:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @hieno/angular exec playwright install --with-deps --only-shell chromium
+      - run: pnpm update-visual
+      - name: Commit the changed baselines
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add libs/angular/e2e/baselines
+          if git diff --cached --quiet; then
+            echo 'The baselines did not change.' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git diff --cached --stat >> "$GITHUB_STEP_SUMMARY"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'test: update visual baselines'
+          git push origin "HEAD:$GITHUB_REF_NAME"
+          # A push with this token does not start other workflows.
+          gh workflow run ci.yml --ref "$GITHUB_REF_NAME"

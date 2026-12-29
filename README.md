@@ -51,22 +51,22 @@ The build command also builds the packages that Storybook needs. The repository 
 
 Use Node.js 24 and pnpm, then run `pnpm install`.
 
-| Command                            | What it does                                                         |
-| ---------------------------------- | -------------------------------------------------------------------- |
-| `pnpm lint`                        | Run ESLint in every project                                          |
-| `pnpm typecheck`                   | Type-check tests, stories and configuration                          |
-| `pnpm test`                        | Run unit tests                                                       |
-| `pnpm test-storybook`              | Run story tests in Chromium                                          |
-| `pnpm test-visual`                 | Compare every story with its baseline, in a container (needs Docker) |
-| `pnpm update-visual`               | Update the baselines, in the same container                          |
-| `pnpm e2e`                         | Test the SSR app against the built packages                          |
-| `pnpm build`                       | Build every project                                                  |
-| `pnpm build-storybook`             | Build Storybook into `libs/angular/dist-storybook`                   |
-| `pnpm nx storybook @hieno/angular` | Start Storybook                                                      |
-| `pnpm output:check`                | Check built output for protected assets, fonts, notices and Brain    |
-| `pnpm format`                      | Format the workspace with Prettier                                   |
-| `pnpm deps:check`                  | Fail if a dependency is not in the catalog, or not exact             |
-| `pnpm deps:pin`                    | Move dependencies into the catalog at installed versions             |
+| Command                            | What it does                                                      |
+| ---------------------------------- | ----------------------------------------------------------------- |
+| `pnpm lint`                        | Run ESLint in every project                                       |
+| `pnpm typecheck`                   | Type-check tests, stories and configuration                       |
+| `pnpm test`                        | Run unit tests                                                    |
+| `pnpm test-storybook`              | Run story tests in Chromium                                       |
+| `pnpm test-visual`                 | Run browser tests, and compare every story with its baseline      |
+| `pnpm update-visual`               | Update the baselines on this computer; see below                  |
+| `pnpm e2e`                         | Test the SSR app against the built packages                       |
+| `pnpm build`                       | Build every project                                               |
+| `pnpm build-storybook`             | Build Storybook into `libs/angular/dist-storybook`                |
+| `pnpm nx storybook @hieno/angular` | Start Storybook                                                   |
+| `pnpm output:check`                | Check built output for protected assets, fonts, notices and Brain |
+| `pnpm format`                      | Format the workspace with Prettier                                |
+| `pnpm deps:check`                  | Fail if a dependency is not in the catalog, or not exact          |
+| `pnpm deps:pin`                    | Move dependencies into the catalog at installed versions          |
 
 - Story and SSR tests need Chromium once per Playwright version: `pnpm --filter @hieno/angular exec playwright install --only-shell chromium`.
 - **pre-commit** runs ESLint and Prettier on staged files, and `deps:check` when a `package.json` or `pnpm-workspace.yaml` is staged.
@@ -80,7 +80,7 @@ Every component has these checks. `libs/angular/button` is the example to follow
 
 - **Unit tests**, in `<name>.spec.ts`, cover inputs, outputs, state and the attributes that `@hieno/styles` depends on.
 - **Stories** cover every variant, size and state. Show hover, focus and active with `parameters: { pseudo: { hover: true } }`. `pnpm test-storybook` runs each story with its `play` function and axe. A violation of the WCAG 2.2 AA or best-practice rules fails.
-- **Visual baselines**, in `libs/angular/e2e/baselines`, exist for every story. After an intended change, run `pnpm update-visual`, look at the changed images and commit them. When CI fails, its `visual-report` artifact shows the differences.
+- **Visual baselines**, in `libs/angular/e2e/baselines`, exist for every story. After an intended change, push it and run `gh workflow run update-visual.yml --ref <branch>`, or start **Update visual baselines** on the Actions page. It commits the new images to that branch and starts CI. Pull the commit and look at the images. Fonts can render differently on your computer, so `pnpm test-visual` may report differences there that CI does not, and images from `pnpm update-visual` may not match CI. When CI fails, its `visual-report` artifact shows the differences.
 - **Browser tests**, in `libs/angular/e2e/<name>.e2e.ts`, cover what a story cannot do: a real pointer, forced colours and reduced motion. `pnpm test-visual` runs them too.
 
 Write the template of a story in full, without `${}`. Storybook derives the example code from it and shows a warning sign when it cannot. An example that needs a class, such as a form, is a component in `<name>/examples`; the story shows its file as the example code. The `@import` tag of a component sets the import in that code.
