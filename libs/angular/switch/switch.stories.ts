@@ -9,7 +9,9 @@ import { description, example } from '../.storybook/example'
 import { NotificationSetting } from './examples/notification-setting'
 import notificationSettingSource from './examples/notification-setting.ts?raw'
 import { ReactiveSwitch } from './examples/reactive-switch'
+import { TwoStepLogin } from './examples/two-step-login'
 import reactiveSwitchSource from './examples/reactive-switch.ts?raw'
+import twoStepLoginSource from './examples/two-step-login.ts?raw'
 import { HnSwitch } from './switch'
 
 const meta: Meta<HnSwitch> = {
@@ -137,16 +139,18 @@ export const Disabled: Story = {
   },
 }
 
-/** The state `aria-invalid`, for the rare setting that a form does not accept. */
+/** For the rare setting that a form does not accept. The error says why. */
 export const Invalid: Story = {
-  render: () => ({
-    template: `<hn-field>
-  <label hnLabel>Two-step login</label>
-  <input type="checkbox" hnSwitch aria-invalid="true" />
-</hn-field>`,
-  }),
+  ...example(TwoStepLogin, twoStepLoginSource),
+  render: () => ({ template: `<app-two-step-login />` }),
   play: async ({ canvasElement }) => {
-    await expect(within(canvasElement).getByRole('switch')).toBeInvalid()
+    const canvas = within(canvasElement)
+    await userEvent.tab()
+    await userEvent.tab()
+    await expect(
+      await canvas.findByText('Administrators have to use two-step login'),
+    ).toBeVisible()
+    await expect(canvas.getByRole('switch')).toBeInvalid()
   },
 }
 

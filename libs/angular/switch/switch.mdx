@@ -60,7 +60,7 @@ HTML has no read-only checkbox. The `readonly()` rule has no effect, so use `dis
 - **Name:** screen readers say the label, "switch", and "on" or "off". The label names the setting and stays the same in both states, so do not write "Turn on notifications".
 - **Immediate effect:** do not move focus or open a new page when people press a switch.
 - **When saving fails:** set the switch back and explain why, for example in the helper text, which is a live region.
-- **More than colour:** the position and the icon show the state.
+- **More than colour:** the position and the icon show the state. An invalid switch has only a red edge, so always show an error text with `hn-field-error`.
 - **Target size:** the switch is 56 by 32 pixels, and the label is part of the target.
 - **Motion:** there are no transitions or animations.
 - **Forced colours:** the edge, icon and focus indicator use system colours.

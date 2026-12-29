@@ -77,15 +77,10 @@
     border-color: var(--hn-color-error);
   }
 
-  .hn-radio-button:disabled {
-    background-color: var(--hn-color-surface-disabled);
-    border-color: var(--hn-color-surface-disabled);
-    cursor: not-allowed;
-  }
-
+  .hn-radio-button:disabled,
   .hn-radio-button:disabled:checked {
-    background-color: var(--hn-color-surface);
     border-color: var(--hn-color-text-disabled);
+    cursor: not-allowed;
   }
 
   .hn-radio-button:disabled::before {
