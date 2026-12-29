@@ -3,6 +3,6 @@
   "compilerOptions": {
     "types": ["node"]
   },
-  "include": ["./*.ts", "../button/**/*.ts"],
+  "include": ["./*.ts", "../*/*.ts"],
   "exclude": ["../**/*.spec.ts"]
 }

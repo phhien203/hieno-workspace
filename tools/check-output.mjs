@@ -14,7 +14,7 @@ const OUTPUTS = [
 ]
 const FORBIDDEN = [
   ['Helsinki Grotesk', /helsinki[\s_-]*grotesk/i],
-  ['a City of Helsinki server', /\bhel\.(fi|ninja)\b/i],
+  ['a City of Helsinki server', /\b(hel\.(fi|ninja)|helsinki\.fi)\b/i],
 ]
 const problems = []
 

@@ -3,6 +3,6 @@
   "compilerOptions": {
     "types": ["node"]
   },
-  "include": ["vitest.config.ts", "test-setup.ts", "button/**/*.ts"],
+  "include": ["vitest.config.ts", "test-setup.ts", "*/*.ts"],
   "exclude": ["**/*.stories.ts"]
 }

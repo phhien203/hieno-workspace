@@ -36,7 +36,7 @@ Packages in `libs/*` and `apps/*` import each other through pnpm links, not thro
 - Declare every `@hieno/*` import in the importing package's `package.json` with `workspace:^`. `@hieno/angular` lists `@hieno/styles` and `@hieno/tokens` as development dependencies, because their CSS is compiled into its components.
 - `@hieno/tokens` and `@hieno/styles` point `exports` to their built output.
 - `@hieno/angular` points `exports` to its TypeScript entry points, which `@angular/build:library` compiles. `publishConfig.directory` makes pnpm link other packages to `libs/angular/dist`, so they use the built package.
-- To add a component, create `libs/angular/<name>/index.ts` and add it to `exports`, `tsconfig.lib.json`, `tsconfig.spec.json` and `.storybook/tsconfig.json`.
+- To add a component, create `libs/styles/src/<name>.css` and `libs/angular/<name>/index.ts`, and add each to `exports` in its package's `package.json`.
 - Nx generators add `paths` to `tsconfig.base.json`. Remove them after generating a library.
 - Do not enable `composite` in `tsconfig.base.json`. Angular does not support TypeScript project references, and Nx would then block its Angular generators.
 

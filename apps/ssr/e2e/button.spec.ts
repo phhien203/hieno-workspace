@@ -61,7 +61,15 @@ test('Button hydrates without errors and works without Zone.js', async ({
 test.describe('an app can override', () => {
   test.beforeEach(({ page }) => page.goto('/'))
 
-  test('a token', async ({ page }) => {
+  test('a token for the whole app', async ({ page }) => {
+    await page.keyboard.press('Tab')
+    await expect(button(page, /Pressed/)).toHaveCSS(
+      'outline-color',
+      'rgb(200, 100, 0)',
+    )
+  })
+
+  test('a token for part of the app', async ({ page }) => {
     await expect(button(page, 'Token')).toHaveCSS(
       'background-color',
       'rgb(0, 100, 0)',

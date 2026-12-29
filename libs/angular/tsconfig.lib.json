@@ -9,6 +9,6 @@
   "angularCompilerOptions": {
     "compilationMode": "partial"
   },
-  "include": ["src/**/*.ts", "button/**/*.ts"],
+  "include": ["*/*.ts"],
   "exclude": ["**/*.spec.ts", "**/*.stories.ts"]
 }

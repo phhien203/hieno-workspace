@@ -1,4 +1,8 @@
 /* Only the overrides under test. Hieno needs no stylesheet import here. */
+:root {
+  --hn-color-focus: rgb(200, 100, 0);
+}
+
 .token-override {
   --hn-color-action: rgb(0, 100, 0);
 }
