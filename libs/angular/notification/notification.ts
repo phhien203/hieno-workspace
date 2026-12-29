@@ -128,7 +128,9 @@ export class HnNotification {
   readonly label = input<string>()
 
   /** The level of the label as a heading of the page. */
-  readonly headingLevel = input(2, { transform: numberAttribute })
+  readonly headingLevel = input(2, {
+    transform: (level: unknown) => numberAttribute(level, 2),
+  })
 
   /** The size. */
   readonly size = input<HnNotificationSize>('medium')
@@ -220,6 +222,8 @@ export class HnNotification {
   protected close() {
     // First, because focus would go to the start of the page with the button.
     if (this.isFocused()) this.previousFocus?.focus()
+    // Not every browser says that focus left with the button.
+    this.isFocused.set(false)
     this.open.set(false)
   }
 

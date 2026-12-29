@@ -69,6 +69,13 @@ export const Hover: Story = {
   }),
 }
 
+export const Focus: Story = {
+  parameters: { pseudo: { focusVisible: true } },
+  render: () => ({
+    template: `<div style="padding: 0.5rem"><hn-tooltip label="About the reference number">It is at the top of the letter.</hn-tooltip></div>`,
+  }),
+}
+
 /** A long text wraps. Put a text that everybody needs on the page instead. */
 export const LongTexts: Story = {
   render: () => ({

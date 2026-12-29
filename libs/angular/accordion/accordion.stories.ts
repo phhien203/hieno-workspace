@@ -84,7 +84,7 @@ export const Card: Story = {
   render: () => ({
     template: `<div style="background: var(--hn-color-surface-muted); display: grid; gap: 1rem; padding: 1rem">
   <hn-accordion card heading="Loans" [open]="true"><p>You can keep a book for four weeks.</p></hn-accordion>
-  <hn-accordion card border heading="Reservations"><p>A reservation is free.</p></hn-accordion>
+  <hn-accordion card border heading="Reservations" [open]="true"><p>A reservation is free.</p></hn-accordion>
 </div>`,
   }),
 }

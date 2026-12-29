@@ -44,6 +44,8 @@ Put one there at a time, because notifications in the same place cover each othe
 
 <Canvas of={Stories.Toast} />
 
+<Canvas of={Stories.Positions} />
+
 `autoClose` closes it after a time that suits the length of the text. Set another time with `autoCloseDuration`, in milliseconds.
 
 <Canvas of={Stories.AutoClose} />
@@ -53,6 +55,11 @@ Put one there at a time, because notifications in the same place cover each othe
 With `autofocus`, the label takes focus when the notification appears. Use it for the errors of a form that people tried to send.
 
 <Canvas of={Stories.Autofocus} />
+
+## States
+
+<Canvas of={Stories.Hover} />
+<Canvas of={Stories.Focus} />
 
 ## Long texts and right to left
 
@@ -78,7 +85,7 @@ Replace them for one component with `texts`, or for the whole app with `hnProvid
 - **On top of the page:** it is a live region. `alert` and `error` interrupt what the screen reader says, and `info` and `success` wait.
 - **Meaning:** the icon has a name, such as "Error", so the colour is not the only sign.
 - **Time:** `autoClose` waits while people point at the notification or have focus in it. Use it only for something that people can miss, because some people need more time than you expect. Never put the only way to do something in it.
-- **Focus:** after people close it, focus goes back to where it was before.
+- **Focus:** after people close it, focus goes back to where it was before. When people had not used the page yet, there is no such place, so move focus yourself.
 - **Target size:** the button is 44 by 44 pixels.
 - **Motion:** the bar that shows the time is hidden with reduced motion. There are no other animations.
 - **Forced colours:** the notification has an edge, and the icons use system colours.

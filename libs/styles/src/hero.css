@@ -66,7 +66,7 @@
 
   /* More space before the buttons or links. */
   .hn-hero-text:has(+ :not(.hn-hero-text)) {
-    margin-block-end: var(--hn-card-padding-inline);
+    margin-block-end: var(--hn-hero-action-gap);
   }
 
   .hn-hero-text:last-child {

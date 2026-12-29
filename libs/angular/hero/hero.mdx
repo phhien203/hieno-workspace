@@ -40,7 +40,7 @@ With `background`, the text has its own background on the image. From 992 pixels
 
 ## Variants
 
-`variant` has the backgrounds of a [Section](?path=/docs/components-section--docs). On `primary`, the buttons, links and focus indicators inside change so that people can see them. A card with another variant changes them back. Do not put form fields directly on `primary`. Put them in a card.
+`variant` has the backgrounds of a [Section](?path=/docs/components-section--docs). On `primary`, the text, links, buttons and focus indicators inside change so that people can see them. Components with their own background, such as a card with another variant or a notification, change them back. Do not put form fields directly on `primary`. Put them in a card.
 
 ## Long texts and right to left
 
@@ -53,6 +53,7 @@ With `background`, the text has its own background on the image. From 992 pixels
 - **Image:** it is usually decoration, so give it `alt=""`. Describe it when it says something that the text does not.
 - **Loading:** the image is often the largest thing on the page. Do not load it lazily, and give it `fetchpriority="high"`, or use `NgOptimizedImage` with `priority`.
 - **Contrast:** the text is never directly on the image.
+- **Forced colours:** the background disappears, and the text, links and buttons use system colours.
 - **Motion:** there are no transitions or animations.
 
 The automatic checks do not replace a test with a screen reader.

@@ -153,6 +153,20 @@ export const Form: Story = {
   },
 }
 
+export const Hover: Story = {
+  parameters: { pseudo: { hover: true, rootSelector: 'body' } },
+  render: () => ({
+    template: `<hn-dialog heading="Renew your loans?" [open]="true"><p>You can keep the books for four more weeks.</p></hn-dialog>`,
+  }),
+}
+
+export const Focus: Story = {
+  parameters: { pseudo: { focusVisible: true, rootSelector: 'body' } },
+  render: () => ({
+    template: `<hn-dialog heading="Renew your loans?" [open]="true"><p>You can keep the books for four more weeks.</p></hn-dialog>`,
+  }),
+}
+
 /** The content scrolls, also with the keyboard. The heading and the buttons stay. */
 export const LongTexts: Story = {
   render: () => ({

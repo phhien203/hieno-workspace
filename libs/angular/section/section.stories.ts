@@ -4,8 +4,20 @@ import {
   moduleMetadata,
 } from '@storybook/angular-vite'
 import { expect, within } from 'storybook/test'
+import { HnAccordion } from '@hieno/angular/accordion'
 import { HnButton } from '@hieno/angular/button'
 import { HnCard, HnCardHeading } from '@hieno/angular/card'
+import { HnHighlight, HnHighlightText } from '@hieno/angular/highlight'
+import { HnLoadingSpinner } from '@hieno/angular/loading-spinner'
+import { HnNotification } from '@hieno/angular/notification'
+import { HnStatusLabel } from '@hieno/angular/status-label'
+import {
+  HnTable,
+  HnTableCaption,
+  HnTableSortHeader,
+} from '@hieno/angular/table'
+import { HnTag } from '@hieno/angular/tag'
+import { HnTooltip } from '@hieno/angular/tooltip'
 import { HnSection, type HnSectionVariant } from './section'
 
 const VARIANTS: HnSectionVariant[] = [
@@ -87,6 +99,68 @@ export const WithCard: Story = {
     await expect(
       getComputedStyle(button).getPropertyValue('--hn-color-focus').trim(),
     ).toBe('#5b2a86')
+  },
+}
+
+/** Every component stays readable on the Brand colour. */
+export const OnPrimary: Story = {
+  decorators: [
+    moduleMetadata({
+      imports: [
+        HnAccordion,
+        HnHighlight,
+        HnHighlightText,
+        HnLoadingSpinner,
+        HnNotification,
+        HnStatusLabel,
+        HnTable,
+        HnTableCaption,
+        HnTableSortHeader,
+        HnTag,
+        HnTooltip,
+      ],
+    }),
+  ],
+  render: () => ({
+    template: `<div hnSection variant="primary">
+  <h2>Join us <hn-tooltip label="About joining">It is free.</hn-tooltip></h2>
+  <div style="align-items: center; display: flex; flex-wrap: wrap; gap: 1rem">
+    <button hnButton type="button">Primary</button>
+    <button hnButton type="button" variant="secondary">Secondary</button>
+    <button hnButton type="button" variant="supplementary">Supplementary</button>
+    <button hnButton type="button" variant="clear">Clear</button>
+    <button hnButton type="button" variant="danger">Danger</button>
+    <hn-loading-spinner size="small" />
+    <span hnStatusLabel>Draft</span>
+    <a hnTag href="#music">Music</a>
+  </div>
+  <figure hnHighlight><p hnHighlightText>Every third person has a card.</p></figure>
+  <hn-accordion heading="Opening hours" [open]="true"><p>Every <a href="#day">day</a></p></hn-accordion>
+  <hn-accordion card heading="Prices" [open]="true"><p>Free <a href="#free">for everyone</a></p></hn-accordion>
+  <hn-notification label="Closed on Sunday" style="margin-block: 1rem">See <a href="#hours">all hours</a>.</hn-notification>
+  <hn-table [sort]="{ column: 'name', order: 'ascending' }">
+    <table>
+      <caption hnTableCaption>Libraries</caption>
+      <thead><tr><th hnTableSortHeader="name">Name</th></tr></thead>
+      <tbody><tr><th scope="row"><a href="#oulu">Oulu</a></th></tr></tbody>
+    </table>
+  </hn-table>
+</div>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    await expect(canvas.getByRole('button', { name: 'Danger' })).toHaveStyle({
+      backgroundColor: 'rgb(176, 16, 56)',
+    })
+    await expect(canvas.getByRole('button', { name: 'Secondary' })).toHaveStyle(
+      { color: 'rgb(255, 255, 255)' },
+    )
+    await expect(
+      canvasElement.querySelector('.hn-loading-spinner'),
+    ).toHaveStyle({ borderRightColor: 'rgb(255, 255, 255)' })
+    await expect(canvas.getByRole('link', { name: 'all hours' })).toHaveStyle({
+      color: 'rgb(91, 42, 134)',
+    })
   },
 }
 

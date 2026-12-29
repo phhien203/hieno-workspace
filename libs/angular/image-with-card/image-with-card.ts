@@ -12,8 +12,8 @@ export type HnImageWithCardLayout = 'inside' | 'overlap' | 'split'
 export type HnImageWithCardSide = 'start' | 'end'
 
 /**
- * Places an `hnCard` on or next to an `<img>` or `<picture>`. On a small screen the card is
- * below the image.
+ * Places an `hnCard` on or next to an `<img>` or `<picture>`. On a small screen the card
+ * starts on the lower edge of the image, or is below it with the layout `split`.
  *
  * @import import { HnImageWithCard } from '@hieno/angular/image-with-card'
  */

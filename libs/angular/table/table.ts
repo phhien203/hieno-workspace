@@ -14,7 +14,7 @@ import {
 } from '@angular/core'
 import { HnCheckbox } from '@hieno/angular/checkbox'
 import { HnScrollable } from '@hieno/angular/shared'
-import { HN_TABLE_TEXTS } from './table-texts'
+import { HN_TABLE_TEXTS, type HnTableTexts } from './table-texts'
 
 /** The background of the header row. */
 export type HnTableVariant = 'primary' | 'secondary'
@@ -106,6 +106,16 @@ export class HnTable<Key = unknown> {
   /** The name of a table without a caption. */
   readonly label = input<string | null>(null, { alias: 'aria-label' })
 
+  /** Built-in texts to replace in this table. The others stay the same. */
+  readonly texts = input<Partial<HnTableTexts>>({})
+
+  private readonly sharedTexts = inject(HN_TABLE_TEXTS)
+  /** @internal */
+  readonly allTexts = computed(() => ({
+    ...this.sharedTexts(),
+    ...this.texts(),
+  }))
+
   protected readonly labelledBy = computed(() =>
     this.label() ? null : (this.caption()?.id ?? null),
   )
@@ -194,7 +204,7 @@ export class HnTableSortHeader {
     <input
       type="checkbox"
       hnCheckbox
-      [attr.aria-label]="texts().selectRow(rowName())"
+      [attr.aria-label]="table.allTexts().selectRow(rowName())"
       [checked]="table.isSelected(key())"
       [disabled]="disabled()"
       (change)="table.select([key()], !table.isSelected(key()))"
@@ -205,7 +215,6 @@ export class HnTableSortHeader {
 })
 export class HnTableSelect<Key = unknown> {
   protected readonly table = inject<HnTable<Key>>(HnTable)
-  protected readonly texts = inject(HN_TABLE_TEXTS)
 
   /** What `selection` holds for this row, such as an id. */
   readonly key = input.required<Key>({ alias: 'hnTableSelect' })
@@ -228,7 +237,7 @@ export class HnTableSelect<Key = unknown> {
     <input
       type="checkbox"
       hnCheckbox
-      [attr.aria-label]="texts().selectAll"
+      [attr.aria-label]="table.allTexts().selectAll"
       [checked]="table.pageState() === 'all'"
       [disabled]="!table.canSelect()"
       [indeterminate]="table.pageState() === 'some'"
@@ -240,5 +249,4 @@ export class HnTableSelect<Key = unknown> {
 })
 export class HnTableSelectAll {
   protected readonly table = inject(HnTable)
-  protected readonly texts = inject(HN_TABLE_TEXTS)
 }

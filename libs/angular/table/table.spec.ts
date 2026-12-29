@@ -8,6 +8,7 @@ import {
   HnTableSelectAll,
   type HnTableSort,
   HnTableSortHeader,
+  type HnTableTexts,
   type HnTableVariant,
   hnProvideTableTexts,
 } from './index'
@@ -41,6 +42,7 @@ const PAGES: Library[][] = [
     <hn-table
       [variant]="variant()"
       [dense]="dense()"
+      [texts]="texts()"
       [(sort)]="sort"
       [(selection)]="selection"
     >
@@ -75,6 +77,7 @@ const PAGES: Library[][] = [
 class Host {
   readonly variant = signal<HnTableVariant>('primary')
   readonly dense = signal(false)
+  readonly texts = signal<Partial<HnTableTexts>>({})
   readonly sort = signal<HnTableSort | undefined>(undefined)
   readonly selection = signal<readonly string[]>([])
   readonly rows = signal(PAGES[0] ?? [])
@@ -221,9 +224,14 @@ describe('HnTable', () => {
         }),
       ],
     })
-    const { box } = await setup()
+    const { app, box, fixture } = await setup()
 
     expect(box('Valitse kaikki')).toBeTruthy()
+    expect(box('Valitse North')).toBeTruthy()
+
+    app.texts.set({ selectAll: 'Valitse kirjastot' })
+    await fixture.whenStable()
+    expect(box('Valitse kirjastot')).toBeTruthy()
     expect(box('Valitse North')).toBeTruthy()
   })
 })

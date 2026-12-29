@@ -129,6 +129,17 @@ describe('HnAccordion', () => {
     expect(content.querySelector('button')).toBeNull()
   })
 
+  it('has a name that contains the visible text, also when only that changes', async () => {
+    TestBed.configureTestingModule({
+      providers: [hnProvideAccordionTexts({ close: 'Sulje' })],
+    })
+    const { content } = await setup()
+
+    expect(content.querySelector('button')?.getAttribute('aria-label')).toBe(
+      'Sulje Opening hours',
+    )
+  })
+
   it('uses the texts of the app', async () => {
     TestBed.configureTestingModule({
       providers: [

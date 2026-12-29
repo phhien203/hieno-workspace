@@ -20,7 +20,7 @@
 
   /* The Angular CDK fades the backdrop with CSS outside a layer, so this needs !important. */
   .hn-dialog-backdrop {
-    background-color: color-mix(in srgb, var(--hn-color-text) 40%, transparent);
+    background-color: color-mix(in srgb, var(--hn-color-text) 30%, transparent);
     transition: none !important;
   }
 
@@ -119,6 +119,10 @@
 
   .hn-dialog-body {
     padding: var(--hn-spacing-inline-gap) var(--_padding);
+  }
+
+  .hn-dialog-content:last-child > .hn-dialog-body {
+    padding-block-end: var(--_padding);
   }
 
   .hn-dialog-body > :first-child {

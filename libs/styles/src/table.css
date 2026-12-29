@@ -25,7 +25,7 @@
     --_header-color: var(--hn-table-header-color, var(--hn-color-on-action));
     --_inline: var(--hn-table-cell-padding-inline);
 
-    color: var(--hn-color-text);
+    color: var(--hn-surface-color, var(--hn-color-text));
     display: block;
     font-family: var(--hn-body-font-family);
     font-size: var(--_font-size);
@@ -130,6 +130,12 @@
     vertical-align: middle;
   }
 
+  /* Its own background, so that people can read it on every surface. */
+  .hn-table-fit > table > :is(tbody, tfoot) {
+    background-color: var(--hn-color-surface);
+    color: var(--hn-color-text);
+  }
+
   .hn-table-fit > table > :is(tbody, tfoot) > tr {
     border-block-start: var(--hn-divider-width) solid var(--hn-color-border);
   }
@@ -168,7 +174,7 @@
     background-color: var(--hn-color-action-subtle);
   }
 
-  /* The whole cell is the target, as in a table without sorting only the text is. */
+  /* The button fills the cell, so that people can press all of it. */
   .hn-table-fit > table > thead > tr > .hn-table-sort-header {
     padding: 0;
   }

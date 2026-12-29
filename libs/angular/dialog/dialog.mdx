@@ -45,6 +45,11 @@ Put the form in the content, and the button in `hnDialogActions` with the `form`
 
 <Canvas of={Stories.Form} />
 
+## States
+
+<Canvas of={Stories.Hover} />
+<Canvas of={Stories.Focus} />
+
 ## Long texts and right to left
 
 <Canvas of={Stories.LongTexts} />
@@ -76,11 +81,12 @@ A dialog has no custom properties of its own. It is at the end of the page, not 
 
 Compared with Dialog in `hds-react` 6.0.10. The sizes, the spacing and the use of colour are the same, except for these intended differences:
 
-| HDS                                                          | Hieno                                         | Reason                              |
-| ------------------------------------------------------------ | --------------------------------------------- | ----------------------------------- |
-| `Dialog.Header`, `Dialog.Content` and `Dialog.ActionButtons` | `heading`, the content, and `hnDialogActions` | The heading always names the dialog |
-| `isOpen` and `close`                                         | `[(open)]` and `dismissible`                  | The app and the dialog always agree |
-| Focus goes back only with `focusAfterCloseRef`               | Focus always goes back                        | Nobody has to remember it           |
-| The content scrolls only with `scrollable`                   | The content always scrolls when it has to     | No text is out of reach             |
-| `iconStart`, `boxShadow` and `targetElement`                 | None                                          | They have one right value           |
-| Blue and other colours of Helsinki                           | The Brand colour and its light shade          | Hieno has its own replaceable Brand |
+| HDS                                                          | Hieno                                         | Reason                                |
+| ------------------------------------------------------------ | --------------------------------------------- | ------------------------------------- |
+| `Dialog.Header`, `Dialog.Content` and `Dialog.ActionButtons` | `heading`, the content, and `hnDialogActions` | The heading always names the dialog   |
+| `isOpen` and `close`                                         | `[(open)]` and `dismissible`                  | The app and the dialog always agree   |
+| Focus goes back only with `focusAfterCloseRef`               | Focus always goes back                        | Nobody has to remember it             |
+| The content scrolls only with `scrollable`                   | The content always scrolls when it has to     | No text is out of reach               |
+| `iconStart`, `boxShadow` and `targetElement`                 | None                                          | They have one right value             |
+| Blue and other colours of Helsinki                           | The Brand colour and its light shade          | Hieno has its own replaceable Brand   |
+| 558 pixels wide, with a line of 10 pixels                    | 544 pixels, with a line of 8 pixels           | Hieno uses the steps of its own scale |

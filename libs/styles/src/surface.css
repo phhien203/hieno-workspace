@@ -3,9 +3,11 @@
  *   .hn-surface        an area with its own background, with .hn-card, .hn-section or .hn-hero
  *     [data-variant]   plain, primary, secondary, tertiary
  *
- * A primary surface has the Brand colour, on which buttons, links and focus indicators in
- * that colour would disappear. They change inside it, and change back inside a surface of
- * another variant. The names that start with --_ are private.
+ * A primary surface has the Brand colour, on which everything in that colour would
+ * disappear. The colours of actions change places inside it, and change back inside a
+ * component with its own background. Components without a background use
+ * --hn-surface-color for their text and --hn-surface-hover under the pointer. Only this file
+ * sets those two. The names that start with --_ are private.
  */
 @layer hieno {
   .hn-surface {
@@ -19,8 +21,6 @@
   .hn-surface[data-variant='primary'] {
     --_background: var(--hn-color-action);
     --_color: var(--hn-color-on-action);
-    --_page-focus: var(--hn-color-focus);
-    --_page-link: var(--hn-color-link);
   }
 
   .hn-surface[data-variant='secondary'] {
@@ -31,23 +31,45 @@
     --_background: var(--hn-color-surface-muted);
   }
 
+  /* The colours outside, which only the outermost primary surface knows. */
+  .hn-surface[data-variant='primary']:not(
+      .hn-surface[data-variant='primary'] *
+    ) {
+    --_page-action: var(--hn-color-action);
+    --_page-action-hover: var(--hn-color-action-hover);
+    --_page-action-subtle: var(--hn-color-action-subtle);
+    --_page-focus: var(--hn-color-focus);
+    --_page-link: var(--hn-color-link);
+    --_page-on-action: var(--hn-color-on-action);
+  }
+
   .hn-surface[data-variant='primary'] > * {
-    --hn-button-background: var(--hn-color-surface);
-    --hn-button-background-hover: var(--hn-color-action-subtle);
-    --hn-button-border-color: var(--hn-color-surface);
-    --hn-button-color: var(--hn-color-action);
-    --hn-color-focus: var(--hn-color-on-action);
-    --hn-color-link: var(--hn-color-on-action);
+    --hn-color-action: var(--_page-on-action);
+    --hn-color-action-hover: var(--_page-action-subtle);
+    --hn-color-action-subtle: var(--_page-action-hover);
+    --hn-color-focus: var(--_page-on-action);
+    --hn-color-link: var(--_page-on-action);
+    --hn-color-on-action: var(--_page-action);
+    --hn-surface-color: var(--_page-on-action);
+    --hn-surface-hover: var(--_page-action-hover);
   }
 
   .hn-surface[data-variant='primary']
-    .hn-surface:not([data-variant='primary']) {
-    --hn-button-background: initial;
-    --hn-button-background-hover: initial;
-    --hn-button-border-color: initial;
-    --hn-button-color: initial;
+    :is(
+      .hn-surface,
+      .hn-notification,
+      .hn-accordion[data-card],
+      .hn-table-fit > table > tbody,
+      .hn-table-fit > table > tfoot
+    ) {
+    --hn-color-action: var(--_page-action);
+    --hn-color-action-hover: var(--_page-action-hover);
+    --hn-color-action-subtle: var(--_page-action-subtle);
     --hn-color-focus: var(--_page-focus);
     --hn-color-link: var(--_page-link);
+    --hn-color-on-action: var(--_page-on-action);
+    --hn-surface-color: initial;
+    --hn-surface-hover: initial;
   }
 
   .hn-surface :where(a:not([class])) {

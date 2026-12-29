@@ -23,7 +23,7 @@
     block-size: var(--hn-control-icon-size);
     border: 0;
     border-radius: 0;
-    color: var(--hn-color-text);
+    color: var(--hn-surface-color, var(--hn-color-text));
     cursor: pointer;
     inline-size: var(--hn-control-icon-size);
     margin: 0;

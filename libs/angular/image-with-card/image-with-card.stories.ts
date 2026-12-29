@@ -38,7 +38,7 @@ export default meta
 
 type Story = StoryObj<HnImageWithCard>
 
-/** Use the controls to try each layout. On a small screen the card is below the image. */
+/** Use the controls to try each layout. */
 export const Default: Story = {
   args: { layout: 'inside', side: 'start' },
   render: (args) => ({

@@ -192,4 +192,25 @@ test('forced colours keep edges and icons', async ({ page }) => {
 
   await openStory(page, 'components-dialog--open')
   await expect(page.locator('.hn-dialog')).toHaveCSS('border-left-width', '2px')
+
+  // These draw an icon with a background, which forced colours would replace.
+  for (const [story, selector, pseudo] of [
+    ['accordion--default', '.hn-accordion-trigger', '::after'],
+    ['tag--removable', '.hn-tag', '::after'],
+    ['tooltip--open', '.hn-tooltip-button', '::before'],
+    ['table--selected', '.hn-table-sort', '::after'],
+  ] as const) {
+    await openStory(page, `components-${story}`)
+    const drawing = page.locator(selector).first()
+    expect(await style(drawing, 'background-color', pseudo), story).not.toBe(
+      canvas,
+    )
+  }
+  await openStory(page, 'components-card--default')
+  await expect(page.locator('.hn-card')).toHaveCSS('border-left-width', '2px')
+  await openStory(page, 'components-loading-spinner--default')
+  const spinner = page.locator('.hn-loading-spinner')
+  expect(await style(spinner, 'border-right-color')).not.toBe(
+    await style(spinner, 'border-top-color'),
+  )
 })

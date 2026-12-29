@@ -5,13 +5,13 @@ import { hnProvideTexts } from '@hieno/angular/field'
 export interface HnAccordionTexts {
   /** The button at the end of the content. */
   readonly close: string
-  /** The name of that button for screen readers. It has to contain the text of `close`. */
-  readonly closeName: (heading: string) => string
+  /** The name of that button for screen readers. It has to contain `close`. */
+  readonly closeName: (heading: string, close: string) => string
 }
 
 const ENGLISH: HnAccordionTexts = {
   close: 'Close',
-  closeName: (heading) => `Close ${heading}`,
+  closeName: (heading, close) => `${close} ${heading}`,
 }
 
 export const HN_ACCORDION_TEXTS = new InjectionToken<() => HnAccordionTexts>(

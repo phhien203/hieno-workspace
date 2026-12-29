@@ -155,13 +155,29 @@ export const AutoClose: Story = {
     const close = await within(canvasElement).findByRole('button', {
       name: 'Close',
     })
-    close.focus()
+    await userEvent.tab()
+    await userEvent.tab()
+    await expect(close).toHaveFocus()
     await waitFor(() =>
       expect(
         canvasElement.querySelector('.hn-notification-progress'),
       ).toBeNull(),
     )
   },
+}
+
+/** The six places. Use one of them in an app. */
+export const Positions: Story = {
+  parameters: inFrame,
+  render: () => ({
+    template: `<div style="block-size: 15rem"></div>
+<hn-notification position="top-start" label="Top start" />
+<hn-notification position="top-center" label="Top center" />
+<hn-notification position="top-end" label="Top end" />
+<hn-notification position="bottom-start" label="Bottom start" />
+<hn-notification position="bottom-center" label="Bottom center" />
+<hn-notification position="bottom-end" label="Bottom end" />`,
+  }),
 }
 
 /** A summary of errors takes focus when it appears. */
@@ -181,6 +197,20 @@ export const Autofocus: Story = {
     await userEvent.click(canvas.getByRole('button', { name: 'Send' }))
     await waitFor(() => expect(canvas.getByRole('heading')).toHaveFocus())
   },
+}
+
+export const Hover: Story = {
+  parameters: { pseudo: { hover: true } },
+  render: () => ({
+    template: `<hn-notification label="New opening hours" dismissible><p>The library closes at 18 on Fridays.</p></hn-notification>`,
+  }),
+}
+
+export const Focus: Story = {
+  parameters: { pseudo: { focusVisible: true } },
+  render: () => ({
+    template: `<hn-notification label="New opening hours" dismissible><p>The library closes at 18 on Fridays.</p></hn-notification>`,
+  }),
 }
 
 export const LongTexts: Story = {

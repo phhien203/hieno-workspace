@@ -12,7 +12,7 @@ import {
   imports: [HnDialog, HnDialogActions],
   template: `
     <button type="button" (click)="open.set(true)">Delete</button>
-    <div dir="rtl" lang="ar">
+    <div [dir]="direction()" [lang]="language()">
       <hn-dialog
         heading="Delete the application?"
         aria-describedby="consequence"
@@ -32,6 +32,8 @@ class Host {
   readonly open = signal(false)
   readonly variant = signal<HnDialogVariant>('primary')
   readonly dismissible = signal(true)
+  readonly direction = signal('rtl')
+  readonly language = signal('ar')
 }
 
 const dialog = () => document.querySelector<HTMLElement>('[role=dialog]')
@@ -148,6 +150,15 @@ describe('HnDialog', () => {
     expect(panel?.dataset['variant']).toBe('danger')
     expect(panel?.dir).toBe('rtl')
     expect(panel?.lang).toBe('ar')
+
+    app.open.set(false)
+    app.direction.set('ltr')
+    app.language.set('en')
+    await expect.poll(dialog).toBeNull()
+    await show()
+    const next = dialog()?.querySelector<HTMLElement>('.hn-dialog')
+    expect(next?.dir).toBe('ltr')
+    expect(next?.lang).toBe('en')
   })
 
   it('uses the texts of the app', async () => {

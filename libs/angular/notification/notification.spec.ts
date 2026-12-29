@@ -177,6 +177,24 @@ describe('HnNotification', () => {
     expect(app.open()).toBe(false)
   })
 
+  it('still closes itself after people closed the one before', () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    const { app, close, fixture } = setup((app) => {
+      app.position.set('top-end')
+      app.autoClose.set(true)
+      app.dismissible.set(true)
+      app.duration.set(5000)
+    })
+    close()?.focus()
+    close()?.click()
+    render(fixture)
+    app.open.set(true)
+    render(fixture)
+    vi.advanceTimersByTime(5000)
+
+    expect(app.open()).toBe(false)
+  })
+
   it('gives people more time to read a longer text', () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
     const { app } = setup((app) => {

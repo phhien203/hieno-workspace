@@ -21,15 +21,16 @@ import {
 
 ## API
 
-| Name of `hn-table` | Kind  | Type                   | Default   | Purpose                                               |
-| ------------------ | ----- | ---------------------- | --------- | ----------------------------------------------------- |
-| `variant`          | Input | `primary`, `secondary` | `primary` | The background of the header                          |
-| `dense`            | Input | `boolean`              | `false`   | Lower rows. Every table has them on a small screen    |
-| `zebra`            | Input | `boolean`              | `false`   | A background on every second row                      |
-| `verticalLines`    | Input | `boolean`              | `false`   | Lines between the columns                             |
-| `sort`             | Model | `HnTableSort`          | None      | The column and the order: `ascending` or `descending` |
-| `selection`        | Model | `readonly Key[]`       | `[]`      | The keys of the selected rows, also on other pages    |
-| `aria-label`       | Input | `string`               | None      | The name of a table without a caption                 |
+| Name of `hn-table` | Kind  | Type                    | Default   | Purpose                                               |
+| ------------------ | ----- | ----------------------- | --------- | ----------------------------------------------------- |
+| `variant`          | Input | `primary`, `secondary`  | `primary` | The background of the header                          |
+| `dense`            | Input | `boolean`               | `false`   | Lower rows. Every table has them on a small screen    |
+| `zebra`            | Input | `boolean`               | `false`   | A background on every second row                      |
+| `verticalLines`    | Input | `boolean`               | `false`   | Lines between the columns                             |
+| `sort`             | Model | `HnTableSort`           | None      | The column and the order: `ascending` or `descending` |
+| `selection`        | Model | `readonly Key[]`        | `[]`      | The keys of the selected rows, also on other pages    |
+| `texts`            | Input | `Partial<HnTableTexts>` | `{}`      | Built-in texts to replace in this table               |
+| `aria-label`       | Input | `string`                | None      | The name of a table without a caption                 |
 
 | Name of `hnTableSelect` | Kind  | Type      | Default  | Purpose                                   |
 | ----------------------- | ----- | --------- | -------- | ----------------------------------------- |

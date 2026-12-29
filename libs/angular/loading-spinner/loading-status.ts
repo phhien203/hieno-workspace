@@ -22,11 +22,15 @@ export class HnLoadingStatus implements OnDestroy {
     if (this.spinners > 0) return
 
     this.say(text, () => {
-      this.timer = setTimeout(() => this.ngOnDestroy(), 1000)
+      this.timer = setTimeout(() => this.removeRegion(), 1000)
     })
   }
 
   ngOnDestroy() {
+    this.removeRegion()
+  }
+
+  private removeRegion() {
     clearTimeout(this.timer)
     this.region?.remove()
     this.region = undefined

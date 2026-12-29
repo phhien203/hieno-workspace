@@ -154,7 +154,10 @@ export const SortingAndSelection: Story = {
     await waitFor(() => expect(status).toHaveTextContent('4 selected'))
 
     const sort = within(visits).getByRole('button')
-    sort.focus()
+    // The checkbox of the first row has focus, and the header is before it.
+    await userEvent.tab({ shift: true })
+    await expect(sort).toHaveFocus()
+    await expect(sort).toHaveStyle({ outlineStyle: 'solid' })
     await userEvent.keyboard('{Enter}{Enter}')
     await waitFor(() =>
       expect(visits).toHaveAttribute('aria-sort', 'descending'),
@@ -201,7 +204,10 @@ export const Scrolling: Story = {
   },
 }
 
-const STATES = `<hn-table [selection]="['a']" [sort]="{ column: 'name', order: 'ascending' }">
+/** One selected row, and one that people cannot select. */
+export const Selected: Story = {
+  render: () => ({
+    template: `<hn-table [selection]="['a']" [sort]="{ column: 'name', order: 'ascending' }">
   <table aria-label="Libraries">
     <thead>
       <tr><th hnTableSelectAll></th><th hnTableSortHeader="name">Library</th><th hnTableSortHeader="visits" data-align="end">Visits</th></tr>
@@ -212,11 +218,8 @@ const STATES = `<hn-table [selection]="['a']" [sort]="{ column: 'name', order: '
       <tr><td hnTableSelect="c" rowName="North Library" disabled></td><th scope="row">North Library</th><td data-align="end">950</td></tr>
     </tbody>
   </table>
-</hn-table>`
-
-/** One selected row, and one that people cannot select. */
-export const Selected: Story = {
-  render: () => ({ template: STATES }),
+</hn-table>`,
+  }),
   play: async ({ canvasElement }) => {
     await expect(
       within(canvasElement).getByRole('checkbox', {
@@ -228,12 +231,38 @@ export const Selected: Story = {
 
 export const Hover: Story = {
   parameters: { pseudo: { hover: true } },
-  render: () => ({ template: STATES }),
+  render: () => ({
+    template: `<hn-table [selection]="['a']" [sort]="{ column: 'name', order: 'ascending' }">
+  <table aria-label="Libraries">
+    <thead>
+      <tr><th hnTableSelectAll></th><th hnTableSortHeader="name">Library</th><th hnTableSortHeader="visits" data-align="end">Visits</th></tr>
+    </thead>
+    <tbody>
+      <tr><td hnTableSelect="a" rowName="Central Library"></td><th scope="row">Central Library</th><td data-align="end">8120</td></tr>
+      <tr><td hnTableSelect="b" rowName="Harbour Library"></td><th scope="row">Harbour Library</th><td data-align="end">2430</td></tr>
+      <tr><td hnTableSelect="c" rowName="North Library" disabled></td><th scope="row">North Library</th><td data-align="end">950</td></tr>
+    </tbody>
+  </table>
+</hn-table>`,
+  }),
 }
 
 export const Focus: Story = {
   parameters: { pseudo: { focusVisible: true } },
-  render: () => ({ template: STATES }),
+  render: () => ({
+    template: `<hn-table [selection]="['a']" [sort]="{ column: 'name', order: 'ascending' }">
+  <table aria-label="Libraries">
+    <thead>
+      <tr><th hnTableSelectAll></th><th hnTableSortHeader="name">Library</th><th hnTableSortHeader="visits" data-align="end">Visits</th></tr>
+    </thead>
+    <tbody>
+      <tr><td hnTableSelect="a" rowName="Central Library"></td><th scope="row">Central Library</th><td data-align="end">8120</td></tr>
+      <tr><td hnTableSelect="b" rowName="Harbour Library"></td><th scope="row">Harbour Library</th><td data-align="end">2430</td></tr>
+      <tr><td hnTableSelect="c" rowName="North Library" disabled></td><th scope="row">North Library</th><td data-align="end">950</td></tr>
+    </tbody>
+  </table>
+</hn-table>`,
+  }),
 }
 
 export const RightToLeft: Story = {

@@ -84,8 +84,8 @@
   }
 
   .hn-button[data-variant='clear'] {
-    --_background-hover: var(--hn-color-surface-muted);
-    --_color: var(--hn-color-text);
+    --_background-hover: var(--hn-surface-hover, var(--hn-color-surface-muted));
+    --_color: var(--hn-surface-color, var(--hn-color-text));
   }
 
   .hn-button[data-variant='success'] {

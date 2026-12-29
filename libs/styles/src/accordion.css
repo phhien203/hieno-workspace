@@ -22,7 +22,7 @@
     border-block-end: var(--hn-divider-width) solid
       var(--hn-accordion-border-color, var(--hn-color-border));
     box-sizing: border-box;
-    color: var(--hn-color-text);
+    color: var(--hn-surface-color, var(--hn-color-text));
     display: block;
     font-family: var(--hn-body-font-family);
     font-size: var(--hn-body-font-size);
@@ -127,7 +127,7 @@
   }
 
   .hn-accordion-close:hover {
-    background-color: var(--hn-color-surface-muted);
+    background-color: var(--hn-surface-hover, var(--hn-color-surface-muted));
   }
 
   @media (forced-colors: active) {

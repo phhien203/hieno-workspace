@@ -62,7 +62,9 @@ let nextId = 0
           <button
             class="hn-accordion-close"
             type="button"
-            [attr.aria-label]="allTexts().closeName(heading())"
+            [attr.aria-label]="
+              allTexts().closeName(heading(), allTexts().close)
+            "
             (click)="close()"
           >
             {{ allTexts().close }}

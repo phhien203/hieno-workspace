@@ -25,9 +25,10 @@ The content is text only. For links, buttons or a picture, use an [Accordion](?p
 
 <Canvas of={Stories.Open} />
 
-## Hover
+## States
 
 <Canvas of={Stories.Hover} />
+<Canvas of={Stories.Focus} />
 
 ## Long texts and right to left
 
@@ -64,5 +65,5 @@ Compared with Tooltip in `hds-react` 6.0.10. The sizes, the spacing and the use 
 | `placement`                        | Always below, or above when there is no space   | Tooltips look the same everywhere      |
 | `small` and `boxShadow`            | None                                            | One size is enough for a short text    |
 | An arrow points to the button      | None, but the explanation is next to the button | The edge stays clean in forced colours |
-| A press outside leaves it open     | It closes                                       | It covers a part of the page           |
 | Blue and other colours of Helsinki | The Brand colour and its light shade            | Hieno has its own replaceable Brand    |
+| At most 350 pixels wide            | At most 288 pixels                              | Hieno uses the steps of its own scale  |

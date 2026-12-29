@@ -16,7 +16,7 @@
     border-inline-start: var(--hn-accent-width) solid
       var(--hn-highlight-color, var(--hn-color-action));
     box-sizing: border-box;
-    color: var(--hn-color-text);
+    color: var(--hn-surface-color, var(--hn-color-text));
     display: grid;
     font-family: var(--hn-body-font-family);
     gap: var(--hn-spacing-block-gap);
