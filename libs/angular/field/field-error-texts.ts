@@ -1,5 +1,4 @@
 import { InjectionToken, type Provider } from '@angular/core'
-import type { ValidationErrors } from '@angular/forms'
 
 /** The built-in texts of `hn-field-error`, for errors without their own message. */
 export interface HnFieldErrorTexts {
@@ -48,16 +47,18 @@ export function hnProvideFieldErrorTexts(
   }
 }
 
-/** The text of the first error. */
+/** The text of one error. `details` comes from the app, so it can be anything. */
 export function fieldErrorText(
-  errors: ValidationErrors | null,
+  kind: string,
+  details: unknown,
   texts: HnFieldErrorTexts,
 ): string {
-  const [first] = Object.entries(errors ?? {})
-  if (!first) return texts.invalid
+  const values = Object(details) as Record<string, unknown>
+  const { message } = values
+  if (typeof message === 'string' && message) return message
 
-  const [kind, detail] = first
-  if (typeof detail?.message === 'string') return detail.message
+  const withLimit = (text: (limit: number) => string, limit: unknown) =>
+    typeof limit === 'number' ? text(limit) : texts.invalid
 
   // Signal Forms and Reactive Forms use different names for the lengths.
   switch (kind) {
@@ -66,17 +67,17 @@ export function fieldErrorText(
     case 'pattern':
       return texts[kind]
     case 'min':
-      return texts.min(detail.min)
+      return withLimit(texts.min, values['min'])
     case 'max':
-      return texts.max(detail.max)
+      return withLimit(texts.max, values['max'])
     case 'minLength':
-      return texts.minLength(detail.minLength)
+      return withLimit(texts.minLength, values['minLength'])
     case 'minlength':
-      return texts.minLength(detail.requiredLength)
+      return withLimit(texts.minLength, values['requiredLength'])
     case 'maxLength':
-      return texts.maxLength(detail.maxLength)
+      return withLimit(texts.maxLength, values['maxLength'])
     case 'maxlength':
-      return texts.maxLength(detail.requiredLength)
+      return withLimit(texts.maxLength, values['requiredLength'])
     default:
       return texts.invalid
   }

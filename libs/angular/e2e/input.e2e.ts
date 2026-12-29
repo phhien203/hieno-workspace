@@ -1,13 +1,5 @@
-import { type Locator, expect, test } from '@playwright/test'
-import { openStory } from './story'
-
-function style(locator: Locator, property: string, pseudo?: string) {
-  return locator.evaluate(
-    (element, [name, part]) =>
-      getComputedStyle(element, part).getPropertyValue(name as string),
-    [property, pseudo],
-  )
-}
+import { expect, test } from '@playwright/test'
+import { openStory, style } from './story'
 
 test('reacts to a real pointer', async ({ page }) => {
   await openStory(page, 'components-text-input--required')

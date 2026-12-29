@@ -4,10 +4,12 @@ import {
   Directive,
   ViewEncapsulation,
   computed,
+  contentChild,
   effect,
   inject,
   input,
 } from '@angular/core'
+import { FORM_FIELD } from '@angular/forms/signals'
 import { BrnField, BrnFieldA11yService } from '@spartan-ng/brain/field'
 import { BrnLabel } from '@spartan-ng/brain/label'
 import {
@@ -17,7 +19,7 @@ import {
 } from './field-error-texts'
 
 /** The meaning of helper text. */
-export type HnHelperTextVariant = 'default' | 'success'
+export type HnHelperTextVariant = 'success'
 
 let nextId = 0
 
@@ -43,7 +45,19 @@ let nextId = 0
   hostDirectives: [BrnField],
   host: { class: 'hn-field' },
 })
-export class HnField {}
+export class HnField {
+  private readonly brain = inject(BrnField)
+  private readonly formField = contentChild(FORM_FIELD, { descendants: true })
+
+  /** @internal The first error of the control, as its kind and details. */
+  readonly firstError = computed((): [string, unknown] | undefined => {
+    // Brain keeps only the last Signal Forms error of each kind.
+    const error = this.formField()?.errors()[0]
+    if (error) return [error.kind, 'context' in error ? error.context : error]
+
+    return Object.entries(this.brain.errors() ?? {})[0]
+  })
+}
 
 /**
  * The label of the control in the same `hn-field`.
@@ -79,8 +93,8 @@ export class HnHelperText {
   /** The native `id`. The field links it to the control. */
   readonly id = input(`hn-helper-text-${++nextId}`)
 
-  /** The meaning. `success` also changes the edge of the control. */
-  readonly variant = input<HnHelperTextVariant>('default')
+  /** The meaning, if it has one. `success` also changes the edge of the control. */
+  readonly variant = input<HnHelperTextVariant>()
 
   constructor() {
     const links = inject(BrnFieldA11yService)
@@ -122,7 +136,8 @@ export class HnHelperText {
   },
 })
 export class HnFieldError {
-  private readonly field = inject(BrnField)
+  private readonly field = inject(HnField)
+  private readonly brain = inject(BrnField)
   private readonly sharedTexts = inject(HN_FIELD_ERROR_TEXTS)
 
   /** The native `id`. The field links it to the control while there is an error. */
@@ -132,14 +147,15 @@ export class HnFieldError {
   readonly texts = input<Partial<HnFieldErrorTexts>>({})
 
   protected readonly isShown = computed(
-    () => this.field.controlState()?.spartanInvalid ?? false,
+    () => this.brain.controlState()?.spartanInvalid ?? false,
   )
-  protected readonly message = computed(() =>
-    fieldErrorText(this.field.errors(), {
+  protected readonly message = computed(() => {
+    const [kind, details] = this.field.firstError() ?? ['invalid', null]
+    return fieldErrorText(kind, details, {
       ...this.sharedTexts(),
       ...this.texts(),
-    }),
-  )
+    })
+  })
 
   constructor() {
     const links = inject(BrnFieldA11yService)

@@ -40,7 +40,7 @@ Only the control is required inside a field. Place one control in each field.
 | `hnInput`        | `aria-invalid`     | `boolean`                    | From the form | Replaces the state of the form. It does not show or hide the error |
 | `hnInput`        | `aria-required`    | `boolean`                    | From the form | Replaces the state from `Validators.required`                      |
 | `hnLabel`        | `for`, `id`        | `string`                     | Generated     | The native attributes                                              |
-| `hn-helper-text` | `variant`          | `'default' \| 'success'`     | `'default'`   | The meaning. `success` also changes the edge of the input          |
+| `hn-helper-text` | `variant`          | `'success'`                  | None          | The meaning. `success` also changes the edge of the input          |
 | `hn-helper-text` | `id`               | `string`                     | Generated     | The native id                                                      |
 | `hn-field-error` | `texts`            | `Partial<HnFieldErrorTexts>` | `{}`          | Built-in texts to replace in this field                            |
 | `hn-field-error` | `id`               | `string`                     | Generated     | The native id                                                      |
@@ -76,6 +76,8 @@ Prefer a message that says how to correct this value, such as "Enter your name",
 ### Replace the content of one field
 
 <Canvas of={Stories.OwnErrorMessage} />
+
+When the content depends on a condition, cover every error, for example with `@else`. Otherwise the message can be empty.
 
 ### Replace the built-in texts
 
@@ -139,7 +141,7 @@ Set these custom properties on an input or on any element around it:
 | `--hn-input-border-color`       | Edge                                     |
 | `--hn-input-border-color-hover` | Edge under the pointer and while focused |
 
-They do not change the edge of an error or success, or a disabled input. Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+They do not change the edge of an error or success, or a disabled input. A read-only input has no background or edge, so only `--hn-input-color` changes it. Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
 
 ## Differences from HDS
 

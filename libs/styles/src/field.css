@@ -4,7 +4,7 @@
  *   .hn-label                 the <label>; marked when the field has a control with
  *                             :required or [aria-required="true"]
  *   .hn-helper-text           describes the control
- *     [data-variant]          default, success
+ *     [data-variant]          success, or absent
  *   .hn-field-error           a live region, always present
  *   .hn-field-error-message   inside it, only while there is an error
  *

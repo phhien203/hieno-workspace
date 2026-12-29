@@ -15,7 +15,7 @@ import { HnField, HnHelperText, type HnHelperTextVariant } from './index'
   `,
 })
 class Host {
-  readonly variant = signal<HnHelperTextVariant>('default')
+  readonly variant = signal<HnHelperTextVariant | undefined>(undefined)
 }
 
 it('passes the variant of helper text to the styles and announces changes', async () => {
@@ -24,7 +24,7 @@ it('passes the variant of helper text to the styles and announces changes', asyn
   const [text, quiet] = (
     fixture.nativeElement as HTMLElement
   ).querySelectorAll<HTMLElement>('hn-helper-text')
-  expect(text?.dataset['variant']).toBe('default')
+  expect(text?.hasAttribute('data-variant')).toBe(false)
   expect(text?.getAttribute('aria-live')).toBe('polite')
   expect(quiet?.getAttribute('aria-live')).toBe('off')
 

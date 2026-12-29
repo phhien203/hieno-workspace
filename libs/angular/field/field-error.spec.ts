@@ -86,6 +86,14 @@ describe('HnFieldError', () => {
       'Enter the value in the requested format',
     ],
     ['unknown', 'ab', () => ({ taken: true }), 'Check this field'],
+    ['null details', 'ab', () => ({ min: null }), 'Check this field'],
+    ['no limit', 'ab', () => ({ minlength: true }), 'Check this field'],
+    [
+      'empty message',
+      'ab',
+      () => ({ taken: { message: '' } }),
+      'Check this field',
+    ],
     [
       'own message',
       'ab',
@@ -197,7 +205,7 @@ class SignalHost {
       maxLength(path.long, 3)
       pattern(path.code, /^\d+$/)
       required(path.own, { message: 'Enter your name' })
-      validate(path.own, () => ({ kind: 'second', message: 'Not shown' }))
+      validate(path.own, () => ({ kind: 'required', message: 'Not shown' }))
       min(path.low, 18)
       max(path.high, 5)
     },

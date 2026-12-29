@@ -218,7 +218,9 @@ export const SignalForms: Story = {
     const name = canvas.getByRole('textbox', { name: 'Name' })
     const email = canvas.getByRole('textbox', { name: 'Email' })
 
-    canvas.getByRole('button', { name: 'Send' }).focus()
+    // Past the three inputs, to the button.
+    for (let press = 0; press < 4; press++) await userEvent.tab()
+    await expect(canvas.getByRole('button', { name: 'Send' })).toHaveFocus()
     await userEvent.keyboard('{Enter}')
     await expect(await canvas.findByText('Enter your name')).toBeVisible()
     await expect(canvas.getByText('Fill in this field')).toBeVisible()

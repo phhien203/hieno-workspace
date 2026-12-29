@@ -1,7 +1,8 @@
 import { Component, signal } from '@angular/core'
 import { TestBed } from '@angular/core/testing'
+import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms'
 import { describe, expect, it } from 'vitest'
-import { HnField, HnHelperText, HnLabel } from '../field'
+import { HnField, HnFieldError, HnHelperText, HnLabel } from '../field'
 import { HnInput } from './index'
 
 @Component({
@@ -49,6 +50,34 @@ function description(input: Element) {
     .filter(Boolean)
     .map((id) => input.ownerDocument.getElementById(id)?.textContent?.trim())
 }
+
+@Component({
+  imports: [HnField, HnFieldError, HnInput, HnLabel, ReactiveFormsModule],
+  template: `
+    <hn-field>
+      <label hnLabel id="own-label" for="own-input">Code</label>
+      <input hnInput id="own-input" [formControl]="code" />
+      <hn-field-error id="own-error" />
+    </hn-field>
+  `,
+})
+class OwnIdsHost {
+  readonly code = new FormControl('', Validators.required)
+}
+
+it('keeps the ids that the app gives to the label and the error', async () => {
+  const fixture = TestBed.createComponent(OwnIdsHost)
+  fixture.componentInstance.code.markAsTouched()
+  await fixture.whenStable()
+  const host = fixture.nativeElement as HTMLElement
+
+  expect(host.querySelector('label')?.id).toBe('own-label')
+  expect(host.querySelector('label')?.htmlFor).toBe('own-input')
+  expect(host.querySelector('hn-field-error')?.id).toBe('own-error')
+  expect(host.querySelector('input')?.getAttribute('aria-describedby')).toBe(
+    'own-error',
+  )
+})
 
 describe('HnInput in a HnField', () => {
   it('is named by its label and described by its helper text', async () => {

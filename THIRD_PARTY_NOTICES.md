@@ -58,7 +58,7 @@ SOFTWARE.
 
 ## Lucide, including Feather
 
-Icons come from Lucide, through `@ng-icons/lucide`. Some Lucide icons are derived from Feather.
+Icons come from Lucide, through `@ng-icons/lucide`. The CSS of `@hieno/styles` also contains Lucide icons. Some Lucide icons are derived from Feather.
 
 ```text
 ISC License
