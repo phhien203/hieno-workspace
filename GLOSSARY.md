@@ -1,0 +1,53 @@
+# Hieno Design System
+
+A design system built on the foundations of the Helsinki Design System (HDS), with its own brand and its own component API. Angular is its first implementation.
+
+## Language
+
+**Hieno**:
+The name of this design system. Its components and tokens carry the prefix `hn`.
+_Avoid_: HDS, Helsinki
+
+**Primitive Token**:
+A named raw value, such as one step of the **Brand** colour.
+_Avoid_: Base token, global token
+
+**Role Token**:
+A named purpose, such as action or error, that points to a **Primitive Token**. Components refer only to these.
+_Avoid_: Semantic token, alias
+
+**HDS**:
+The Helsinki Design System, the upstream source of our spacing, sizing, states and error patterns. It is a reference, never the name of our product.
+_Avoid_: Helsinki (as a product name)
+
+**Foundation**:
+The visual rules we keep from **HDS**: spacing, sizing, square corners, interaction states and error presentation. It excludes the **Brand**.
+_Avoid_: Base theme
+
+**Brand**:
+The colours and typeface that are ours and that can be replaced without changing the **Foundation** or any component.
+_Avoid_: Skin, theme
+
+**Brain**:
+Spartan's behaviour layer, which supplies keyboard handling, focus and ARIA without any appearance.
+_Avoid_: Headless layer, primitives
+
+**Variant**:
+A named level of emphasis or meaning for a component, using **HDS** vocabulary such as primary, secondary and supplementary.
+_Avoid_: Kind, style, default, outline, ghost
+
+**HDS-based Component**:
+A component whose appearance and usage rules come from an **HDS** counterpart.
+_Avoid_: Port, clone
+
+**Hieno Original**:
+A component with no **HDS** counterpart, designed by us from the **Foundation**.
+_Avoid_: Extra, custom component
+
+**Switch**:
+A control that turns one setting on or off with immediate effect. **HDS** calls this a toggle button.
+_Avoid_: Toggle button
+
+**Toggle**:
+A button that stays pressed until it is pressed again, such as Bold in a text editor.
+_Avoid_: Toggle button, switch
