@@ -1,7 +1,13 @@
 import { Component, type Type, signal } from '@angular/core'
 import { TestBed } from '@angular/core/testing'
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms'
-import { FormField, disabled, form, validate } from '@angular/forms/signals'
+import {
+  FormField,
+  disabled,
+  form,
+  readonly,
+  validate,
+} from '@angular/forms/signals'
 import { describe, expect, it } from 'vitest'
 import { HnField, HnFieldError, HnLabel } from '../field'
 import {
@@ -16,6 +22,7 @@ const PARTS = [HnField, HnFieldError, HnLabel, HnFile, HnFileInput]
 interface FormHost {
   value(): readonly File[]
   setDisabled(): void
+  reset(): void
 }
 
 @Component({
@@ -48,6 +55,7 @@ class SignalHost implements FormHost {
   })
   value = () => this.model().files
   setDisabled = () => this.off.set(true)
+  reset = () => this.application.files().reset([])
 }
 
 @Component({
@@ -76,6 +84,7 @@ class ReactiveHost implements FormHost {
   })
   value = () => this.files.value
   setDisabled = () => this.files.disable()
+  reset = () => this.files.reset()
 }
 
 const file = (name: string, type: string, size = 10) =>
@@ -124,6 +133,15 @@ const HOSTS: [string, Type<FormHost>][] = [
 ]
 
 describe.each(HOSTS)('HnFileInput with %s', (_, type) => {
+  it('forgets the files that it did not add when the form is reset', async () => {
+    const page = await setup(type)
+    await page.choose(file('notes.txt', 'text/plain'))
+    expect(page.messages()).toHaveLength(1)
+    page.app.reset()
+    await page.fixture.whenStable()
+    expect(page.messages()).toEqual([])
+  })
+
   it('adds the chosen files to the form, and lists them', async () => {
     const page = await setup(type)
     await page.choose(REPORT)
@@ -221,4 +239,48 @@ it('takes texts from a shared provider, and from the component', async () => {
   page.app.texts.set({ choose: 'Välj foto' })
   await page.fixture.whenStable()
   expect(button()).toBe('Välj foto')
+})
+
+@Component({
+  imports: [...PARTS, FormField, ReactiveFormsModule],
+  template: `
+    <hn-field>
+      <label hnLabel>Attachments</label>
+      <hn-file-input>
+        <input type="file" hnFile multiple [formField]="application.files" />
+      </hn-file-input>
+    </hn-field>
+    <hn-file-input class="nullable">
+      <input type="file" hnFile aria-label="Photo" [formControl]="photo" />
+    </hn-file-input>
+  `,
+})
+class EdgeHost {
+  readonly locked = signal(false)
+  readonly application = form(signal({ files: [REPORT] }), (path) => {
+    readonly(path.files, { when: () => this.locked() })
+  })
+  readonly photo = new FormControl<File[] | null>([PHOTO])
+}
+
+it('only lists the files with the readonly rule of Signal Forms', async () => {
+  const page = await setup(EdgeHost)
+  expect(page.remove('report.pdf')).toBeTruthy()
+  page.app.locked.set(true)
+  await page.fixture.whenStable()
+  expect(page.files()[0]).toContain('report.pdf')
+  expect(page.remove('report.pdf')).toBeNull()
+  expect(
+    page.input.closest('.hn-file-input')?.hasAttribute('data-readonly'),
+  ).toBe(true)
+  await page.choose(PHOTO)
+  expect(page.app.application.files().value()).toEqual([REPORT])
+})
+
+it('takes null for no files', async () => {
+  const page = await setup(EdgeHost)
+  expect(page.remove('photo.png')).toBeTruthy()
+  page.app.photo.reset()
+  await page.fixture.whenStable()
+  expect(page.remove('photo.png')).toBeNull()
 })

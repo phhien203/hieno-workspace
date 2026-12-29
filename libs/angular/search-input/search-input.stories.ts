@@ -46,8 +46,13 @@ export const Default: Story = {
     const input = canvas.getByRole('searchbox', { name: 'Search the site' })
     await userEvent.tab()
     await expect(input).toHaveFocus()
+    await expect(input).toHaveStyle({ outlineStyle: 'solid' })
     await userEvent.keyboard('library')
-    await userEvent.click(await canvas.findByRole('button', { name: 'Clear' }))
+    const clear = await canvas.findByRole('button', { name: 'Clear' })
+    await userEvent.tab()
+    await expect(clear).toHaveFocus()
+    await expect(clear).toHaveStyle({ outlineStyle: 'solid' })
+    await userEvent.keyboard('{Enter}')
     await expect(input).toHaveValue('')
     await expect(input).toHaveFocus()
     await waitFor(() =>
@@ -65,7 +70,7 @@ export const Suggestions: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
     const input = canvas.getByRole('combobox', { name: 'Municipality' })
-    await userEvent.click(input)
+    await userEvent.tab()
     await userEvent.keyboard('ou')
     await waitFor(() => expect(screen.getAllByRole('option')).toHaveLength(3))
     await userEvent.keyboard('{ArrowDown}{Enter}')
@@ -75,6 +80,11 @@ export const Suggestions: Story = {
     ).toBeVisible()
 
     await userEvent.keyboard('{Backspace}{Backspace}')
+    await waitFor(() => expect(screen.getAllByRole('option')).toHaveLength(3))
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() => expect(screen.queryByRole('option')).toBeNull())
+    await expect(input).toHaveValue('Ou')
+    await userEvent.keyboard('{ArrowDown}')
     await waitFor(() => expect(screen.getAllByRole('option')).toHaveLength(3))
     await userEvent.keyboard('{ArrowDown}{ArrowDown}')
     await expect(
@@ -136,6 +146,47 @@ export const Disabled: Story = {
   play: async ({ canvasElement }) => {
     const button = within(canvasElement).getByRole('button', { name: 'Search' })
     await waitFor(() => expect(button).toBeDisabled())
+    await userEvent.tab()
+    await expect(document.body).toHaveFocus()
+  },
+}
+
+/** People can focus and copy the text. There are no buttons, because they would do nothing. */
+export const ReadOnly: Story = {
+  render: () => ({
+    template: `<hn-field>
+  <label hnLabel>Search the site</label>
+  <hn-search-input>
+    <input hnInput type="search" readonly value="library" />
+  </hn-search-input>
+</hn-field>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    await userEvent.tab()
+    await expect(canvas.getByRole('searchbox')).toHaveFocus()
+    await expect(canvas.queryByRole('button')).toBeNull()
+  },
+}
+
+/** The error appears after people leave the input and its buttons. */
+export const Invalid: Story = {
+  ...example(PlaceSearch, placeSearchSource),
+  render: () => ({
+    template: `<app-place-search />`,
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    await userEvent.tab()
+    await userEvent.tab()
+    await expect(canvas.getByRole('button', { name: 'Search' })).toHaveFocus()
+    await expect(canvas.queryByText('Enter a municipality')).toBeNull()
+    await userEvent.tab()
+    await expect(await canvas.findByText('Enter a municipality')).toBeVisible()
+    await expect(canvas.getByRole('combobox')).toHaveAttribute(
+      'aria-invalid',
+      'true',
+    )
   },
 }
 
@@ -147,7 +198,12 @@ export const ReactiveForms: Story = {
   }),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
-    await userEvent.type(canvas.getByRole('searchbox'), 'library{Enter}')
+    await userEvent.tab()
+    await userEvent.keyboard('library')
+    await canvas.findByRole('button', { name: 'Clear' })
+    await userEvent.tab()
+    await userEvent.tab()
+    await userEvent.keyboard(' ')
     await expect(
       await canvas.findByText('You searched for library.'),
     ).toBeVisible()

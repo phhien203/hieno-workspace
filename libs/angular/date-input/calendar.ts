@@ -51,26 +51,28 @@ import type { HnDateSettings } from './date-settings'
       <select
         class="hn-calendar-select"
         [attr.aria-label]="texts().month"
-        (change)="goTo(view().year, $event)"
+        #month
+        (change)="goTo(view().year, +month.value)"
       >
-        @for (month of months(); track month.number) {
+        @for (option of months(); track option.number) {
           <option
-            [disabled]="month.isDisabled"
-            [selected]="month.number === view().month"
-            [value]="month.number"
+            [disabled]="option.isDisabled"
+            [selected]="option.number === view().month"
+            [value]="option.number"
           >
-            {{ month.name }}
+            {{ option.name }}
           </option>
         }
       </select>
       <select
         class="hn-calendar-select"
         [attr.aria-label]="texts().year"
-        (change)="goTo($event, view().month)"
+        #year
+        (change)="goTo(+year.value, view().month)"
       >
-        @for (year of years(); track year) {
-          <option [selected]="year === view().year" [value]="year">
-            {{ year }}
+        @for (option of years(); track option) {
+          <option [selected]="option === view().year" [value]="option">
+            {{ option }}
           </option>
         }
       </select>
@@ -105,7 +107,7 @@ import type { HnDateSettings } from './date-settings'
                     [attr.aria-disabled]="day.isDisabled ? 'true' : null"
                     [attr.aria-label]="day.name"
                     [tabindex]="day.date === active() ? 0 : -1"
-                    (click)="choose(day)"
+                    (click)="choose(day.date)"
                   >
                     {{ day.number }}
                   </button>
@@ -174,7 +176,7 @@ export class HnCalendar {
   )
 
   protected readonly title = computed(() =>
-    this.name(this.first(), { month: 'long', year: 'numeric' }),
+    this.write(this.first(), { month: 'long', year: 'numeric' }),
   )
 
   protected readonly months = computed(() =>
@@ -183,7 +185,7 @@ export class HnCalendar {
       if (!first) throw new Error('Every month has a first day')
       return {
         number: index + 1,
-        name: this.name(first, { month: 'long' }),
+        name: this.write(first, { month: 'long' }),
         isDisabled:
           lastOfMonth(first) < this.min() ||
           (this.max() !== '' && first > this.max()),
@@ -195,9 +197,14 @@ export class HnCalendar {
   protected readonly years = computed(() => {
     const now = yearOf(this.today)
     const { year } = this.view()
-    const from = this.min() ? yearOf(this.min()) : Math.min(now - 100, year)
-    const to = this.max() ? yearOf(this.max()) : Math.max(now + 10, year)
-    return Array.from({ length: to - from + 1 }, (_, index) => from + index)
+    const from = this.min() ? yearOf(this.min()) : now - 100
+    const to = this.max() ? yearOf(this.max()) : Math.max(now + 10, from + 10)
+    const years = range(from, to)
+    if (from <= year && year <= to) return years
+
+    // A date far away, such as 9999-12-31 for no end, does not need every year between.
+    const near = range(Math.max(year - 10, 1), Math.min(year + 10, 9999))
+    return [...new Set([...years, ...near])].sort((a, b) => a - b)
   })
 
   protected readonly weekdays = computed(() => {
@@ -206,8 +213,8 @@ export class HnCalendar {
     return Array.from({ length: 7 }, (_, index) => {
       const date = addDays(first, index)
       return {
-        long: this.name(date, { weekday: 'long' }),
-        short: this.name(date, { weekday: 'short' }),
+        long: this.write(date, { weekday: 'long' }),
+        short: this.write(date, { weekday: 'short' }),
       }
     })
   })
@@ -219,10 +226,8 @@ export class HnCalendar {
         return {
           date,
           number: index + 1,
-          name: this.name(date, { dateStyle: 'full' }),
-          isDisabled:
-            clampDate(date, this.min(), this.max()) !== date ||
-            this.isDateDisabled()(date),
+          name: this.write(date, { dateStyle: 'full' }),
+          isDisabled: !this.isAvailable(date),
         }
       },
     )
@@ -240,34 +245,29 @@ export class HnCalendar {
     this.focusActive()
   }
 
-  protected choose(day: { date: string; isDisabled: boolean }) {
+  protected choose(date: string) {
     // The next arrow key moves from here.
-    this.active.set(clampDate(day.date, this.min(), this.max()))
-    if (!day.isDisabled) this.chosen.emit(day.date)
+    this.moveTo(date)
+    if (this.isAvailable(date)) this.chosen.emit(date)
   }
 
-  protected moveMonth(months: 1 | -1) {
+  protected moveMonth(months: number) {
     this.moveTo(addMonths(this.active(), months))
   }
 
-  /** One of the two is the event of its `<select>`. */
-  protected goTo(year: number | Event, month: number | Event) {
-    const read = (value: number | Event) =>
-      typeof value === 'number'
-        ? value
-        : Number((value.target as HTMLSelectElement).value)
+  protected goTo(year: number, month: number) {
     const current = this.view()
-    this.moveTo(
-      addMonths(
-        this.active(),
-        (read(year) - current.year) * 12 + read(month) - current.month,
-      ),
-    )
+    this.moveMonth((year - current.year) * 12 + month - current.month)
   }
 
   protected onDayKeyDown(event: KeyboardEvent) {
-    const date = this.active()
-    const next = this.dateFor(event, date)
+    // The last arrow key can be so recent that its day does not have focus yet.
+    if (event.key === 'Enter') {
+      event.preventDefault()
+      if (!event.repeat) this.choose(this.active())
+      return
+    }
+    const next = this.dateFor(event, this.active())
     if (!next) return
 
     event.preventDefault()
@@ -318,6 +318,13 @@ export class HnCalendar {
     }
   }
 
+  private isAvailable(date: string): boolean {
+    return (
+      clampDate(date, this.min(), this.max()) === date &&
+      !this.isDateDisabled()(date)
+    )
+  }
+
   private moveTo(date: string) {
     this.active.set(clampDate(date, this.min(), this.max()))
   }
@@ -336,7 +343,11 @@ export class HnCalendar {
     return (weekdayOf(date) - this.settings().firstDayOfWeek + 7) % 7
   }
 
-  private name(date: string, options: Intl.DateTimeFormatOptions): string {
+  private write(date: string, options: Intl.DateTimeFormatOptions): string {
     return formatDate(date, this.settings().locale, options)
   }
+}
+
+function range(from: number, to: number): number[] {
+  return Array.from({ length: to - from + 1 }, (_, index) => from + index)
 }

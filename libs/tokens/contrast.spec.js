@@ -18,6 +18,7 @@ const CONTROL = 3
 const PAIRS = [
   ['text', 'surface', TEXT],
   ['text', 'surface-muted', TEXT],
+  ['text', 'action-subtle', TEXT],
   ['text', 'error-surface', TEXT],
   ['text', 'success-surface', TEXT],
   ['text', 'alert-surface', TEXT],

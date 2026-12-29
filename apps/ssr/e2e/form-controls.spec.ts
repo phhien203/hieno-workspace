@@ -96,6 +96,9 @@ test('the controls hydrate and work', async ({ page }) => {
   const visit = page.getByRole('group', { name: 'Visit' })
   const date = visit.getByLabel('Date', { exact: true })
   await visit.getByRole('button', { name: 'Choose a date' }).click()
+  await expect(
+    page.getByRole('button', { name: 'Thursday, December 31, 2026' }),
+  ).toBeFocused()
   await page.keyboard.press('ArrowRight')
   await page.keyboard.press('Enter')
   await expect(date).toHaveValue('1.1.2027')
@@ -115,7 +118,10 @@ test('the controls hydrate and work', async ({ page }) => {
   await expect(language).toHaveText('Swedish')
 
   await visit.getByRole('combobox', { name: 'Other languages' }).click()
+  const filter = page.getByRole('combobox', { name: 'Filter the options' })
+  await expect(filter).toBeFocused()
   await page.keyboard.type('fin')
+  await expect(page.getByRole('option')).toHaveCount(1)
   await page.keyboard.press('Enter')
   await page.keyboard.press('Escape')
   await expect(

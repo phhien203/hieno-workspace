@@ -84,6 +84,8 @@ export const Disabled: Story = {
   }),
   play: async ({ canvasElement }) => {
     await expect(within(canvasElement).getByRole('textbox')).toBeDisabled()
+    await userEvent.tab()
+    await expect(document.body).toHaveFocus()
   },
 }
 

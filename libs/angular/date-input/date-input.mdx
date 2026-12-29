@@ -50,7 +50,7 @@ providers: [
 ]
 ```
 
-`format` can have `D` or `DD`, `M` or `MM`, and `YYYY`, in any order and with any separators. Write the format in the helper text, in words that people understand.
+`format` can have `D` or `DD`, `M` or `MM`, and `YYYY`, in any order and with any other text between them. The calendar is always the Gregorian one, because the form is too. Write the format in the helper text, in words that people understand.
 
 If people can change the language while the app runs, pass a function that reads a signal.
 
@@ -73,7 +73,7 @@ The limits of the calendar do not stop people from typing another date, so the f
 <Canvas of={Stories.Invalid} />
 <Canvas of={Stories.ReactiveForms} />
 
-While the text is not a date, the value is empty and the control has the error `date`. Replace its text as `date` in [the built-in texts](?path=/docs/components-text-input--docs). It is a function that gets an example in the format of the app.
+While the text is not a date, the value is empty and the control has the error `date`. To empty the input from your code, use `reset()`: setting an empty value changes nothing then, so the text would stay. Replace its text as `date` in [the built-in texts](?path=/docs/components-text-input--docs). It is a function that gets an example in the format of the app.
 
 ## Replace the built-in texts
 
@@ -112,6 +112,8 @@ Replace them for one component with `texts`, or for the whole app with `hnProvid
 | `Enter`, `Space`       | Chooses the day, and closes the calendar                                       |
 | `Tab`                  | The next part of the calendar                                                  |
 | `Escape`               | Closes the calendar                                                            |
+
+<Canvas of={Stories.Keyboard} />
 
 - **Focus:** it goes to the chosen day or today when the calendar opens, stays inside, and goes back to the button. A button that changes the month keeps focus, and a live region says the new month.
 - **Names:** each day has its full date as its name, such as "Friday, June 14, 2024".

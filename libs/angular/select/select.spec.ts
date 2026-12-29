@@ -1,7 +1,13 @@
 import { Component, type Type, signal } from '@angular/core'
 import { TestBed } from '@angular/core/testing'
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms'
-import { FormField, disabled, form, required } from '@angular/forms/signals'
+import {
+  FormField,
+  disabled,
+  form,
+  readonly,
+  required,
+} from '@angular/forms/signals'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { HnField, HnFieldError, HnHelperText, HnLabel } from '../field'
 import {
@@ -436,4 +442,82 @@ it('takes texts from a shared provider', async () => {
     page.host.querySelector('.hn-select-trigger') as HTMLButtonElement,
   )
   expect(document.activeElement?.getAttribute('aria-label')).toBe('Filtrera')
+})
+
+@Component({
+  imports: [...PARTS, FormField, ReactiveFormsModule],
+  template: `
+    <hn-field>
+      <label hnLabel>Language</label>
+      <hn-select [options]="options()" [formField]="person.language" />
+    </hn-field>
+    <hn-field>
+      <label hnLabel>Languages</label>
+      <hn-multi-select [options]="options()" [formField]="person.languages" />
+    </hn-field>
+    <hn-multi-select
+      aria-label="Nullable"
+      [options]="options()"
+      [formControl]="nullable"
+    />
+  `,
+})
+class EdgeHost {
+  readonly model = signal({ language: 'sv', languages: ['fi', 'sv'] })
+  readonly locked = signal(false)
+  readonly options = signal(LANGUAGES)
+  readonly person = form(this.model, (path) => {
+    readonly(path.language, { when: () => this.locked() })
+    readonly(path.languages, { when: () => this.locked() })
+  })
+  readonly nullable = new FormControl<string[] | null>(['fi'])
+}
+
+describe('edge cases', () => {
+  it('follows the readonly rule of Signal Forms', async () => {
+    const page = await setup(EdgeHost)
+    page.app.locked.set(true)
+    await page.fixture.whenStable()
+
+    const [one, several] =
+      page.host.querySelectorAll<HTMLButtonElement>('.hn-select-trigger')
+    for (const trigger of [one, several]) {
+      expect(trigger.getAttribute('aria-readonly')).toBe('true')
+      expect(trigger.disabled).toBe(false)
+      trigger.focus()
+      expect(document.activeElement).toBe(trigger)
+      await page.click(trigger)
+      await page.press('ArrowDown')
+      expect(page.options()).toEqual([])
+    }
+    expect(one.textContent?.trim()).toBe('Swedish')
+    expect(page.host.querySelector('label')?.htmlFor).toBe(one.id)
+    // Only the select that is not read-only has a tag with a button.
+    expect(page.host.querySelectorAll('button.hn-select-tag')).toHaveLength(1)
+  })
+
+  it('takes null for no choices', async () => {
+    const page = await setup(EdgeHost)
+    page.app.nullable.reset()
+    await page.fixture.whenStable()
+    expect(page.button('Remove Finnish')).toBeTruthy()
+
+    const trigger = page.host.querySelector<HTMLButtonElement>(
+      '[aria-label=Nullable]',
+    ) as HTMLButtonElement
+    await page.click(trigger)
+    await page.click(page.option('English'))
+    expect(page.app.nullable.value).toEqual(['en'])
+  })
+
+  it('keeps a value that has no option at the moment', async () => {
+    const page = await setup(EdgeHost)
+    page.app.options.set(LANGUAGES.slice(1))
+    await page.fixture.whenStable()
+    const [, several] =
+      page.host.querySelectorAll<HTMLButtonElement>('.hn-select-trigger')
+    await page.click(several)
+    await page.click(page.option('English'))
+    expect(page.app.model().languages).toEqual(['fi', 'sv', 'en'])
+  })
 })

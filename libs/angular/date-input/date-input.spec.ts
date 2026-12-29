@@ -373,3 +373,66 @@ it('uses the format, language and first day of the week of the app', async () =>
     'söndag',
   )
 })
+
+it.each([
+  ['YYYY年M月D日', '2026年3月31日'],
+  ['D. M. YYYY', '31. 3. 2026'],
+  ['MM/DD/YYYY', '03/31/2026'],
+])('reads the dates that it writes as %s', async (format, text) => {
+  TestBed.configureTestingModule({
+    providers: [hnProvideDateSettings({ format })],
+  })
+  const page = await setup(PlainHost)
+  expect(page.input.value).toBe(text)
+  await page.leave()
+  expect(page.app.date()).toBe('2026-03-31')
+  await page.type(text)
+  expect(page.app.date()).toBe('2026-03-31')
+})
+
+it.each(['fa', 'th', 'ar-SA'])(
+  'uses the Gregorian calendar, as the form does, in %s',
+  async (locale) => {
+    TestBed.configureTestingModule({
+      providers: [hnProvideDateSettings({ locale: `${locale}-u-nu-latn` })],
+    })
+    const page = await setup(PlainHost)
+    await page.open()
+    expect(page.month()).toContain('2026')
+    expect(page.focused()).toContain('31')
+  },
+)
+
+describe('quick keys and far dates', () => {
+  it('chooses the day of the last arrow key, also before it has focus', async () => {
+    const page = await setup(PlainHost)
+    await page.open()
+    const day = document.activeElement as HTMLElement
+    for (const key of ['ArrowLeft', 'Enter']) {
+      day.dispatchEvent(
+        new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }),
+      )
+    }
+    await page.settle()
+    expect(page.app.date()).toBe('2026-03-30')
+    expect(page.dialog()).toBeNull()
+  })
+
+  it.each([
+    ['9999-12-31', 'Next month', 'December 9999'],
+    ['0001-01-01', 'Previous month', 'January 1'],
+  ])('stops at %s', async (date, button, month) => {
+    const page = await setup(PlainHost)
+    page.app.date.set(date)
+    await page.settle()
+    await page.open()
+    await page.press(button === 'Next month' ? 'ArrowDown' : 'ArrowUp')
+    page
+      .dialog()
+      ?.querySelector<HTMLElement>(`button[aria-label="${button}"]`)
+      ?.click()
+    await page.settle()
+    expect(page.month()).toBe(month)
+    expect(page.dialog()?.querySelectorAll('td button')).toHaveLength(31)
+  })
+})

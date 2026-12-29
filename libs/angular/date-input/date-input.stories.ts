@@ -52,11 +52,13 @@ export const Default: Story = {
     const input = within(canvasElement).getByRole('textbox', { name: 'Date' })
     await userEvent.tab()
     await expect(input).toHaveFocus()
+    await expect(input).toHaveStyle({ outlineStyle: 'solid' })
     await userEvent.keyboard('14/06/2024')
     await userEvent.tab()
 
     const button = within(canvasElement).getByRole('button')
     await expect(button).toHaveFocus()
+    await expect(button).toHaveStyle({ outlineStyle: 'solid' })
     await userEvent.keyboard('{Enter}')
     const day = await screen.findByRole('button', {
       name: 'Friday, June 14, 2024',
@@ -97,6 +99,55 @@ export const Calendar: Story = {
     await expect(calendar.getByRole('grid')).toHaveAccessibleName('July 2024')
     await userEvent.selectOptions(calendar.getByLabelText('Month'), '6')
     await expect(calendar.getByRole('grid')).toHaveAccessibleName('June 2024')
+  },
+}
+
+/** The keys of the calendar. */
+export const Keyboard: Story = {
+  render: () => ({
+    template: `<hn-field>
+  <label hnLabel>Date</label>
+  <hn-date-picker>
+    <input hnDateInput value="2024-06-14" />
+  </hn-date-picker>
+</hn-field>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const input = within(canvasElement).getByRole('textbox')
+    const button = within(canvasElement).getByRole('button')
+    const hasFocus = (name: string) =>
+      waitFor(() => expect(document.activeElement).toHaveAccessibleName(name))
+    await userEvent.tab()
+    await userEvent.tab()
+    await userEvent.keyboard(' ')
+    await hasFocus('Friday, June 14, 2024')
+    await expect(document.activeElement).toHaveStyle({ outlineStyle: 'solid' })
+
+    for (const [key, name] of [
+      ['{Home}', 'Monday, June 10, 2024'],
+      ['{End}', 'Sunday, June 16, 2024'],
+      ['{ArrowUp}', 'Sunday, June 9, 2024'],
+      ['{ArrowLeft}', 'Saturday, June 8, 2024'],
+      ['{PageDown}', 'Monday, July 8, 2024'],
+      ['{PageUp}', 'Saturday, June 8, 2024'],
+      ['{Shift>}{PageDown}{/Shift}', 'Sunday, June 8, 2025'],
+      ['{Shift>}{PageUp}{/Shift}', 'Saturday, June 8, 2024'],
+    ]) {
+      await userEvent.keyboard(key)
+      await hasFocus(name)
+    }
+
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() => expect(button).toHaveFocus())
+    await expect(input).toHaveValue('14.6.2024')
+
+    await userEvent.keyboard('{Enter}')
+    await hasFocus('Friday, June 14, 2024')
+    await userEvent.keyboard('{ArrowRight}')
+    await hasFocus('Saturday, June 15, 2024')
+    await userEvent.keyboard(' ')
+    await waitFor(() => expect(input).toHaveValue('15.6.2024'))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   },
 }
 
@@ -171,6 +222,8 @@ export const Disabled: Story = {
   play: async ({ canvasElement }) => {
     const button = within(canvasElement).getByRole('button')
     await waitFor(() => expect(button).toBeDisabled())
+    await userEvent.tab()
+    await expect(document.body).toHaveFocus()
   },
 }
 

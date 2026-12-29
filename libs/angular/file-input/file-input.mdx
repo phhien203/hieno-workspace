@@ -25,11 +25,12 @@ People can always drop files on the button. `dropArea` shows a larger area:
 
 ## API
 
-| Part            | Input      | Type                        | Default | Purpose                                     |
-| --------------- | ---------- | --------------------------- | ------- | ------------------------------------------- |
-| `hn-file-input` | `dropArea` | `boolean`                   | `false` | Shows a larger area to drop files on        |
-| `hn-file-input` | `texts`    | `Partial<HnFileInputTexts>` | `{}`    | Built-in texts to replace in this component |
-| `hnFile`        | `maxSize`  | `number`                    | None    | The largest size of one file, in bytes      |
+| Part            | Input      | Type                        | Default | Purpose                                                 |
+| --------------- | ---------- | --------------------------- | ------- | ------------------------------------------------------- |
+| `hn-file-input` | `dropArea` | `boolean`                   | `false` | Shows a larger area to drop files on                    |
+| `hn-file-input` | `texts`    | `Partial<HnFileInputTexts>` | `{}`    | Built-in texts to replace in this component             |
+| `hnFile`        | `maxSize`  | `number`                    | None    | The largest size of one file, in bytes                  |
+| `hnFile`        | `readonly` | `boolean`                   | `false` | Shows only the list. With a form, use its rules instead |
 
 Set `multiple` and `accept` on the native input. It also takes the inputs of [Text Input](?path=/docs/components-text-input--docs), such as `id` and `aria-describedby`.
 
@@ -73,6 +74,7 @@ The texts with a name or number are functions. Replace them for one component wi
 <Canvas of={Stories.Hover} />
 <Canvas of={Stories.Focus} />
 <Canvas of={Stories.Disabled} />
+<Canvas of={Stories.ReadOnly} />
 
 ## Long texts and right to left
 

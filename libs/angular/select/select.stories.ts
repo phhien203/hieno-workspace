@@ -114,8 +114,9 @@ export const Open: Story = {
   <hn-select placeholder="Choose a city" [options]="places" value="oulu" />
 </hn-field>`,
   }),
-  play: async ({ canvasElement }) => {
-    await userEvent.click(within(canvasElement).getByRole('combobox'))
+  play: async () => {
+    await userEvent.tab()
+    await userEvent.keyboard('{Enter}')
     const option = await screen.findByRole('option', { name: 'Oulu' })
     await expect(option).toHaveAttribute('aria-selected', 'true')
     await userEvent.keyboard('{ArrowDown}')
@@ -131,8 +132,9 @@ export const Groups: Story = {
   <hn-select [options]="areas" />
 </hn-field>`,
   }),
-  play: async ({ canvasElement }) => {
-    await userEvent.click(within(canvasElement).getByRole('combobox'))
+  play: async () => {
+    await userEvent.tab()
+    await userEvent.keyboard('{Enter}')
     const south = await screen.findByRole('group', { name: 'South' })
     const hanko = within(south).getByRole('option', { name: 'Hanko' })
     await expect(hanko).toHaveAttribute('aria-disabled', 'true')
@@ -148,9 +150,9 @@ export const Filter: Story = {
   <hn-select placeholder="Choose a city" [options]="places" filterable />
 </hn-field>`,
   }),
-  play: async ({ canvasElement }) => {
-    const select = within(canvasElement).getByRole('combobox', { name: 'City' })
-    await userEvent.click(select)
+  play: async () => {
+    await userEvent.tab()
+    await userEvent.keyboard('{Enter}')
     const filter = await screen.findByRole('combobox', {
       name: 'Filter the options',
     })
@@ -170,8 +172,9 @@ export const NoResults: Story = {
   <hn-select placeholder="Choose a city" [options]="places" filterable />
 </hn-field>`,
   }),
-  play: async ({ canvasElement }) => {
-    await userEvent.click(within(canvasElement).getByRole('combobox'))
+  play: async () => {
+    await userEvent.tab()
+    await userEvent.keyboard('{Enter}')
     await waitFor(() =>
       expect(document.activeElement).toHaveAccessibleName('Filter the options'),
     )
@@ -192,9 +195,16 @@ export const Multiple: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
     const select = canvas.getByRole('combobox', { name: 'Cities' })
-    await userEvent.click(select)
+    await userEvent.tab()
+    await userEvent.keyboard('{Enter}')
     for (const name of ['Turku', 'Espoo', 'Oulu']) {
-      await userEvent.click(await screen.findByRole('option', { name }))
+      const option = await screen.findByRole('option', { name })
+      await userEvent.keyboard(name.slice(0, 2).toLowerCase())
+      await waitFor(() => expect(option).toHaveAttribute('data-highlighted'))
+      await userEvent.keyboard('{Enter}')
+      await waitFor(() =>
+        expect(option).toHaveAttribute('aria-selected', 'true'),
+      )
     }
     await expect(select).toHaveTextContent('Espoo, Oulu, Turku')
     await userEvent.keyboard('{Escape}')
@@ -222,8 +232,9 @@ export const MultipleOpen: Story = {
   <hn-multi-select placeholder="Choose cities" [options]="places" filterable [value]="['oulu', 'turku']" />
 </hn-field>`,
   }),
-  play: async ({ canvasElement }) => {
-    await userEvent.click(within(canvasElement).getByRole('combobox'))
+  play: async () => {
+    await userEvent.tab()
+    await userEvent.keyboard('{Enter}')
     const list = await screen.findByRole('listbox', { name: 'Cities' })
     await expect(list).toHaveAttribute('aria-multiselectable', 'true')
     await userEvent.click(screen.getByRole('option', { name: 'Espoo' }))
@@ -270,6 +281,36 @@ export const Disabled: Story = {
     for (const select of within(canvasElement).getAllByRole('combobox')) {
       await expect(select).toBeDisabled()
     }
+    await userEvent.tab()
+    await expect(document.body).toHaveFocus()
+  },
+}
+
+/** People can focus and read the choices. With Signal Forms, use the `readonly()` rule. */
+export const ReadOnly: Story = {
+  render: () => ({
+    props: { places: PLACES },
+    template: `<hn-field>
+  <label hnLabel>City</label>
+  <hn-select [options]="places" readonly value="oulu" />
+</hn-field>
+<hn-field>
+  <label hnLabel>Cities</label>
+  <hn-multi-select [options]="places" readonly [value]="['oulu', 'turku']" />
+</hn-field>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const select = canvas.getByRole('combobox', { name: 'City' })
+    await userEvent.tab()
+    await expect(select).toHaveFocus()
+    await expect(select).toHaveStyle({ outlineStyle: 'solid' })
+    await userEvent.keyboard('{Enter}')
+    await expect(screen.queryByRole('listbox')).toBeNull()
+    await userEvent.tab()
+    await expect(canvas.getByRole('combobox', { name: 'Cities' })).toHaveFocus()
+    await userEvent.tab()
+    await expect(document.body).toHaveFocus()
   },
 }
 
@@ -382,8 +423,9 @@ export const RightToLeft: Story = {
 </hn-field>
 </div>`,
   }),
-  play: async ({ canvasElement }) => {
-    await userEvent.click(within(canvasElement).getByRole('combobox'))
+  play: async () => {
+    await userEvent.tab()
+    await userEvent.keyboard('{Enter}')
     const list = await screen.findByRole('listbox')
     await expect(list).toHaveStyle({ direction: 'rtl' })
   },

@@ -111,7 +111,7 @@ test('the browser drops files on the whole area', async ({ page }) => {
   expect(target?.height).toBeCloseTo(area?.height ?? 0, -1)
 
   const chooser = page.waitForEvent('filechooser')
-  await page.mouse.click((area?.x ?? 0) + 20, (area?.y ?? 0) + 20)
+  await input.click({ position: { x: 20, y: 20 } })
   await (
     await chooser
   ).setFiles([

@@ -68,7 +68,29 @@ import { HnSelectBase, type HnSelectOption } from './select-base'
     BrnSelectTrigger,
   ],
   template: `
-    @if (filterable()) {
+    @if (readonly()) {
+      <button
+        #trigger
+        class="hn-select-trigger"
+        type="button"
+        role="combobox"
+        aria-expanded="false"
+        aria-haspopup="listbox"
+        aria-readonly="true"
+        brnFieldControlDescribedBy
+        [attr.aria-invalid]="isInvalid() ? 'true' : null"
+        [attr.aria-label]="ariaLabel()"
+        [attr.aria-required]="required() ? 'true' : null"
+        [disabled]="disabled()"
+        [id]="id()"
+      >
+        <span
+          class="hn-select-value"
+          [attr.data-placeholder]="text() ? null : ''"
+          >{{ text() || placeholder() }}</span
+        >
+      </button>
+    } @else if (filterable()) {
       <div
         #list="brnCombobox"
         brnCombobox

@@ -75,14 +75,21 @@ export const Default: Story = {
     // The native input has the same files, for screen readers and native forms.
     await expect(input.files).toHaveLength(2)
 
-    await userEvent.click(
-      canvas.getByRole('button', { name: 'Remove application.pdf' }),
-    )
+    await userEvent.tab()
+    const remove = canvas.getByRole('button', {
+      name: 'Remove application.pdf',
+    })
+    await expect(remove).toHaveFocus()
+    await expect(remove).toHaveStyle({ outlineStyle: 'solid' })
+    await userEvent.keyboard('{Enter}')
     await waitFor(() => expect(canvas.getAllByRole('listitem')).toHaveLength(1))
     await expect(
       canvas.getByRole('button', { name: 'Remove budget.pdf' }),
     ).toHaveFocus()
     await expect(input.files).toHaveLength(1)
+    await userEvent.keyboard(' ')
+    await waitFor(() => expect(canvas.queryByRole('listitem')).toBeNull())
+    await expect(input).toHaveFocus()
   },
 }
 
@@ -185,10 +192,35 @@ export const Disabled: Story = {
   }),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
-    await expect(canvas.getByLabelText('Attachments')).toBeDisabled()
+    await expect(
+      canvas.getByLabelText('Attachments', { selector: 'input' }),
+    ).toBeDisabled()
     for (const button of canvas.getAllByRole('button', { name: /^Remove/ })) {
       await waitFor(() => expect(button).toBeDisabled())
     }
+    await userEvent.tab()
+    await expect(document.body).toHaveFocus()
+  },
+}
+
+/** Shows only the files. With Signal Forms, use the `readonly()` rule. */
+export const ReadOnly: Story = {
+  render: () => ({
+    props: { chosen: FILES },
+    template: `<hn-field>
+  <label hnLabel>Attachments</label>
+  <hn-file-input>
+    <input type="file" hnFile multiple readonly [value]="chosen" />
+  </hn-file-input>
+</hn-field>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    await expect(
+      canvas.getByRole('list', { name: 'Attachments' }),
+    ).toBeVisible()
+    await userEvent.tab()
+    await expect(document.body).toHaveFocus()
   },
 }
 

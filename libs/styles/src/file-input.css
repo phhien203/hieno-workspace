@@ -2,6 +2,7 @@
  * Contract:
  *   .hn-file-input            holds the parts below
  *     [data-drop-area]        with a larger area to drop files on
+ *     [data-readonly]         shows only the files
  *     [data-dragging]         while people drag files over it
  *   .hn-file-input-area       holds the prompt, with the native input on top of it
  *   .hn-file-input-prompt     the texts that people see, hidden from screen readers
@@ -30,7 +31,11 @@
     position: relative;
   }
 
-  .hn-file-input[data-drop-area] .hn-file-input-area {
+  .hn-file-input[data-readonly] .hn-file-input-area {
+    display: none;
+  }
+
+  .hn-file-input[data-drop-area]:not([data-readonly]) .hn-file-input-area {
     border: var(--hn-control-border-width) dashed var(--hn-color-border);
     box-sizing: border-box;
     inline-size: 100%;

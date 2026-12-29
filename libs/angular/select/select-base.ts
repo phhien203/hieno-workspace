@@ -59,7 +59,7 @@ export abstract class HnSelectBase<T> {
   protected readonly trigger =
     viewChild.required<ElementRef<HTMLButtonElement>>('trigger')
   private readonly popup = viewChild<ElementRef<HTMLElement>>('popup')
-  private readonly popover = viewChild.required(BrnPopover)
+  private readonly popover = viewChild(BrnPopover)
 
   /** The options, or groups of options. */
   readonly options = input.required<
@@ -83,6 +83,9 @@ export abstract class HnSelectBase<T> {
 
   /** With a form, use the rules of the form instead. */
   readonly disabled = input(false, { transform: booleanAttribute })
+
+  /** People can focus and read the choice. With a form, use the rules of the form instead. */
+  readonly readonly = input(false, { transform: booleanAttribute })
 
   /** With a form, use the rules of the form instead. */
   readonly required = input(false, { transform: booleanAttribute })
@@ -125,7 +128,7 @@ export abstract class HnSelectBase<T> {
     const isClosing =
       !relatedTarget &&
       this.popup() &&
-      this.popover().stateComputed() !== 'open'
+      this.popover()?.stateComputed() !== 'open'
     if (!isClosing && !this.holds(relatedTarget as Node | null)) {
       this.touch.emit()
     }

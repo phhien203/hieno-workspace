@@ -72,7 +72,29 @@ import { HnSelectBase, type HnSelectOption } from './select-base'
     BrnSelectTrigger,
   ],
   template: `
-    @if (filterable()) {
+    @if (readonly()) {
+      <button
+        #trigger
+        class="hn-select-trigger"
+        type="button"
+        role="combobox"
+        aria-expanded="false"
+        aria-haspopup="listbox"
+        aria-readonly="true"
+        brnFieldControlDescribedBy
+        [attr.aria-invalid]="isInvalid() ? 'true' : null"
+        [attr.aria-label]="ariaLabel()"
+        [attr.aria-required]="required() ? 'true' : null"
+        [disabled]="disabled()"
+        [id]="id()"
+      >
+        <span
+          class="hn-select-value"
+          [attr.data-placeholder]="text() ? null : ''"
+          >{{ text() || placeholder() }}</span
+        >
+      </button>
+    } @else if (filterable()) {
       <div
         #list="brnComboboxMultiple"
         brnCombobox
@@ -251,20 +273,24 @@ import { HnSelectBase, type HnSelectOption } from './select-base'
         <ul class="hn-select-tag-list" role="list">
           @for (option of chosen(); track option.value; let index = $index) {
             <li>
-              <button
-                #tag
-                class="hn-select-tag"
-                type="button"
-                [attr.aria-label]="allTexts().remove(option.label)"
-                [disabled]="disabled()"
-                (click)="remove(option, index)"
-              >
-                {{ option.label }}
-              </button>
+              @if (readonly()) {
+                <span class="hn-select-tag">{{ option.label }}</span>
+              } @else {
+                <button
+                  #tag
+                  class="hn-select-tag"
+                  type="button"
+                  [attr.aria-label]="allTexts().remove(option.label)"
+                  [disabled]="disabled()"
+                  (click)="remove(option, index)"
+                >
+                  {{ option.label }}
+                </button>
+              }
             </li>
           }
         </ul>
-        @if (chosen().length > 1) {
+        @if (chosen().length > 1 && !readonly()) {
           <button
             class="hn-select-clear"
             type="button"
@@ -310,8 +336,17 @@ export class HnMultiSelect<T>
   /** The values of the chosen options, in the order of the options. */
   readonly value = model<T[]>([])
 
+  // Reactive Forms gives null after a reset.
+  private readonly values = computed<readonly T[]>(() => this.value() ?? [])
+  // Options can load later, or depend on another field.
+  private readonly valuesWithoutOption = computed(() =>
+    this.values().filter(
+      (value) =>
+        !this.allOptions().some((option) => Object.is(option.value, value)),
+    ),
+  )
   protected readonly chosen = computed(() =>
-    this.allOptions().filter((option) => this.value().includes(option.value)),
+    this.allOptions().filter((option) => this.values().includes(option.value)),
   )
   protected readonly text = computed(() =>
     this.chosen()
@@ -322,11 +357,12 @@ export class HnMultiSelect<T>
 
   protected choose(options: HnSelectOption<T>[] | null | undefined) {
     this.status.set('')
-    this.value.set(
-      this.allOptions()
+    this.value.set([
+      ...this.valuesWithoutOption(),
+      ...this.allOptions()
         .filter((option) => options?.includes(option))
         .map((option) => option.value),
-    )
+    ])
   }
 
   protected remove(option: HnSelectOption<T>, index: number) {
@@ -337,14 +373,14 @@ export class HnMultiSelect<T>
     next.nativeElement.focus()
 
     this.value.set(
-      this.value().filter((value) => !Object.is(value, option.value)),
+      this.values().filter((value) => !Object.is(value, option.value)),
     )
     this.status.set(this.allTexts().removed(option.label))
   }
 
   protected removeAll() {
     this.focus()
-    this.value.set([])
+    this.value.set(this.valuesWithoutOption())
     this.status.set(this.allTexts().removedAll)
   }
 }

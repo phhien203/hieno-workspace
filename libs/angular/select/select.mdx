@@ -51,22 +51,22 @@ To let people [search in a system](?path=/docs/components-search-input--docs) or
 <Canvas of={Stories.Multiple} />
 <Canvas of={Stories.MultipleOpen} />
 
-The form gets the values in the order of the options.
+The form gets the values in the order of the options. A value without an option, for example while the options load, stays in the form, but people do not see it.
 
 ## API
 
 `hn-select` and `hn-multi-select` have the same inputs:
 
-| Input                  | Type                                          | Default        | Purpose                                           |
-| ---------------------- | --------------------------------------------- | -------------- | ------------------------------------------------- |
-| `options`              | `HnSelectOption<T>[]` or `HnSelectGroup<T>[]` | Required       | The options, or groups of options                 |
-| `value`                | `T`, or `T[]` in `hn-multi-select`            | `null` or `[]` | The choice. With a form, bind the control instead |
-| `placeholder`          | `string`                                      | None           | The text while nothing is chosen                  |
-| `filterable`           | `boolean`                                     | `false`        | Adds an input that filters the options            |
-| `disabled`, `required` | `boolean`                                     | `false`        | With a form, use its rules instead                |
-| `id`                   | `string`                                      | Generated      | The id of the button. The label follows it        |
-| `aria-label`           | `string`                                      | None           | The name, when there is no `hnLabel`              |
-| `texts`                | `Partial<HnSelectTexts>`                      | `{{}}`         | Built-in texts to replace in this component       |
+| Input                              | Type                                          | Default        | Purpose                                           |
+| ---------------------------------- | --------------------------------------------- | -------------- | ------------------------------------------------- |
+| `options`                          | `HnSelectOption<T>[]` or `HnSelectGroup<T>[]` | Required       | The options, or groups of options                 |
+| `value`                            | `T`, or `T[]` in `hn-multi-select`            | `null` or `[]` | The choice. With a form, bind the control instead |
+| `placeholder`                      | `string`                                      | None           | The text while nothing is chosen                  |
+| `filterable`                       | `boolean`                                     | `false`        | Adds an input that filters the options            |
+| `disabled`, `readonly`, `required` | `boolean`                                     | `false`        | With a form, use its rules instead                |
+| `id`                               | `string`                                      | Generated      | The id of the button. The label follows it        |
+| `aria-label`                       | `string`                                      | None           | The name, when there is no `hnLabel`              |
+| `texts`                            | `Partial<HnSelectTexts>`                      | `{{}}`         | Built-in texts to replace in this component       |
 
 People cannot empty an `hn-select`. If no choice is a valid answer, add an option for it, such as `{ value: null, label: 'No preference' }`.
 
@@ -98,6 +98,7 @@ Replace them for one component with `texts`, or for the whole app with `hnProvid
 <Canvas of={Stories.Hover} />
 <Canvas of={Stories.Focus} />
 <Canvas of={Stories.Disabled} />
+<Canvas of={Stories.ReadOnly} />
 <Canvas of={Stories.Success} />
 
 ## Long texts and right to left

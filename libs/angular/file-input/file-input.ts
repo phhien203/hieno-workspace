@@ -14,7 +14,7 @@ import {
   signal,
   viewChildren,
 } from '@angular/core'
-import { hnProvideTexts } from '@hieno/angular/field'
+import { HnField, hnProvideTexts } from '@hieno/angular/field'
 import { HnInputWithButtons } from '@hieno/angular/input'
 import { HnFile, type HnRejectedFile } from './file'
 
@@ -100,20 +100,26 @@ export function hnProvideFileInputTexts(
     </div>
     <span class="hn-file-input-status" aria-live="polite">{{ status() }}</span>
     @if (files().length > 0) {
-      <ul class="hn-file-input-list" role="list">
+      <ul
+        class="hn-file-input-list"
+        role="list"
+        [attr.aria-labelledby]="field?.labelId()"
+      >
         @for (file of files(); track file; let index = $index) {
           <li class="hn-file-input-file">
             <span class="hn-file-input-name">{{ file.name }}</span>&ngsp;
             <span class="hn-file-input-size">{{ size(file.size) }}</span>
-            <button
-              #remove
-              class="hn-file-input-remove"
-              type="button"
-              [attr.aria-label]="allTexts().remove(file.name)"
-              [disabled]="isDisabled()"
-              (mousedown)="focusButton($event)"
-              (click)="removeFile(file, index)"
-            ></button>
+            @if (!isReadonly()) {
+              <button
+                #remove
+                class="hn-file-input-remove"
+                type="button"
+                [attr.aria-label]="allTexts().remove(file.name)"
+                [disabled]="isDisabled()"
+                (mousedown)="focusButton($event)"
+                (click)="removeFile(file, index)"
+              ></button>
+            }
           </li>
         }
       </ul>
@@ -132,12 +138,14 @@ export function hnProvideFileInputTexts(
   host: {
     class: 'hn-file-input',
     '[attr.data-drop-area]': 'dropArea() ? "" : null',
+    '[attr.data-readonly]': 'isReadonly() ? "" : null',
     '[attr.data-dragging]': 'isDraggedOver() && !isDisabled() ? "" : null',
     '(change)': 'lastChange.set("choice")',
   },
 })
 export class HnFileInput extends HnInputWithButtons {
   private readonly sharedTexts = inject(HN_FILE_INPUT_TEXTS)
+  protected readonly field = inject(HnField, { optional: true })
   private readonly locale = inject(LOCALE_ID)
   private readonly control = contentChild.required(HnFile)
   private readonly removeButtons =
@@ -153,7 +161,8 @@ export class HnFileInput extends HnInputWithButtons {
     ...this.sharedTexts(),
     ...this.texts(),
   }))
-  protected readonly files = computed(() => this.control().value())
+  protected readonly files = computed(() => this.control().files())
+  protected readonly isReadonly = computed(() => this.control().readonly())
   protected readonly messages = computed(() =>
     this.control()
       .rejected()
