@@ -1,0 +1,208 @@
+/*
+ * Contract:
+ *   .hn-calendar          in a popup, see option-list.css
+ *   .hn-calendar-header   holds the parts that change the month
+ *   .hn-calendar-button   a <button> with an icon
+ *     [data-icon]         previous, next
+ *     [aria-disabled]     "true" at the first or last month
+ *   .hn-calendar-select   a native <select>
+ *   .hn-calendar-status   a live region, visible only to screen readers
+ *   .hn-calendar-days     a <table>, with [aria-selected="true"] on the chosen cell
+ *   .hn-calendar-day      a <button> in a cell
+ *     [aria-current]      "date" on the current day
+ *     [aria-disabled]     "true" on a day that people cannot choose
+ *   .hn-calendar-close    a <button>
+ *
+ * The names that start with --_ are private. The icons are Lucide chevron-left and
+ * chevron-right.
+ */
+@layer hieno {
+  .hn-calendar {
+    display: grid;
+    gap: var(--hn-spacing-inline-gap);
+    padding: var(--hn-spacing-inline-gap);
+  }
+
+  .hn-calendar-header {
+    align-items: center;
+    display: flex;
+    gap: var(--hn-field-gap);
+    justify-content: space-between;
+  }
+
+  .hn-calendar-button,
+  .hn-calendar-select,
+  .hn-calendar-day,
+  .hn-calendar-close {
+    background-color: transparent;
+    border: 0;
+    border-radius: 0;
+    box-sizing: border-box;
+    color: var(--hn-color-text);
+    cursor: pointer;
+    font-family: var(--hn-control-font-family);
+    font-size: var(--hn-control-font-size);
+    line-height: var(--hn-control-line-height);
+    margin: 0;
+    min-block-size: var(--hn-control-small-min-size);
+    padding: 0;
+  }
+
+  .hn-calendar-select {
+    font-weight: var(--hn-control-font-weight);
+    min-inline-size: 0;
+    padding-inline: var(--hn-field-gap);
+  }
+
+  /* The list of the browser is not transparent, and needs a colour of its own. */
+  .hn-calendar-select > option {
+    background-color: var(--hn-color-surface);
+  }
+
+  .hn-calendar-button {
+    --_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m15 18-6-6 6-6'/%3E%3C/svg%3E");
+
+    align-items: center;
+    appearance: none;
+    display: flex;
+    flex-shrink: 0;
+    inline-size: var(--hn-control-small-min-size);
+    justify-content: center;
+  }
+
+  .hn-calendar-button[data-icon='next'] {
+    --_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E");
+  }
+
+  .hn-calendar-button::before {
+    background-color: currentcolor;
+    block-size: var(--hn-control-icon-size);
+    content: '';
+    inline-size: var(--hn-control-icon-size);
+    mask: var(--_icon) center / contain no-repeat;
+  }
+
+  [dir='rtl'] .hn-calendar-button::before,
+  .hn-popup[dir='rtl'] .hn-calendar-button::before {
+    scale: -1 1;
+  }
+
+  .hn-calendar-status {
+    block-size: 1px;
+    clip-path: inset(50%);
+    inline-size: 1px;
+    overflow: hidden;
+    position: absolute;
+    white-space: nowrap;
+  }
+
+  .hn-calendar-days {
+    border-collapse: collapse;
+    border-spacing: 0;
+    justify-self: center;
+  }
+
+  .hn-calendar-days th {
+    color: var(--hn-color-text-muted);
+    font-size: var(--hn-body-font-size-small);
+    font-weight: var(--hn-body-font-weight);
+    padding: var(--hn-field-gap) 0;
+    text-align: center;
+  }
+
+  .hn-calendar-days td {
+    padding: 0;
+  }
+
+  .hn-calendar-day {
+    appearance: none;
+    display: block;
+    inline-size: var(--hn-control-small-min-size);
+    text-align: center;
+  }
+
+  .hn-calendar-close {
+    appearance: none;
+    color: var(--hn-color-action);
+    font-weight: var(--hn-control-font-weight);
+    justify-self: end;
+    padding-inline: var(--hn-spacing-stack-gap);
+  }
+
+  .hn-calendar-button:hover,
+  .hn-calendar-select:hover,
+  .hn-calendar-day:hover {
+    background-color: var(--hn-color-surface-muted);
+  }
+
+  .hn-calendar-close:hover {
+    background-color: var(--hn-color-action-subtle);
+  }
+
+  /* A line under the number, so that it does not depend on colour. */
+  .hn-calendar-day[aria-current='date'] {
+    font-weight: var(--hn-heading-font-weight);
+    text-decoration: underline;
+    text-decoration-thickness: var(--hn-control-border-width);
+    text-underline-offset: var(--hn-field-gap);
+  }
+
+  .hn-calendar-days [aria-selected='true'] > .hn-calendar-day {
+    background-color: var(--hn-color-action);
+    color: var(--hn-color-on-action);
+  }
+
+  .hn-calendar-days [aria-selected='true'] > .hn-calendar-day:hover {
+    background-color: var(--hn-color-action-hover);
+  }
+
+  .hn-calendar-button[aria-disabled='true'],
+  .hn-calendar-day[aria-disabled='true'] {
+    background-color: transparent;
+    color: var(--hn-color-text-disabled);
+    cursor: not-allowed;
+  }
+
+  .hn-calendar-days [aria-selected='true'] > .hn-calendar-day[aria-disabled] {
+    background-color: var(--hn-color-surface-disabled);
+    color: var(--hn-color-text-disabled);
+  }
+
+  .hn-calendar-button:focus-visible,
+  .hn-calendar-select:focus-visible,
+  .hn-calendar-day:focus-visible,
+  .hn-calendar-close:focus-visible {
+    outline: var(--hn-focus-width) solid var(--hn-color-focus);
+    outline-offset: 0;
+    position: relative;
+  }
+
+  .hn-calendar-days [aria-selected='true'] > .hn-calendar-day:focus-visible {
+    outline-offset: var(--hn-focus-offset);
+  }
+
+  /* Forced colours replace the backgrounds, so the states use system colours. */
+  @media (forced-colors: active) {
+    .hn-calendar-button::before {
+      background-color: ButtonText;
+    }
+
+    .hn-calendar-button[aria-disabled='true']::before {
+      background-color: GrayText;
+    }
+
+    .hn-calendar-days [aria-selected='true'] > .hn-calendar-day {
+      background-color: Highlight;
+      color: HighlightText;
+      forced-color-adjust: none;
+    }
+
+    .hn-calendar-days [aria-selected='true'] > .hn-calendar-day:focus-visible {
+      outline-color: CanvasText;
+    }
+
+    .hn-calendar-day[aria-disabled='true'] {
+      color: GrayText;
+    }
+  }
+}

@@ -13,7 +13,9 @@
   "exports": {
     "./package.json": "./package.json",
     "./button.css": "./dist/button.css",
+    "./calendar.css": "./dist/calendar.css",
     "./checkbox.css": "./dist/checkbox.css",
+    "./date-input.css": "./dist/date-input.css",
     "./field.css": "./dist/field.css",
     "./fieldset.css": "./dist/fieldset.css",
     "./file-input.css": "./dist/file-input.css",

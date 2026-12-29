@@ -83,16 +83,18 @@ When the content depends on a condition, cover every error, for example with `@e
 
 <Canvas of={Stories.OwnBuiltInTexts} />
 
-| Text                     | Built-in English                                        |
-| ------------------------ | ------------------------------------------------------- |
-| `required`               | Fill in this field                                      |
-| `email`                  | Enter an email address, such as name@example.com        |
-| `min`, `max`             | Enter 18 or more, Enter 5 or less                       |
-| `minLength`, `maxLength` | Enter at least 3 characters, Enter at most 3 characters |
-| `pattern`                | Enter the value in the requested format                 |
-| `invalid`                | Check this field. Used for every other error            |
+| Text                     | Built-in English                                              |
+| ------------------------ | ------------------------------------------------------------- |
+| `required`               | Fill in this field                                            |
+| `email`                  | Enter an email address, such as name@example.com              |
+| `min`, `max`             | Enter 18 or more, Enter 5 or less                             |
+| `minLength`, `maxLength` | Enter at least 3 characters, Enter at most 3 characters       |
+| `pattern`                | Enter the value in the requested format                       |
+| `date`, `time`           | Enter a date, such as 31.12.2026, Enter a time, such as 14:30 |
+| `phone`                  | Enter a phone number, such as +358 40 123 4567                |
+| `invalid`                | Check this field. Used for every other error                  |
 
-The texts with a number are functions. If people can change the language while the app runs, pass a function that reads a signal:
+The texts for a number or a date are functions. If people can change the language while the app runs, pass a function that reads a signal:
 
 ```ts
 hnProvideFieldErrorTexts(() => ERROR_TEXTS[language()])
@@ -147,15 +149,15 @@ They do not change the edge of an error or success, or a disabled input. A read-
 
 Compared with TextInput in the Storybook of `hds-react` 6.0.10. The size of the input, the spacing, the order of the parts, and the use of colour in each state are the same, except for these intended differences:
 
-| HDS                                                                 | Hieno                                                                                                                                | Reason                                                              |
-| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------- |
-| One component with `label`, `helperText` and `errorText` properties | Parts around a native input                                                                                                          | Native attributes and Angular forms work without forwarding         |
-| The app decides when an error is visible                            | The field shows it after people leave the control or submit                                                                          | Every form behaves in the same way                                  |
-| The app must announce errors itself                                 | The error and helper text are live regions                                                                                           | People hear an error after they have moved on                       |
-| A blue focus indicator                                              | The focus indicator has the Brand colour                                                                                             | The Brand has one colour                                            |
-| Filled icons in messages                                            | Lucide icons, which have an outline                                                                                                  | Hieno uses Lucide everywhere                                        |
-| Short transitions on hover, focus and errors                        | None                                                                                                                                 | Nothing to turn off for reduced motion                              |
-| `successText` property                                              | `variant="success"` on the helper text                                                                                               | One part for all text that describes the control                    |
-| `hideLabel` property                                                | Use `aria-label` on the input, without `hnLabel`                                                                                     | The native attribute already does this                              |
-| Information text and tooltip                                        | None yet                                                                                                                             | Tooltip is a planned component. Information text can be added later |
-| Buttons inside the input                                            | [Number Input](?path=/docs/components-number-input--docs) and [Password Input](?path=/docs/components-password-input--docs) add them | An input cannot contain a button                                    |
+| HDS                                                                 | Hieno                                                                                                                                                                                                                                                  | Reason                                                              |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------- |
+| One component with `label`, `helperText` and `errorText` properties | Parts around a native input                                                                                                                                                                                                                            | Native attributes and Angular forms work without forwarding         |
+| The app decides when an error is visible                            | The field shows it after people leave the control or submit                                                                                                                                                                                            | Every form behaves in the same way                                  |
+| The app must announce errors itself                                 | The error and helper text are live regions                                                                                                                                                                                                             | People hear an error after they have moved on                       |
+| A blue focus indicator                                              | The focus indicator has the Brand colour                                                                                                                                                                                                               | The Brand has one colour                                            |
+| Filled icons in messages                                            | Lucide icons, which have an outline                                                                                                                                                                                                                    | Hieno uses Lucide everywhere                                        |
+| Short transitions on hover, focus and errors                        | None                                                                                                                                                                                                                                                   | Nothing to turn off for reduced motion                              |
+| `successText` property                                              | `variant="success"` on the helper text                                                                                                                                                                                                                 | One part for all text that describes the control                    |
+| `hideLabel` property                                                | Use `aria-label` on the input, without `hnLabel`                                                                                                                                                                                                       | The native attribute already does this                              |
+| Information text and tooltip                                        | None yet                                                                                                                                                                                                                                               | Tooltip is a planned component. Information text can be added later |
+| Buttons inside the input                                            | [Number Input](?path=/docs/components-number-input--docs), [Password Input](?path=/docs/components-password-input--docs), [Date Input](?path=/docs/components-date-input--docs) and [Search Input](?path=/docs/components-search-input--docs) add them | An input cannot contain a button                                    |

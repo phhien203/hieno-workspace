@@ -9,6 +9,7 @@ const GROUPS = [
     components: [
       'Button',
       'Checkbox',
+      'Date Input',
       'Fieldset',
       'File Input',
       'Number Input',
@@ -138,6 +139,7 @@ type ComponentName = (typeof GROUPS)[number]['components'][number]
 const PROGRESS: Partial<Record<ComponentName, Progress>> = {
   Button: 'Done',
   Checkbox: 'Done',
+  'Date Input': 'In review',
   Fieldset: 'Done',
   'File Input': 'In review',
   'Number Input': 'Done',

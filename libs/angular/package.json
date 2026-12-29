@@ -9,6 +9,7 @@
     ".": "./src/index.ts",
     "./button": "./button/index.ts",
     "./checkbox": "./checkbox/index.ts",
+    "./date-input": "./date-input/index.ts",
     "./field": "./field/index.ts",
     "./fieldset": "./fieldset/index.ts",
     "./file-input": "./file-input/index.ts",

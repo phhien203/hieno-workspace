@@ -1,0 +1,24 @@
+/*
+ * Contract:
+ *   .hn-date-picker   holds an .hn-input and an .hn-input-button that opens a calendar, see
+ *                     input.css, input-button.css and calendar.css. The calendar is in a
+ *                     popup, see option-list.css
+ */
+@layer hieno {
+  .hn-date-picker {
+    display: block;
+    position: relative;
+  }
+
+  .hn-date-picker > .hn-input:not([readonly]),
+  .hn-date-picker > .hn-input:disabled {
+    padding-inline-end: calc(
+      var(--hn-control-min-size) + var(--hn-spacing-inline-gap)
+    );
+  }
+
+  /* People cannot change the value, so the button would do nothing. */
+  .hn-date-picker:has(> .hn-input[readonly]:not(:disabled)) > .hn-input-button {
+    display: none;
+  }
+}
