@@ -8,18 +8,19 @@
 
 ## Tooling
 
-| Command           | What it does                                       |
-| ----------------- | -------------------------------------------------- |
-| `pnpm lint`       | Run ESLint in every project                        |
-| `pnpm test`       | Run Vitest in every project                        |
-| `pnpm build`      | Build every project                                |
-| `pnpm format`     | Format the workspace with Prettier                 |
-| `pnpm deps:check` | Fail if a third-party version is not exact         |
-| `pnpm deps:pin`   | Pin version ranges to the installed exact versions |
+| Command           | What it does                                             |
+| ----------------- | -------------------------------------------------------- |
+| `pnpm lint`       | Run ESLint in every project                              |
+| `pnpm test`       | Run Vitest in every project                              |
+| `pnpm build`      | Build every project                                      |
+| `pnpm format`     | Format the workspace with Prettier                       |
+| `pnpm deps:check` | Fail if a dependency is not in the catalog, or not exact |
+| `pnpm deps:pin`   | Move dependencies into the catalog at installed versions |
 
-- **pre-commit** runs ESLint and Prettier on staged files, and `deps:check` when a `package.json` is staged.
+- **pre-commit** runs ESLint and Prettier on staged files, and `deps:check` when a `package.json` or `pnpm-workspace.yaml` is staged.
 - **commit-msg** requires [Conventional Commits](https://www.conventionalcommits.org), for example `feat: add button`.
-- Nx generators can write version ranges. After `nx add` or `nx g`, run `pnpm deps:pin && pnpm install`.
+- Third-party versions live in the `catalog` in `pnpm-workspace.yaml`; every `package.json` refers to them with `catalog:`. `pnpm add` does this automatically.
+- Nx generators write versions directly into `package.json`. After `nx add` or `nx g`, run `pnpm deps:pin && pnpm install`.
 
 ## Run tasks
 

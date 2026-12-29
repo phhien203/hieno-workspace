@@ -6,5 +6,5 @@ export default {
     'prettier --write',
   ],
   '*.{html,css,scss,less,json,md,mdx,yml,yaml}': 'prettier --write',
-  '**/package.json': () => 'pnpm deps:check',
+  '{**/package.json,pnpm-workspace.yaml}': () => 'pnpm deps:check',
 }
