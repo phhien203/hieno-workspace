@@ -35,6 +35,21 @@ test.describe('without JavaScript', () => {
       'resize',
       'vertical',
     )
+
+    // A date is the same day in every time zone, also on the server.
+    const visit = page.getByRole('group', { name: 'Visit' })
+    await expect(visit.getByLabel('Date', { exact: true })).toHaveValue(
+      '31.12.2026',
+    )
+    await expect(visit.getByLabel('Time')).toHaveValue('09:30')
+    await expect(visit.getByLabel('Phone number')).toHaveCSS('direction', 'ltr')
+    await expect(visit.getByLabel('Attachments')).toHaveCSS('opacity', '0')
+    await expect(
+      visit.getByRole('combobox', { name: 'Language', exact: true }),
+    ).toHaveText('Finnish')
+    await expect(
+      visit.getByRole('button', { name: 'Remove Swedish' }),
+    ).toHaveCSS('cursor', 'pointer')
   })
 })
 
@@ -77,6 +92,48 @@ test('the controls hydrate and work', async ({ page }) => {
   await room.getByText('Large').click()
   await expect(room).not.toHaveAttribute('aria-invalid')
   await expect(room.getByRole('radio', { name: 'Large' })).toBeChecked()
+
+  const visit = page.getByRole('group', { name: 'Visit' })
+  const date = visit.getByLabel('Date', { exact: true })
+  await visit.getByRole('button', { name: 'Choose a date' }).click()
+  await page.keyboard.press('ArrowRight')
+  await page.keyboard.press('Enter')
+  await expect(date).toHaveValue('1.1.2027')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+
+  const time = visit.getByLabel('Time')
+  await time.fill('1015')
+  await time.blur()
+  await expect(time).toHaveValue('10:15')
+
+  const language = visit.getByRole('combobox', {
+    name: 'Language',
+    exact: true,
+  })
+  await language.click()
+  await page.getByRole('option', { name: 'Swedish' }).click()
+  await expect(language).toHaveText('Swedish')
+
+  await visit.getByRole('combobox', { name: 'Other languages' }).click()
+  await page.keyboard.type('fin')
+  await page.keyboard.press('Enter')
+  await page.keyboard.press('Escape')
+  await expect(
+    visit.getByRole('button', { name: 'Remove Finnish' }),
+  ).toBeVisible()
+
+  await visit.getByRole('combobox', { name: 'Place' }).fill('u')
+  await page.getByRole('option', { name: 'Turku' }).click()
+  await expect(visit.getByRole('combobox', { name: 'Place' })).toHaveValue(
+    'Turku',
+  )
+
+  await visit.getByLabel('Attachments').setInputFiles({
+    name: 'plan.pdf',
+    mimeType: 'application/pdf',
+    buffer: Buffer.from('1'),
+  })
+  await expect(visit.getByText('plan.pdf', { exact: true })).toBeVisible()
 
   expect(problems).toEqual([])
 })
