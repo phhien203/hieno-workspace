@@ -13,6 +13,7 @@
     "./input": "./input/index.ts",
     "./radio-button": "./radio-button/index.ts",
     "./selection-group": "./selection-group/index.ts",
+    "./switch": "./switch/index.ts",
     "./textarea": "./textarea/index.ts"
   },
   "dependencies": {

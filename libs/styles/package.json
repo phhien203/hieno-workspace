@@ -18,6 +18,7 @@
     "./input.css": "./dist/input.css",
     "./radio-button.css": "./dist/radio-button.css",
     "./selection-group.css": "./dist/selection-group.css",
+    "./switch.css": "./dist/switch.css",
     "./textarea.css": "./dist/textarea.css"
   },
   "scripts": {

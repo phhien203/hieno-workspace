@@ -141,6 +141,7 @@ const PROGRESS: Partial<Record<ComponentName, Progress>> = {
   Checkbox: 'In review',
   'Radio Button': 'In review',
   'Selection Group': 'In review',
+  Switch: 'In review',
   'Text Input': 'Done',
   Textarea: 'In review',
 }
