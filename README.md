@@ -45,7 +45,7 @@ Import the repository in Vercel and use these settings:
 | Output directory | `libs/angular/dist-storybook`    |
 | Node.js version  | 24.x                             |
 
-The build command also builds the packages that Storybook needs.
+The build command also builds the packages that Storybook needs. The repository pins its pnpm version in `package.json`. If Vercel uses another version and the install fails, set the environment variable `ENABLE_EXPERIMENTAL_COREPACK` to `1`.
 
 ## Development
 

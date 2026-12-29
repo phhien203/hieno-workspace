@@ -17,8 +17,6 @@ interface Token {
   description?: string
 }
 
-const tokens: Token[] = data
-
 /** The style that makes a sample show its token. The other styles are in docs.css. */
 function sampleStyle({ group, name }: Token): Record<string, string> {
   const value = `var(${name})`
@@ -36,11 +34,20 @@ function sampleStyle({ group, name }: Token): Record<string, string> {
       return { 'border-block-start-width': value }
     case 'shadow':
       return { 'box-shadow': value }
-    default:
-      // Typography groups have the name of their CSS property.
+    case 'font-family':
+    case 'font-size':
+    case 'font-weight':
+    case 'line-height':
       return { [group]: value }
+    default:
+      throw new Error(`"${group}" has no sample`)
   }
 }
+
+const tokens = data.map((token: Token) => ({
+  ...token,
+  sampleStyle: sampleStyle(token),
+}))
 
 /** Shows every token of one category, from the data that the tokens build generates. */
 @Component({
@@ -72,7 +79,7 @@ function sampleStyle({ group, name }: Token): Record<string, string> {
                     class="docs-sample"
                     aria-hidden="true"
                     [attr.data-group]="token.group"
-                    [style]="sampleStyle(token)"
+                    [style]="token.sampleStyle"
                   >
                     @if (category() === 'typography') {
                       Hieno<br />Aa Åå 123
@@ -96,11 +103,6 @@ function sampleStyle({ group, name }: Token): Record<string, string> {
       }
     </main>
   `,
-  styles: [
-    `
-      @import '@hieno/tokens/tokens.css';
-    `,
-  ],
   styleUrl: '../docs.css',
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -108,8 +110,6 @@ function sampleStyle({ group, name }: Token): Record<string, string> {
 export class TokenPage {
   readonly heading = input.required<string>()
   readonly category = input.required<string>()
-
-  protected readonly sampleStyle = sampleStyle
 
   protected readonly tiers = computed(() => {
     const inCategory = tokens.filter(

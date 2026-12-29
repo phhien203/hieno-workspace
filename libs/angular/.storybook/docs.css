@@ -1,3 +1,5 @@
+@import '@hieno/tokens/tokens.css';
+
 /* Appearance of the documentation pages. Not part of the library. */
 .docs {
   color: var(--hn-color-text);
@@ -31,7 +33,7 @@
 .docs th,
 .docs td {
   border-block-end: var(--hn-divider-width) solid var(--hn-color-divider);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
   padding: var(--hn-spacing-inline-gap);
   text-align: start;
 }

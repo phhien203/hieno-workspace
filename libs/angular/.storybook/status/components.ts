@@ -1,8 +1,8 @@
-export type Origin = 'HDS-based' | 'Hieno Original'
+type Origin = 'HDS-based' | 'Hieno Original'
 export type Progress = 'Planned' | 'In progress' | 'Done'
 
 // Components are listed as in docs/design-system-plan.md.
-const GROUPS: { name: string; origin: Origin; components: string[] }[] = [
+const GROUPS = [
   {
     name: 'Forms',
     origin: 'HDS-based',
@@ -126,10 +126,16 @@ const GROUPS: { name: string; origin: Origin; components: string[] }[] = [
     origin: 'Hieno Original',
     components: ['Chart', 'Carousel'],
   },
-]
+] as const satisfies {
+  name: string
+  origin: Origin
+  components: string[]
+}[]
+
+type ComponentName = (typeof GROUPS)[number]['components'][number]
 
 // Update this when work on a component starts or ends. The others are planned.
-const PROGRESS: Record<string, Progress> = {
+const PROGRESS: Partial<Record<ComponentName, Progress>> = {
   Button: 'In progress',
 }
 

@@ -109,11 +109,6 @@ const ICONS = [
       </table>
     </main>
   `,
-  styles: [
-    `
-      @import '@hieno/tokens/tokens.css';
-    `,
-  ],
   styleUrl: '../docs.css',
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,

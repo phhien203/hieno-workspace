@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite'
 import { expect, within } from 'storybook/test'
+import { COMPONENTS } from './components'
 import { StatusPage } from './status-page'
 
 const meta: Meta<StatusPage> = {
@@ -28,9 +29,9 @@ export const Components: StoryObj<StatusPage> = {
       canvas.getAllByRole('cell', { name: 'Hieno Original' }),
     ).toHaveLength(37)
 
-    const button = canvas.getByRole('rowheader', { name: 'Button' })
-    await expect(button.closest('tr')).toHaveTextContent('In progress')
-    const chart = canvas.getByRole('rowheader', { name: 'Chart' })
-    await expect(chart.closest('tr')).toHaveTextContent('Planned')
+    for (const { name, progress } of COMPONENTS) {
+      const row = canvas.getByRole('rowheader', { name }).closest('tr')
+      await expect(row).toHaveTextContent(progress)
+    }
   },
 }

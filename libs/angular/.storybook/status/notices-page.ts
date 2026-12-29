@@ -22,11 +22,6 @@ import notices from '../../../../THIRD_PARTY_NOTICES.md?raw'
       <pre>{{ notices }}</pre>
     </main>
   `,
-  styles: [
-    `
-      @import '@hieno/tokens/tokens.css';
-    `,
-  ],
   styleUrl: '../docs.css',
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
