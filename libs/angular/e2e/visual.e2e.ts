@@ -13,6 +13,10 @@ const stories = Object.entries(index.entries)
 
 for (const id of stories) {
   test(`${id} looks the same`, async ({ page }) => {
+    // A dialog is as high as the window at most, whatever the height of the page.
+    if (id.startsWith('components-dialog-')) {
+      await page.setViewportSize({ width: 900, height: 600 })
+    }
     await openStory(page, id)
     await expect(page).toHaveScreenshot(`${id}.png`, { fullPage: true })
   })
