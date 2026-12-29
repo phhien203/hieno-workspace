@@ -18,6 +18,7 @@ const GROUPS = [
       'Switch',
       'Text Input',
       'Textarea',
+      'Time Input',
     ],
   },
   {
@@ -144,6 +145,7 @@ const PROGRESS: Partial<Record<ComponentName, Progress>> = {
   Switch: 'Done',
   'Text Input': 'Done',
   Textarea: 'Done',
+  'Time Input': 'In review',
 }
 
 export const COMPONENTS = GROUPS.flatMap((group) =>

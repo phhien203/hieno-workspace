@@ -1,0 +1,82 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './time-input.stories'
+
+<Meta of={Stories} />
+
+# Time Input
+
+A time input collects a time of day on the 24-hour clock.
+
+```ts
+import {
+  HnField,
+  HnFieldError,
+  HnHelperText,
+  HnLabel,
+} from '@hieno/angular/field'
+import { HnTimeInput } from '@hieno/angular/time-input'
+```
+
+<Canvas of={Stories.Default} />
+
+## Value
+
+The form gets a text such as `09:30`, or an empty text. It has no date or time zone.
+
+| People type                     | The form gets                       |
+| ------------------------------- | ----------------------------------- |
+| `9`                             | `09:00`                             |
+| `9.30`, `9:30`, `9 30` or `930` | `09:30`                             |
+| `25:00` or `9:3`                | An empty text, and the error `time` |
+
+When people leave the input, the text changes to the form `09:30`. A text with an error stays, so that they can correct it.
+
+## API
+
+The input keeps the API of [Text Input](?path=/docs/components-text-input--docs) and its native attributes. Without a form, bind the time with `[(value)]`.
+
+## Forms
+
+Every time has the same form, so you can compare times as text:
+
+<Canvas of={Stories.Invalid} />
+<Canvas of={Stories.ReactiveForms} />
+
+While the text is not a time, the value is empty and the control has the error `time`. Replace its text as `time` in [the built-in texts](?path=/docs/components-text-input--docs).
+
+## States
+
+<Canvas of={Stories.Hover} />
+<Canvas of={Stories.Focus} />
+<Canvas of={Stories.Disabled} />
+<Canvas of={Stories.ReadOnly} />
+<Canvas of={Stories.Success} />
+
+## Long texts and right to left
+
+<Canvas of={Stories.LongTexts} />
+<Canvas of={Stories.RightToLeft} />
+
+## Accessibility
+
+- **Keyboard:** the same as a native input. Phones show the ordinary keyboard, because a number pad has no colon on some of them.
+- **One input:** screen readers read the time as one text, with one name.
+- **Changed text:** the text changes only when people leave, never while they type.
+- **Target size:** the input is at least 56 pixels high.
+- **Motion:** there are no transitions or animations.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+A time input uses the custom properties of [Text Input](?path=/docs/components-text-input--docs). Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+## Differences from HDS
+
+Compared with TimeInput in `hds-react` 6.0.10. The size, the spacing and the use of colour are the same. The [differences of Text Input](?path=/docs/components-text-input--docs) apply here too, and also these:
+
+| HDS                                                                                          | Hieno                                 | Reason                                              |
+| -------------------------------------------------------------------------------------------- | ------------------------------------- | --------------------------------------------------- |
+| An input for the hours and another for the minutes, with labels that only screen readers get | One input                             | One name, one tab stop, and people can paste a time |
+| Moves focus to the minutes after two digits                                                  | Focus does not move                   | People decide when to move                          |
+| The app checks the time                                                                      | A text that is not a time is an error | Every form behaves in the same way                  |

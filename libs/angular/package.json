@@ -17,7 +17,8 @@
     "./phone-input": "./phone-input/index.ts",
     "./radio-button": "./radio-button/index.ts",
     "./switch": "./switch/index.ts",
-    "./textarea": "./textarea/index.ts"
+    "./textarea": "./textarea/index.ts",
+    "./time-input": "./time-input/index.ts"
   },
   "dependencies": {
     "@spartan-ng/brain": "catalog:",
