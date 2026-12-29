@@ -29,6 +29,15 @@ import { HnButton, type HnButtonSize, type HnButtonVariant } from './index'
       Open
     </a>
     <button hnButton fullWidth>Defaults</button>
+    <button hnButton aria-disabled="true" tabindex="-1" id="static">Own</button>
+    <button
+      hnButton
+      [attr.aria-disabled]="unavailable()"
+      [tabindex]="unavailable() ? -1 : 0"
+      id="bound"
+    >
+      Own
+    </button>
   `,
 })
 class Host {
@@ -36,6 +45,7 @@ class Host {
   readonly size = signal<HnButtonSize>('medium')
   readonly fullWidth = signal(false)
   readonly disabled = signal(false)
+  readonly unavailable = signal(true)
   readonly pressed = vi.fn()
   readonly followed = vi.fn((event: Event) => event.preventDefault())
 }
@@ -48,6 +58,16 @@ async function setup() {
   const link = host.querySelector('a')
   if (!button || !defaults || !link) throw new Error('The host did not render')
   return { fixture, app: fixture.componentInstance, button, defaults, link }
+}
+
+// A record, so that a new variant cannot be forgotten.
+const VARIANTS: Record<HnButtonVariant, true> = {
+  primary: true,
+  secondary: true,
+  supplementary: true,
+  clear: true,
+  success: true,
+  danger: true,
 }
 
 describe('HnButton', () => {
@@ -68,21 +88,17 @@ describe('HnButton', () => {
     expect(defaults.dataset['size']).toBe('medium')
   })
 
-  it.each<HnButtonVariant>([
-    'primary',
-    'secondary',
-    'supplementary',
-    'clear',
-    'success',
-    'danger',
-  ])('passes the %s variant to the styles', async (variant) => {
-    const { fixture, app, button } = await setup()
+  it.each(Object.keys(VARIANTS) as HnButtonVariant[])(
+    'passes the %s variant to the styles',
+    async (variant) => {
+      const { fixture, app, button } = await setup()
 
-    app.variant.set(variant)
-    await fixture.whenStable()
+      app.variant.set(variant)
+      await fixture.whenStable()
 
-    expect(button.dataset['variant']).toBe(variant)
-  })
+      expect(button.dataset['variant']).toBe(variant)
+    },
+  )
 
   it('passes the size to the styles', async () => {
     const { fixture, app, button } = await setup()
@@ -128,6 +144,24 @@ describe('HnButton', () => {
     expect(button.hasAttribute('aria-disabled')).toBe(false)
     button.click()
     expect(app.pressed).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps aria-disabled and tabindex from the app', async () => {
+    const { fixture, app } = await setup()
+    const host = fixture.nativeElement as HTMLElement
+
+    for (const id of ['static', 'bound']) {
+      const button = host.querySelector(`#${id}`)
+      expect(button?.getAttribute('aria-disabled')).toBe('true')
+      expect(button?.getAttribute('tabindex')).toBe('-1')
+    }
+
+    app.unavailable.set(false)
+    await fixture.whenStable()
+
+    const bound = host.querySelector('#bound')
+    expect(bound?.getAttribute('aria-disabled')).toBe('false')
+    expect(bound?.getAttribute('tabindex')).toBe('0')
   })
 
   it('disables a link, which has no native disabled state', async () => {

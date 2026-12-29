@@ -1,10 +1,13 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
   HOST_TAG_NAME,
+  Renderer2,
+  type Signal,
   ViewEncapsulation,
   booleanAttribute,
-  computed,
+  effect,
   inject,
   input,
 } from '@angular/core'
@@ -52,12 +55,12 @@ export type HnButtonSize = 'medium' | 'small'
     '[attr.data-variant]': 'variant()',
     '[attr.data-size]': 'size()',
     '[attr.data-full-width]': 'fullWidth() ? "" : null',
-    '[attr.aria-disabled]': 'linkDisabled()',
+    // Brain also binds this attribute, and would remove the value of the app.
+    '[attr.tabindex]': 'isDisabled() ? -1 : tabindex()',
   },
 })
 export class HnButton {
-  private readonly behaviour = inject(BrnButton)
-  private readonly isLink = inject(HOST_TAG_NAME) === 'a'
+  protected readonly isDisabled: Signal<boolean> = inject(BrnButton).disabled
 
   /** The emphasis or meaning. */
   readonly variant = input<HnButtonVariant>('primary')
@@ -68,8 +71,22 @@ export class HnButton {
   /** Whether the button fills the width of its container. */
   readonly fullWidth = input(false, { transform: booleanAttribute })
 
-  // A link has no native disabled state to announce.
-  protected readonly linkDisabled = computed(() =>
-    this.isLink && this.behaviour.disabled() ? 'true' : null,
-  )
+  /** The native `tabindex`. A disabled button always has -1. */
+  readonly tabindex = input<number | string>()
+
+  constructor() {
+    // A button has a native disabled state, so its `aria-disabled` belongs to the
+    // app. A host binding would remove it.
+    if (inject(HOST_TAG_NAME) !== 'a') return
+
+    const link = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement
+    const renderer = inject(Renderer2)
+    effect(() => {
+      if (this.isDisabled()) {
+        renderer.setAttribute(link, 'aria-disabled', 'true')
+      } else {
+        renderer.removeAttribute(link, 'aria-disabled')
+      }
+    })
+  }
 }

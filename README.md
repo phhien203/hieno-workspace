@@ -101,6 +101,8 @@ play: async ({ canvasElement }) => {
 
   await userEvent.keyboard('{Enter}')
   await expect(pressed).toHaveBeenCalledTimes(1)
+  await userEvent.keyboard(' ')
+  await expect(pressed).toHaveBeenCalledTimes(2)
 }
 ```
 

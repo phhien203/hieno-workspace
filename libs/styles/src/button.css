@@ -5,7 +5,8 @@
  *     [data-size]         medium, small
  *     [data-full-width]   fills its container
  *     :disabled           a disabled <button>
- *     [aria-disabled]     "true" on a disabled <a>
+ *     [aria-disabled]     "true" on a disabled <a>, or on a <button> that looks
+ *                         disabled but keeps focus
  *   .hn-button-icon       optional, before or after the label; hidden when empty
  *   .hn-button-label      the text
  *
@@ -39,6 +40,7 @@
     font-family: var(--hn-control-font-family);
     font-size: var(--hn-control-font-size);
     font-weight: var(--hn-control-font-weight);
+    hyphens: auto;
     justify-content: center;
     line-height: var(--hn-control-line-height);
     margin: 0;
@@ -109,7 +111,7 @@
   }
 
   .hn-button:focus-visible,
-  .hn-button:active {
+  .hn-button:active:not(:disabled, [aria-disabled='true']) {
     outline: var(--hn-focus-width) solid var(--hn-color-focus);
     outline-offset: var(--hn-focus-offset);
   }
@@ -119,7 +121,12 @@
     border-color: var(--_border-color-disabled);
     color: var(--hn-color-text-disabled);
     cursor: not-allowed;
-    outline: none;
+  }
+
+  /* Without this, a middle click opens the link, and so does any click before
+     the page is interactive. */
+  a.hn-button[aria-disabled='true'] {
+    pointer-events: none;
   }
 
   .hn-button-icon {
@@ -142,7 +149,7 @@
     margin-inline-end: calc(-1 * var(--hn-spacing-inline-gap));
   }
 
-  .hn-button-icon > svg {
+  .hn-button-icon > :is(svg, img) {
     block-size: 1em;
     inline-size: 1em;
   }

@@ -24,9 +24,14 @@ test.describe('without JavaScript', () => {
   test('the server sends a styled link', async ({ page }) => {
     await page.goto('/')
 
-    const link = page.getByRole('link', { name: 'Link' })
+    const link = page.getByRole('link', { name: 'Link', exact: true })
     await expect(link).toHaveCSS('background-color', BRAND)
     await expect(link).toHaveCSS('min-height', '56px')
+
+    const disabled = page.getByRole('link', { name: 'Disabled link' })
+    await expect(disabled).toHaveAttribute('aria-disabled', 'true')
+    await expect(disabled).toHaveAttribute('tabindex', '-1')
+    await expect(disabled).toHaveCSS('pointer-events', 'none')
   })
 })
 

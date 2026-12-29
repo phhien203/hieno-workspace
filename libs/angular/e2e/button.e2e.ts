@@ -29,6 +29,24 @@ test('stays disabled under the pointer', async ({ page }) => {
   await expect(button).toHaveCSS('background-color', 'rgb(230, 230, 230)')
 })
 
+test('a disabled link ignores every mouse button', async ({
+  page,
+  context,
+}) => {
+  await openStory(page, 'components-button--disabled-link')
+  const box = await page.getByRole('link').boundingBox()
+  if (!box) throw new Error('The link is not visible')
+  const url = page.url()
+
+  for (const button of ['left', 'middle'] as const) {
+    await page.mouse.click(box.x + 10, box.y + 10, { button })
+  }
+  await page.waitForTimeout(300)
+
+  expect(page.url()).toBe(url)
+  expect(context.pages()).toHaveLength(1)
+})
+
 test('has no motion when people ask for less', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await openStory(page, 'components-button--primary')

@@ -33,8 +33,8 @@ const meta: Meta<ButtonArgs> = {
   // button.mdx is the documentation page.
   tags: ['!autodocs'],
   decorators: [moduleMetadata({ imports: [HnButton] })],
-  // `linkDisabled` is internal, and `variants` belongs to the examples.
-  parameters: { controls: { exclude: ['linkDisabled', 'variants'] } },
+  // `isDisabled` is internal, and `variants` belongs to the examples.
+  parameters: { controls: { exclude: ['isDisabled', 'variants'] } },
   argTypes: {
     variant: {
       control: 'select',
@@ -190,7 +190,7 @@ export const Icons: Story = {
   },
 }
 
-/** Any element can be the icon. An SVG gets the right size by itself. */
+/** Any element can be the icon. An SVG or image gets the right size by itself. */
 export const OwnIcon: Story = {
   render: () => ({
     template: `<button hnButton type="button" variant="secondary">
@@ -222,6 +222,7 @@ export const Link: Story = {
 
     await userEvent.tab()
     await expect(link).toHaveFocus()
+    await expect(link).toHaveStyle({ outlineStyle: 'solid' })
     await userEvent.keyboard('{Enter}')
     await expect(followed).toHaveBeenCalledTimes(1)
   },
@@ -293,13 +294,14 @@ export const DisabledLink: Story = {
     template: `<a hnButton href="#services" disabled>Browse services</a>`,
   }),
   play: async ({ canvasElement }) => {
-    const link = within(canvasElement).getByRole('link')
+    const link = within(canvasElement).getByRole('link', {
+      name: 'Browse services',
+    })
     await expect(link).toHaveAttribute('aria-disabled', 'true')
 
     await userEvent.tab()
     await expect(link).not.toHaveFocus()
-    await userEvent.click(link)
-    await expect(window.location.hash).toBe('')
+    await expect(link).toHaveStyle({ pointerEvents: 'none' })
   },
 }
 

@@ -17,7 +17,7 @@ import { HnButton } from '@hieno/angular/button'
 
 <Controls of={Stories.Primary} />
 
-Native attributes, such as `type`, `name` and `aria-describedby`, go directly on the element. Inside a form, set `type="button"` unless the button submits the form.
+Native attributes, such as `type`, `name` and `aria-describedby`, go directly on the element. To bind the tab order, use `[tabindex]`, not `[attr.tabindex]`. Inside a form, set `type="button"` unless the button submits the form.
 
 ## Variants
 
@@ -37,7 +37,7 @@ Use one primary button in a view.
 
 ## Icons
 
-Icons are decorative: the button hides them from screen readers, so the label must make sense without them. Hieno uses Lucide icons, but any element works. When the icon is inside `@if`, add `ngProjectAs="[hnIconStart]"` to an `<ng-container>` around it.
+Icons are decorative: the button hides them from screen readers, so the label must make sense without them. Hieno uses Lucide icons, but any element works. An `<svg>` or `<img>` gets the right size; give other elements a size in `em`. When the icon is inside `@if`, add `ngProjectAs="[hnIconStart]"` to an `<ng-container>` around it.
 
 <Canvas of={Stories.Icons} />
 
@@ -75,7 +75,7 @@ import { lucideDownload } from '@ng-icons/lucide'
 - **Keyboard:** `Tab` moves focus to the button. `Enter` and `Space` press a button; `Enter` follows a link.
 - **Element:** use `<button>` for an action and `<a href>` to go somewhere. Screen readers announce them differently.
 - **Label:** always give the button text that says what happens. There is no variant with only an icon.
-- **Disabled:** people cannot focus a disabled button, so they may not learn why it is disabled. Prefer an enabled button that explains what is missing. A disabled link has `aria-disabled="true"`, because links have no native disabled state.
+- **Disabled:** people cannot focus a disabled button, so they may not learn why it is disabled. Prefer an enabled button that explains what is missing. A button with `aria-disabled="true"` instead of `disabled` looks disabled but keeps focus; the app must then ignore the click. A disabled link has `aria-disabled="true"`, because links have no native disabled state.
 - **Meaning:** success and danger differ from primary by colour only, so the label must carry the meaning.
 - **Target size:** the medium size is at least 56 pixels high and wide, and the small size at least 44.
 - **Motion:** the button has no transitions or animations, so reduced motion needs no changes.
@@ -114,4 +114,5 @@ Compared with Button in the Storybook of `hds-react` 6.0.10. Sizes, spacing, ico
 | `iconStart` and `iconEnd` properties                                        | `hnIconStart` and `hnIconEnd` on elements inside the button                    | Apps can use any icon without a wrapper                 |
 | A supplementary button must have an icon                                    | The icon is recommended                                                        | Angular cannot check it in a template                   |
 | Links use a separate component                                              | `hnButton` also works on `<a>`                                                 | A link can look like a button and stay a link           |
+| The default `type` is `button`                                              | The native default, `submit`                                                   | The element stays an ordinary native button             |
 | Loading examples                                                            | None yet                                                                       | They need Loading Spinner, which is planned             |

@@ -14,6 +14,7 @@ import { HnButton } from '@hieno/angular/button'
       </button>
 
       <a hnButton href="#top">Link</a>
+      <a hnButton href="#top" disabled>Disabled link</a>
 
       <div class="token-override">
         <button hnButton type="button">Token</button>
