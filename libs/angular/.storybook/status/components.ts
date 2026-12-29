@@ -138,15 +138,15 @@ type ComponentName = (typeof GROUPS)[number]['components'][number]
 // Only the owner moves a component from review to done.
 const PROGRESS: Partial<Record<ComponentName, Progress>> = {
   Button: 'Done',
-  Checkbox: 'In review',
-  Fieldset: 'In review',
-  'Number Input': 'In review',
-  'Password Input': 'In review',
-  'Radio Button': 'In review',
-  'Selection Group': 'In review',
-  Switch: 'In review',
+  Checkbox: 'Done',
+  Fieldset: 'Done',
+  'Number Input': 'Done',
+  'Password Input': 'Done',
+  'Radio Button': 'Done',
+  'Selection Group': 'Done',
+  Switch: 'Done',
   'Text Input': 'Done',
-  Textarea: 'In review',
+  Textarea: 'Done',
 }
 
 export const COMPONENTS = GROUPS.flatMap((group) =>
