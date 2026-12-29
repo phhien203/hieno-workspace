@@ -1,0 +1,17 @@
+/*
+ * Contract:
+ *   .hn-columns   each child is a column. On a small screen they are below each other
+ */
+@layer hieno {
+  .hn-columns {
+    display: grid;
+    gap: var(--hn-spacing-block-gap) var(--hn-columns-gap);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  @media (min-width: 768px) {
+    .hn-columns {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+}

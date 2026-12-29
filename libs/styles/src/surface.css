@@ -1,0 +1,56 @@
+/*
+ * Contract:
+ *   .hn-surface        an area with its own background, with .hn-card, .hn-section or .hn-hero
+ *     [data-variant]   plain, primary, secondary, tertiary
+ *
+ * A primary surface has the Brand colour, on which buttons, links and focus indicators in
+ * that colour would disappear. They change inside it, and change back inside a surface of
+ * another variant. The names that start with --_ are private.
+ */
+@layer hieno {
+  .hn-surface {
+    --_background: var(--hn-color-surface);
+    --_color: var(--hn-color-text);
+
+    background-color: var(--_own-background, var(--_background));
+    color: var(--_own-color, var(--_color));
+  }
+
+  .hn-surface[data-variant='primary'] {
+    --_background: var(--hn-color-action);
+    --_color: var(--hn-color-on-action);
+    --_page-focus: var(--hn-color-focus);
+    --_page-link: var(--hn-color-link);
+  }
+
+  .hn-surface[data-variant='secondary'] {
+    --_background: var(--hn-color-action-subtle);
+  }
+
+  .hn-surface[data-variant='tertiary'] {
+    --_background: var(--hn-color-surface-muted);
+  }
+
+  .hn-surface[data-variant='primary'] > * {
+    --hn-button-background: var(--hn-color-surface);
+    --hn-button-background-hover: var(--hn-color-action-subtle);
+    --hn-button-border-color: var(--hn-color-surface);
+    --hn-button-color: var(--hn-color-action);
+    --hn-color-focus: var(--hn-color-on-action);
+    --hn-color-link: var(--hn-color-on-action);
+  }
+
+  .hn-surface[data-variant='primary']
+    .hn-surface:not([data-variant='primary']) {
+    --hn-button-background: initial;
+    --hn-button-background-hover: initial;
+    --hn-button-border-color: initial;
+    --hn-button-color: initial;
+    --hn-color-focus: var(--_page-focus);
+    --hn-color-link: var(--_page-link);
+  }
+
+  .hn-surface :where(a:not([class])) {
+    color: var(--hn-color-link);
+  }
+}

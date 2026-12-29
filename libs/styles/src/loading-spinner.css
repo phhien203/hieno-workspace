@@ -1,0 +1,68 @@
+/*
+ * Contract:
+ *   .hn-loading-spinner   hidden from screen readers
+ *     [data-size]         medium, small
+ *   .hn-loading-status    a live region at the end of the page, visible only to screen readers
+ *
+ * Apps can set --hn-loading-spinner-color. The names that start with --_ are private.
+ */
+@layer hieno {
+  .hn-loading-spinner {
+    --_size: var(--hn-spinner-size);
+    --_thickness: var(--hn-spinner-thickness);
+
+    animation: hn-loading-spinner-turn 1.5s linear infinite;
+    block-size: var(--_size);
+    border: var(--_thickness) solid
+      var(--hn-loading-spinner-color, var(--hn-color-action));
+    border-block-start-color: transparent;
+    border-radius: 50%;
+    box-sizing: border-box;
+    display: inline-block;
+    flex-shrink: 0;
+    inline-size: var(--_size);
+    vertical-align: middle;
+  }
+
+  .hn-loading-spinner[data-size='small'] {
+    --_size: var(--hn-control-icon-size);
+    --_thickness: var(--hn-spinner-small-thickness);
+  }
+
+  .hn-loading-status {
+    block-size: 1px;
+    clip-path: inset(50%);
+    inline-size: 1px;
+    overflow: hidden;
+    position: absolute;
+    white-space: nowrap;
+  }
+
+  /* A spinner that stands still looks broken, so it fades slowly instead of turning. */
+  @media (prefers-reduced-motion: reduce) {
+    .hn-loading-spinner {
+      animation: hn-loading-spinner-fade 3s ease-in-out infinite;
+    }
+  }
+
+  /* Forced colours would also give the open part of the ring a colour. */
+  @media (forced-colors: active) {
+    .hn-loading-spinner {
+      border-color: CanvasText;
+      border-block-start-color: Canvas;
+      forced-color-adjust: none;
+    }
+  }
+
+  @keyframes hn-loading-spinner-turn {
+    to {
+      rotate: 360deg;
+    }
+  }
+
+  @keyframes hn-loading-spinner-fade {
+    50% {
+      opacity: 0.4;
+    }
+  }
+}

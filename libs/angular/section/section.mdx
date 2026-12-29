@@ -1,0 +1,64 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './section.stories'
+
+<Meta of={Stories} />
+
+# Section
+
+A section gives a part of a page its own background. The background fills the width, and the content has the width of a [Container](?path=/docs/components-container--docs).
+
+```ts
+import { HnSection } from '@hieno/angular/section'
+```
+
+<Canvas of={Stories.Default} />
+
+## API
+
+<Controls of={Stories.Default} />
+
+Put sections directly below each other, outside a container.
+
+## Variants
+
+<Canvas of={Stories.Variants} />
+
+On `primary`, the buttons, links and focus indicators inside change so that people can see them. A card with another variant changes them back. Do not put form fields directly on `primary`. Put them in a card.
+
+<Canvas of={Stories.WithCard} />
+
+## Right to left
+
+<Canvas of={Stories.RightToLeft} />
+
+## Accessibility
+
+- **Element:** use a `<section>` with `aria-labelledby` when the part is important enough to jump to, and a `<div>` otherwise.
+- **Headings:** a section has no heading of its own. Start it with one at the right level.
+- **Motion:** there are no transitions or animations.
+- **Forced colours:** the background disappears, so the heading has to show where a section starts.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+Set these custom properties on a section or on any element around it:
+
+| Custom property           | Changes    |
+| ------------------------- | ---------- |
+| `--hn-section-background` | Background |
+| `--hn-section-color`      | Text       |
+
+Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+With your own dark background, use the variant `primary`, so that the buttons and links inside follow it.
+
+## Differences from HDS
+
+Compared with Section in `hds-react` 6.0.10. The sizes, the spacing and the use of colour are the same, except for these intended differences:
+
+| HDS                                | Hieno                                | Reason                                   |
+| ---------------------------------- | ------------------------------------ | ---------------------------------------- |
+| `color`                            | `variant`                            | The same name as in the other components |
+| Koros, the wave motif of Helsinki  | None                                 | It belongs to the City of Helsinki       |
+| Blue and other colours of Helsinki | The Brand colour and its light shade | Hieno has its own replaceable Brand      |

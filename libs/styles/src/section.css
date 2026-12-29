@@ -1,0 +1,28 @@
+/*
+ * Contract:
+ *   .hn-section           with .hn-surface, see surface.css
+ *   .hn-section-content   inside it, with .hn-container, see container.css
+ *
+ * Apps can set --hn-section-background and --hn-section-color. The names that start with
+ * --_ are private.
+ */
+@layer hieno {
+  .hn-section {
+    --_own-background: var(--hn-section-background);
+    --_own-color: var(--hn-section-color);
+
+    font-family: var(--hn-body-font-family);
+    font-size: var(--hn-body-font-size);
+    line-height: var(--hn-body-line-height);
+    padding-block: var(--hn-spacing-section-gap);
+  }
+
+  /* The section has its own space, so the content needs none at its edges. */
+  .hn-section-content > :first-child {
+    margin-block-start: 0;
+  }
+
+  .hn-section-content > :last-child {
+    margin-block-end: 0;
+  }
+}

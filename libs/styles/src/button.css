@@ -130,6 +130,8 @@
   }
 
   .hn-button-icon {
+    --hn-loading-spinner-color: currentcolor;
+
     display: inline-flex;
     flex-shrink: 0;
     font-size: var(--hn-control-icon-size);

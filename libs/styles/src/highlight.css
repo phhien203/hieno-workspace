@@ -1,0 +1,58 @@
+/*
+ * Contract:
+ *   .hn-highlight             a <figure>
+ *     [data-size]             small, medium, large
+ *   .hn-highlight-text        a <blockquote>, which gets quotation marks, or a <p>
+ *   .hn-highlight-reference   a <figcaption>
+ *
+ * Apps can set --hn-highlight-color for the line. The names that start with --_ are private.
+ */
+@layer hieno {
+  .hn-highlight {
+    --_font-size: var(--hn-heading-font-size-m);
+    --_margin: var(--hn-spacing-block-gap);
+    --_width: var(--hn-highlight-width-medium);
+
+    border-inline-start: var(--hn-accent-width) solid
+      var(--hn-highlight-color, var(--hn-color-action));
+    box-sizing: border-box;
+    color: var(--hn-color-text);
+    display: grid;
+    font-family: var(--hn-body-font-family);
+    gap: var(--hn-spacing-block-gap);
+    grid-template-columns: minmax(0, 1fr);
+    line-height: var(--hn-heading-line-height);
+    margin: var(--_margin) 0;
+    max-inline-size: var(--_width);
+    overflow-wrap: break-word;
+    padding-inline-start: var(--hn-spacing-stack-gap);
+  }
+
+  .hn-highlight[data-size='small'] {
+    --_margin: var(--hn-spacing-stack-gap);
+    --_width: var(--hn-highlight-width-small);
+  }
+
+  .hn-highlight[data-size='large'] {
+    --_font-size: var(--hn-heading-font-size-l);
+    --_width: var(--hn-highlight-width-large);
+  }
+
+  .hn-highlight-text {
+    font-size: var(--_font-size);
+    margin: 0;
+  }
+
+  /* The browser chooses the marks that suit the language of the page. */
+  blockquote.hn-highlight-text::before {
+    content: open-quote;
+  }
+
+  blockquote.hn-highlight-text::after {
+    content: close-quote;
+  }
+
+  .hn-highlight-reference {
+    font-size: var(--hn-body-font-size-large);
+  }
+}

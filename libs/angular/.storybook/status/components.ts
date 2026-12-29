@@ -137,21 +137,36 @@ type ComponentName = (typeof GROUPS)[number]['components'][number]
 // Update this when work on a component starts or ends. The others are planned.
 // Only the owner moves a component from review to done.
 const PROGRESS: Partial<Record<ComponentName, Progress>> = {
+  Accordion: 'In review',
   Button: 'Done',
+  Card: 'In review',
   Checkbox: 'Done',
+  Columns: 'In review',
+  Container: 'In review',
   'Date Input': 'In review',
+  Dialog: 'In review',
   Fieldset: 'Done',
   'File Input': 'In review',
+  Hero: 'In review',
+  Highlight: 'In review',
+  'Image with Card': 'In review',
+  'Loading Spinner': 'In review',
+  Notification: 'In review',
   'Number Input': 'Done',
   'Password Input': 'Done',
   'Phone Input': 'In review',
   'Radio Button': 'Done',
+  Section: 'In review',
   'Select and Search': 'In review',
   'Selection Group': 'Done',
+  'Status Label': 'In review',
   Switch: 'Done',
+  Table: 'In review',
+  Tag: 'In review',
   'Text Input': 'Done',
   Textarea: 'Done',
   'Time Input': 'In review',
+  Tooltip: 'In review',
 }
 
 export const COMPONENTS = GROUPS.flatMap((group) =>

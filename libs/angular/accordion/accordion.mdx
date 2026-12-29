@@ -1,0 +1,88 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './accordion.stories'
+
+<Meta of={Stories} />
+
+# Accordion
+
+An accordion is a heading that shows and hides the content below it.
+
+```ts
+import { HnAccordion } from '@hieno/angular/accordion'
+```
+
+<Canvas of={Stories.Default} />
+
+## API
+
+<Controls of={Stories.Default} />
+
+Use it for content that only some people need. Do not hide something that everybody has to read.
+
+<Canvas of={Stories.Open} />
+
+`[(open)]` opens and closes it from the app.
+
+## Groups
+
+Every accordion opens and closes by itself, so people can compare the contents. To close the others, use `[(open)]`.
+
+<Canvas of={Stories.Group} />
+
+## Cards and sizes
+
+<Canvas of={Stories.Card} />
+<Canvas of={Stories.Sizes} />
+
+## States
+
+<Canvas of={Stories.Hover} />
+<Canvas of={Stories.Focus} />
+
+## Long texts and right to left
+
+<Canvas of={Stories.LongTexts} />
+<Canvas of={Stories.RightToLeft} />
+
+## Replace the built-in texts
+
+| Text        | Built-in English                                  |
+| ----------- | ------------------------------------------------- |
+| `close`     | Close                                             |
+| `closeName` | Close Opening hours. Only screen readers get this |
+
+Replace them for one component with `texts`, or for the whole app with `hnProvideAccordionTexts`.
+
+## Accessibility
+
+- **Keyboard:** `Tab` moves focus to the heading. `Enter` and `Space` open and close the content.
+- **Heading:** set `headingLevel` to a level that fits the page, because people use headings to find their way.
+- **Second button:** the button at the end closes the content and moves focus to the heading. Leave it out for short content, with `[closeButton]="false"`.
+- **Search:** in browsers that support it, the search of the browser also finds hidden content, and opens it.
+- **Target size:** the heading is at least 44 pixels high.
+- **Motion:** there are no transitions or animations.
+- **Forced colours:** the icons use system colours.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+Set these custom properties on an accordion or on any element around it:
+
+| Custom property               | Changes                               |
+| ----------------------------- | ------------------------------------- |
+| `--hn-accordion-background`   | Background of a card                  |
+| `--hn-accordion-border-color` | The line below, or the edge of a card |
+
+Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+## Differences from HDS
+
+Compared with Accordion in `hds-react` 6.0.10. The sizes, the spacing and the use of colour are the same, except for these intended differences:
+
+| HDS                               | Hieno                             | Reason                                                  |
+| --------------------------------- | --------------------------------- | ------------------------------------------------------- |
+| `initiallyOpen`                   | `[(open)]`                        | The app can follow and change it                        |
+| The content is rendered as hidden | The browser can find hidden texts | People look for a word on the page, not in an accordion |
+| `language`                        | `texts`                           | Any language works                                      |
+| `theme`                           | Tokens and custom properties      | They also work in plain CSS                             |

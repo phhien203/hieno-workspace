@@ -1,0 +1,150 @@
+/*
+ * Contract:
+ *   .hn-tag              a <span>, <a href> or <button>
+ *     [data-size]        small, large
+ *     [data-removable]   shows a cross, on a <button> that removes the tag
+ *     :disabled          a disabled <button>
+ *   .hn-tag-icon         optional, before or after the label; hidden when empty
+ *   .hn-tag-label        the text
+ *
+ * Apps can set --hn-tag-background, --hn-tag-background-hover, --hn-tag-color and
+ * --hn-tag-border-color. The names that start with --_ are private. The icon is Lucide x.
+ */
+@layer hieno {
+  .hn-tag {
+    --_background: var(--hn-tag-background, var(--hn-color-neutral-surface));
+    --_min-size: var(--hn-tag-min-size);
+    --_padding: var(--hn-tag-padding-inline);
+
+    align-items: center;
+    appearance: none;
+    background-color: var(--_background);
+    border: var(--hn-divider-width) solid
+      var(--hn-tag-border-color, var(--_background));
+    border-radius: calc(var(--_min-size) / 2);
+    box-sizing: border-box;
+    color: var(--hn-tag-color, var(--hn-color-text));
+    column-gap: var(--hn-field-gap);
+    display: inline-flex;
+    font-family: var(--hn-control-font-family);
+    font-size: var(--hn-body-font-size-small);
+    font-weight: var(--hn-control-font-weight);
+    line-height: var(--hn-control-line-height);
+    margin: 0;
+    max-inline-size: 100%;
+    min-block-size: var(--_min-size);
+    overflow-wrap: anywhere;
+    padding-block: 0;
+    padding-inline: calc(var(--_padding) - var(--hn-divider-width));
+    text-align: start;
+    text-decoration: none;
+    vertical-align: middle;
+  }
+
+  .hn-tag[data-size='large'] {
+    --_min-size: var(--hn-tag-large-min-size);
+    --_padding: var(--hn-tag-large-padding-inline);
+
+    column-gap: var(--hn-spacing-inline-gap);
+    font-size: var(--hn-control-font-size);
+  }
+
+  /* The edge of a button and the line under a link show that people can press them. */
+  button.hn-tag {
+    border-color: var(--hn-tag-border-color, var(--hn-color-text));
+    cursor: pointer;
+  }
+
+  a.hn-tag[href] {
+    cursor: pointer;
+    text-decoration: underline;
+  }
+
+  button.hn-tag:hover,
+  a.hn-tag[href]:hover {
+    background-color: var(
+      --hn-tag-background-hover,
+      var(--hn-color-neutral-surface-hover)
+    );
+  }
+
+  a.hn-tag[href]:hover {
+    border-color: var(
+      --hn-tag-border-color,
+      var(--hn-tag-background-hover, var(--hn-color-neutral-surface-hover))
+    );
+  }
+
+  .hn-tag:focus-visible {
+    outline: var(--hn-focus-width) solid var(--hn-color-focus);
+    outline-offset: var(--hn-focus-offset);
+  }
+
+  button.hn-tag:disabled {
+    background-color: var(--hn-color-surface-disabled);
+    border-color: var(--hn-color-text-disabled);
+    color: var(--hn-color-text-disabled);
+    cursor: not-allowed;
+  }
+
+  .hn-tag-icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    font-size: var(--hn-control-icon-size);
+    line-height: 1;
+  }
+
+  .hn-tag-icon:empty {
+    display: none;
+  }
+
+  /* An icon looks lighter than text, so it sits closer to the edge. */
+  .hn-tag-icon:first-child {
+    margin-inline-start: calc(-1 * var(--hn-field-gap));
+  }
+
+  .hn-tag-icon:last-child {
+    margin-inline-end: calc(-1 * var(--hn-field-gap));
+  }
+
+  .hn-tag-icon > :is(svg, img) {
+    block-size: 1em;
+    inline-size: 1em;
+  }
+
+  .hn-tag[data-removable]::after {
+    --_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E");
+
+    background-color: currentcolor;
+    block-size: var(--hn-spacing-stack-gap);
+    content: '';
+    flex-shrink: 0;
+    inline-size: var(--hn-spacing-stack-gap);
+    mask: var(--_icon) center / contain no-repeat;
+  }
+
+  /* Backgrounds disappear in forced colours, so the edge shows the state. */
+  @media (forced-colors: active) {
+    .hn-tag {
+      border-color: CanvasText;
+    }
+
+    button.hn-tag:hover,
+    a.hn-tag[href]:hover {
+      border-color: Highlight;
+    }
+
+    button.hn-tag:disabled {
+      border-color: GrayText;
+      color: GrayText;
+    }
+
+    .hn-tag[data-removable]::after {
+      background-color: ButtonText;
+    }
+
+    .hn-tag[data-removable]:disabled::after {
+      background-color: GrayText;
+    }
+  }
+}

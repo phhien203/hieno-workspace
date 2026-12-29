@@ -1,0 +1,67 @@
+/*
+ * Contract:
+ *   .hn-card           with .hn-surface, see surface.css
+ *     [data-border]    has a visible edge
+ *     [data-raised]    has a shadow
+ *   .hn-card-heading   directly inside it
+ *   .hn-card-actions   directly inside it, holds buttons or links
+ *
+ * Apps can set --hn-card-background, --hn-card-color and --hn-card-border-color. The names
+ * that start with --_ are private.
+ */
+@layer hieno {
+  .hn-card {
+    --_own-background: var(--hn-card-background);
+    --_own-color: var(--hn-card-color);
+
+    align-content: start;
+    box-sizing: border-box;
+    display: grid;
+    font-family: var(--hn-body-font-family);
+    font-size: var(--hn-body-font-size);
+    gap: var(--hn-spacing-stack-gap);
+    grid-template-columns: minmax(0, 1fr);
+    line-height: var(--hn-body-line-height);
+    overflow-wrap: break-word;
+    padding: var(--hn-card-padding-block) var(--hn-card-padding-inline);
+  }
+
+  .hn-card[data-border] {
+    border: var(--hn-control-border-width) solid
+      var(--hn-card-border-color, var(--hn-color-text));
+  }
+
+  .hn-card[data-raised] {
+    box-shadow: var(--hn-shadow-raised);
+  }
+
+  /* The gap replaces the margins of the browser. */
+  .hn-card > * {
+    margin-block: 0;
+  }
+
+  /* As wide as its label, unless it has the full width. */
+  .hn-card > .hn-button:not([data-full-width]) {
+    justify-self: start;
+  }
+
+  .hn-card-heading {
+    font-size: var(--hn-heading-font-size-s);
+    font-weight: var(--hn-heading-font-weight);
+    line-height: var(--hn-heading-line-height);
+  }
+
+  .hn-card > .hn-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--hn-spacing-stack-gap);
+    margin-block-start: var(--hn-spacing-stack-gap);
+  }
+
+  /* Forced colours remove the shadow and the background, which would hide the card. */
+  @media (forced-colors: active) {
+    .hn-card:not([data-border]) {
+      outline: var(--hn-divider-width) solid CanvasText;
+    }
+  }
+}

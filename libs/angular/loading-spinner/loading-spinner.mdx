@@ -1,0 +1,72 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './loading-spinner.stories'
+
+<Meta of={Stories} />
+
+# Loading Spinner
+
+A loading spinner shows that something is loading. Add it when loading starts, and remove it when loading ends.
+
+```ts
+import { HnLoadingSpinner } from '@hieno/angular/loading-spinner'
+```
+
+<Canvas of={Stories.Default} />
+
+## API
+
+<Controls of={Stories.Default} />
+
+Wait for about half a second before you show a spinner. Something that appears for a moment only disturbs.
+
+<Canvas of={Stories.Small} />
+
+## In a button
+
+The spinner has the colour of the label. Use `aria-disabled="true"` instead of `disabled`, so that the button keeps focus, and ignore presses while the app saves.
+
+<Canvas of={Stories.InButton} />
+
+## Replace the built-in texts
+
+| Text       | Built-in English    |
+| ---------- | ------------------- |
+| `loading`  | The page is loading |
+| `finished` | The page has loaded |
+
+Replace them for one component with `texts`, or for the whole app with `hnProvideLoadingSpinnerTexts`.
+
+Say what is loading when it is not the whole page.
+
+<Canvas of={Stories.OwnTexts} />
+
+## Accessibility
+
+- **Screen readers:** the spinner is hidden from them. One live region at the end of the page says `loading` when a spinner appears, and `finished` when the last one has gone.
+- **Focus:** the spinner does not take focus or stop people from using the page. Move focus when the content that had it goes away.
+- **Motion:** with reduced motion, the spinner fades slowly instead of turning.
+- **Forced colours:** the ring uses the colour of text.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+Set these custom properties on a spinner or on any element around it:
+
+| Custom property              | Changes  |
+| ---------------------------- | -------- |
+| `--hn-loading-spinner-color` | The ring |
+
+Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+## Differences from HDS
+
+Compared with Loading Spinner in `hds-react` 6.0.10. The sizes, the spacing and the use of colour are the same, except for these intended differences:
+
+| HDS                                             | Hieno                        | Reason                                   |
+| ----------------------------------------------- | ---------------------------- | ---------------------------------------- |
+| `small`                                         | `size`                       | The same name as in the other components |
+| `multicolor`                                    | None                         | The Brand has one colour                 |
+| It turns at the usual speed with reduced motion | It fades instead             | Turning can make people feel ill         |
+| `valuenow`                                      | None                         | A spinner does not know how much is left |
+| Finnish or English texts in each component      | Texts for the whole app, too | An app sets its language once            |

@@ -1,0 +1,84 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './hero.stories'
+
+<Meta of={Stories} />
+
+# Hero
+
+A hero introduces a site or a service, at the start of its first page.
+
+```ts
+import {
+  HnHero,
+  HnHeroImage,
+  HnHeroInformation,
+  HnHeroText,
+  HnHeroTitle,
+} from '@hieno/angular/hero'
+```
+
+<Canvas of={Stories.Text} />
+
+## API
+
+<Controls of={Stories.Text} />
+
+The parts can be in any order in the template. Everything without `hnHeroImage` or `hnHeroInformation` is in the text.
+
+## Layouts
+
+`text` is for a hero without an image.
+
+<Canvas of={Stories.Centered} />
+<Canvas of={Stories.ImageEnd} />
+<Canvas of={Stories.ImageStart} />
+<Canvas of={Stories.ImageBottom} />
+
+With `background`, the text has its own background on the image. From 992 pixels it is on the image, and below the image before that.
+
+<Canvas of={Stories.Background} />
+
+## Variants
+
+`variant` has the backgrounds of a [Section](?path=/docs/components-section--docs). On `primary`, the buttons, links and focus indicators inside change so that people can see them. A card with another variant changes them back. Do not put form fields directly on `primary`. Put them in a card.
+
+## Long texts and right to left
+
+<Canvas of={Stories.LongTexts} />
+<Canvas of={Stories.RightToLeft} />
+
+## Accessibility
+
+- **Title:** use `hnHeroTitle` on the only `<h1>` of the page.
+- **Image:** it is usually decoration, so give it `alt=""`. Describe it when it says something that the text does not.
+- **Loading:** the image is often the largest thing on the page. Do not load it lazily, and give it `fetchpriority="high"`, or use `NgOptimizedImage` with `priority`.
+- **Contrast:** the text is never directly on the image.
+- **Motion:** there are no transitions or animations.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+Set these custom properties on a hero or on any element around it:
+
+| Custom property        | Changes                                                               |
+| ---------------------- | --------------------------------------------------------------------- |
+| `--hn-hero-background` | Background                                                            |
+| `--hn-hero-color`      | Text                                                                  |
+| `--hn-image-position`  | The part of the image that people always see, as an `object-position` |
+
+Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+## Differences from HDS
+
+Compared with Hero in `hds-react` 6.0.10. The sizes, the spacing and the use of colour are the same, except for these intended differences:
+
+| HDS                                                                | Hieno                                               | Reason                                         |
+| ------------------------------------------------------------------ | --------------------------------------------------- | ---------------------------------------------- |
+| Koros, the wave motif of Helsinki, and the variant `diagonalKoros` | None                                                | It belongs to the City of Helsinki             |
+| `imageSrc`                                                         | `hnHeroImage` on your own `<img>` or `<picture>`    | It can have an `alt` and several sizes         |
+| `variant` chooses the layout                                       | `layout` does, and `variant` chooses the background | `variant` is a background in every component   |
+| `imageLeft` and `imageRight`                                       | `image-start` and `image-end`                       | The layout follows the direction of the text   |
+| Screen readers do not hear the `information`                       | They do                                             | It can be about the rights to the photo        |
+| `showArrowIcon`                                                    | None                                                | An arrow that does nothing looks like a button |
+| `theme`                                                            | Tokens and custom properties                        | They also work in plain CSS                    |

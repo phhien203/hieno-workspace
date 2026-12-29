@@ -1,0 +1,143 @@
+/*
+ * Contract:
+ *   .hn-accordion           holds the next two
+ *     [data-size]           small, medium, large
+ *     [data-card]           has a background and space around it
+ *     [data-border]         a card with a visible edge
+ *   .hn-accordion-heading   holds the .hn-accordion-trigger, a <button>
+ *     [aria-expanded]       "true" while people see the content
+ *   .hn-accordion-content   [hidden="until-found"] while they do not
+ *   .hn-accordion-body      inside it
+ *   .hn-accordion-close     a <button> at the end of the body
+ *
+ * Apps can set --hn-accordion-background and --hn-accordion-border-color. The names that
+ * start with --_ are private. The icon is Lucide chevron-down.
+ */
+@layer hieno {
+  .hn-accordion {
+    --_font-size: var(--hn-heading-font-size-m);
+    --_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    --_padding: var(--hn-accordion-padding-medium);
+
+    border-block-end: var(--hn-divider-width) solid
+      var(--hn-accordion-border-color, var(--hn-color-border));
+    box-sizing: border-box;
+    color: var(--hn-color-text);
+    display: block;
+    font-family: var(--hn-body-font-family);
+    font-size: var(--hn-body-font-size);
+    line-height: var(--hn-body-line-height);
+    overflow-wrap: break-word;
+  }
+
+  .hn-accordion[data-size='small'] {
+    --_font-size: var(--hn-heading-font-size-s);
+    --_padding: var(--hn-accordion-padding-small);
+  }
+
+  .hn-accordion[data-size='large'] {
+    --_font-size: var(--hn-heading-font-size-l);
+    --_padding: var(--hn-accordion-padding-large);
+  }
+
+  .hn-accordion[data-card] {
+    background-color: var(--hn-accordion-background, var(--hn-color-surface));
+    border: 0;
+    padding-inline: var(--_padding);
+  }
+
+  .hn-accordion[data-card][data-border] {
+    border: var(--hn-control-border-width) solid
+      var(--hn-accordion-border-color, var(--hn-color-border));
+  }
+
+  .hn-accordion-trigger,
+  .hn-accordion-close {
+    align-items: center;
+    appearance: none;
+    background-color: transparent;
+    border: 0;
+    border-radius: 0;
+    box-sizing: border-box;
+    color: inherit;
+    cursor: pointer;
+    display: flex;
+    font-family: inherit;
+    margin: 0;
+  }
+
+  .hn-accordion-trigger {
+    column-gap: var(--hn-spacing-stack-gap);
+    font-size: var(--_font-size);
+    font-weight: var(--hn-heading-font-weight);
+    inline-size: 100%;
+    justify-content: space-between;
+    line-height: var(--hn-heading-line-height);
+    overflow-wrap: anywhere;
+    padding-block: var(--_padding);
+    padding-inline: 0;
+    text-align: start;
+  }
+
+  .hn-accordion-trigger::after,
+  .hn-accordion-close::after {
+    background-color: currentcolor;
+    block-size: 1.5em;
+    content: '';
+    flex-shrink: 0;
+    inline-size: 1.5em;
+    mask: var(--_icon) center / contain no-repeat;
+  }
+
+  .hn-accordion-trigger[aria-expanded='true']::after,
+  .hn-accordion-close::after {
+    scale: 1 -1;
+  }
+
+  .hn-accordion-trigger:hover {
+    text-decoration: underline;
+    text-decoration-thickness: var(--hn-control-border-width);
+    text-underline-offset: var(--hn-field-gap);
+  }
+
+  .hn-accordion-trigger:focus-visible,
+  .hn-accordion-close:focus-visible {
+    outline: var(--hn-focus-width) solid var(--hn-color-focus);
+    outline-offset: 0;
+  }
+
+  /* The browser keeps the box of hidden content, so its space is inside. */
+  .hn-accordion-body {
+    padding-block-end: var(--hn-spacing-block-gap);
+  }
+
+  .hn-accordion-body > :first-child {
+    margin-block-start: 0;
+  }
+
+  .hn-accordion-close {
+    column-gap: var(--hn-spacing-inline-gap);
+    font-size: var(--hn-control-font-size);
+    font-weight: var(--hn-control-font-weight);
+    line-height: var(--hn-control-line-height);
+    margin-block-start: var(--hn-spacing-stack-gap);
+    margin-inline-start: auto;
+    min-block-size: var(--hn-control-small-min-size);
+    padding-inline: var(--hn-spacing-inline-gap);
+  }
+
+  .hn-accordion-close:hover {
+    background-color: var(--hn-color-surface-muted);
+  }
+
+  @media (forced-colors: active) {
+    .hn-accordion-trigger::after,
+    .hn-accordion-close::after {
+      background-color: ButtonText;
+    }
+
+    .hn-accordion-close:hover {
+      text-decoration: underline;
+    }
+  }
+}

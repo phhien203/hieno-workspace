@@ -54,6 +54,12 @@ import { lucideDownload } from '@ng-icons/lucide'
 
 <Canvas of={Stories.OwnIcon} />
 
+## Loading
+
+Put a [Loading Spinner](?path=/docs/components-loading-spinner--docs) in the place of the icon. Use `aria-disabled`, and ignore presses until the app is ready.
+
+<Canvas of={Stories.Loading} />
+
 ## Links
 
 <Canvas of={Stories.Link} />
@@ -115,4 +121,3 @@ Compared with Button in the Storybook of `hds-react` 6.0.10. Sizes, spacing, ico
 | A supplementary button must have an icon                                    | The icon is recommended                                                        | Angular cannot check it in a template                   |
 | Links use a separate component                                              | `hnButton` also works on `<a>`                                                 | A link can look like a button and stay a link           |
 | The default `type` is `button`                                              | The native default, `submit`                                                   | The element stays an ordinary native button             |
-| Loading examples                                                            | None yet                                                                       | They need Loading Spinner, which is planned             |

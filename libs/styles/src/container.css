@@ -1,0 +1,20 @@
+/*
+ * Contract:
+ *   .hn-container   content with the width and margins of a page
+ */
+@layer hieno {
+  .hn-container {
+    --_margin: var(--hn-spacing-page-margin);
+
+    box-sizing: border-box;
+    margin-inline: auto;
+    max-inline-size: calc(var(--hn-container-max-width) + 2 * var(--_margin));
+    padding-inline: var(--_margin);
+  }
+
+  @media (min-width: 768px) {
+    .hn-container {
+      --_margin: var(--hn-spacing-page-margin-wide);
+    }
+  }
+}

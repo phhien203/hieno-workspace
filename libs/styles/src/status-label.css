@@ -1,0 +1,76 @@
+/*
+ * Contract:
+ *   .hn-status-label        a short text
+ *     [data-variant]        neutral, info, success, alert, error
+ *   .hn-status-label-icon   optional, before the text; hidden when empty
+ *
+ * Apps can set --hn-status-label-background and --hn-status-label-color. The names that
+ * start with --_ are private.
+ */
+@layer hieno {
+  .hn-status-label {
+    --_background: var(--hn-color-neutral-surface);
+    --_color: var(--hn-color-text);
+
+    align-items: center;
+    background-color: var(--hn-status-label-background, var(--_background));
+    border-radius: var(--hn-tag-min-size);
+    box-sizing: border-box;
+    color: var(--hn-status-label-color, var(--_color));
+    column-gap: var(--hn-field-gap);
+    display: inline-flex;
+    font-family: var(--hn-control-font-family);
+    font-size: var(--hn-body-font-size-small);
+    font-weight: var(--hn-control-font-weight);
+    line-height: var(--hn-control-line-height);
+    max-inline-size: 100%;
+    min-block-size: var(--hn-tag-min-size);
+    overflow-wrap: anywhere;
+    padding-inline: var(--hn-spacing-inline-gap);
+    vertical-align: middle;
+  }
+
+  .hn-status-label[data-variant='info'] {
+    --_background: var(--hn-color-info);
+    --_color: var(--hn-color-on-status);
+  }
+
+  .hn-status-label[data-variant='success'] {
+    --_background: var(--hn-color-success);
+    --_color: var(--hn-color-on-status);
+  }
+
+  .hn-status-label[data-variant='alert'] {
+    --_background: var(--hn-color-alert-bright);
+  }
+
+  .hn-status-label[data-variant='error'] {
+    --_background: var(--hn-color-error);
+    --_color: var(--hn-color-on-status);
+  }
+
+  .hn-status-label-icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    font-size: var(--hn-control-icon-size);
+    line-height: 1;
+    /* An icon looks lighter than text, so it sits closer to the edge. */
+    margin-inline-start: calc(-1 * var(--hn-field-gap));
+  }
+
+  .hn-status-label-icon:empty {
+    display: none;
+  }
+
+  .hn-status-label-icon > :is(svg, img) {
+    block-size: 1em;
+    inline-size: 1em;
+  }
+
+  /* Forced colours remove the background, so the label gets an edge. */
+  @media (forced-colors: active) {
+    .hn-status-label {
+      border: var(--hn-divider-width) solid CanvasText;
+    }
+  }
+}

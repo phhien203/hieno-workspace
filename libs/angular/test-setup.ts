@@ -10,6 +10,13 @@ import { afterEach } from 'vitest'
 getTestBed().resetTestEnvironment()
 getTestBed().initTestEnvironment(BrowserTestingModule, platformBrowserTesting())
 
+// jsdom has no layout, so nothing changes size.
+globalThis.ResizeObserver ??= class {
+  observe = () => undefined
+  unobserve = () => undefined
+  disconnect = () => undefined
+}
+
 // Angular does this itself only when the test functions are globals.
 afterEach(() => {
   getTestBed().resetTestingModule()

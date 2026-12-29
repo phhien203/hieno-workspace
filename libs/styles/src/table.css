@@ -1,0 +1,264 @@
+/*
+ * Contract:
+ *   .hn-table                holds the area that scrolls
+ *     [data-variant]         primary, secondary: the background of the header
+ *     [data-dense]           lower rows
+ *     [data-zebra]           a background on every second row
+ *     [data-vertical-lines]  lines between the columns
+ *   .hn-table-scroll         inside it, with [tabindex="0"] when the table does not fit, and
+ *                            [data-scroll-start] and [data-scroll-end] while there is more
+ *   .hn-table-fit            inside it, holds a <table> with a <thead> and <tbody>
+ *   .hn-table-caption        the <caption>
+ *   .hn-table-sort-header    a <th> with an .hn-table-sort, which is a <button>
+ *     [aria-sort]            ascending, descending
+ *   .hn-table-select         a cell with an .hn-checkbox, see checkbox.css
+ *   [data-align="end"]       a <th> or <td> with numbers
+ *
+ * Apps can set --hn-table-header-background and --hn-table-header-color. The names that
+ * start with --_ are private. The icons are Lucide arrow-up-down, arrow-up and arrow-down.
+ */
+@layer hieno {
+  .hn-table {
+    --_block: var(--hn-table-cell-padding-block);
+    --_font-size: var(--hn-body-font-size);
+    --_header: var(--hn-table-header-background, var(--hn-color-action));
+    --_header-color: var(--hn-table-header-color, var(--hn-color-on-action));
+    --_inline: var(--hn-table-cell-padding-inline);
+
+    color: var(--hn-color-text);
+    display: block;
+    font-family: var(--hn-body-font-family);
+    font-size: var(--_font-size);
+    line-height: var(--hn-body-line-height);
+    position: relative;
+  }
+
+  .hn-table[data-variant='secondary'] {
+    --_header: var(
+      --hn-table-header-background,
+      var(--hn-color-neutral-surface)
+    );
+    --_header-color: var(--hn-table-header-color, var(--hn-color-text));
+  }
+
+  .hn-table[data-dense] {
+    --_block: var(--hn-table-dense-cell-padding-block);
+    --_font-size: var(--hn-body-font-size-small);
+    --_inline: var(--hn-table-dense-cell-padding-inline);
+  }
+
+  @media (max-width: 767.98px) {
+    .hn-table {
+      --_block: var(--hn-table-dense-cell-padding-block);
+      --_font-size: var(--hn-body-font-size-small);
+      --_inline: var(--hn-table-dense-cell-padding-inline);
+    }
+  }
+
+  .hn-table-scroll {
+    overflow-x: auto;
+  }
+
+  .hn-table-scroll:focus-visible {
+    outline: var(--hn-focus-width) solid var(--hn-color-focus);
+    outline-offset: var(--hn-focus-offset);
+  }
+
+  /* As wide as the table, so that a change of its width is noticed. */
+  .hn-table-fit {
+    inline-size: fit-content;
+    min-inline-size: 100%;
+  }
+
+  /* Shadows at the sides show that there is more. */
+  .hn-table::before,
+  .hn-table::after {
+    background-image: linear-gradient(
+      to right,
+      var(--hn-color-border),
+      transparent
+    );
+    content: '';
+    display: none;
+    inline-size: var(--hn-spacing-inline-gap);
+    inset-block: 0;
+    opacity: 0.5;
+    pointer-events: none;
+    position: absolute;
+    z-index: 1;
+  }
+
+  .hn-table::before {
+    inset-inline-start: 0;
+  }
+
+  .hn-table::after {
+    inset-inline-end: 0;
+    scale: -1 1;
+  }
+
+  .hn-table:dir(rtl)::before {
+    scale: -1 1;
+  }
+
+  .hn-table:dir(rtl)::after {
+    scale: 1 1;
+  }
+
+  .hn-table:has(> [data-scroll-start])::before,
+  .hn-table:has(> [data-scroll-end])::after {
+    display: block;
+  }
+
+  .hn-table-fit > table {
+    border: var(--hn-divider-width) solid var(--hn-color-border);
+    border-collapse: collapse;
+    box-sizing: border-box;
+    font-size: inherit;
+    inline-size: 100%;
+  }
+
+  .hn-table-caption {
+    font-size: var(--hn-body-font-size-large);
+    padding-block-end: var(--hn-spacing-stack-gap);
+    text-align: start;
+  }
+
+  .hn-table-fit > table > :is(thead, tbody, tfoot) > tr > :is(th, td) {
+    padding: var(--_block) var(--_inline);
+    text-align: start;
+    vertical-align: middle;
+  }
+
+  .hn-table-fit > table > :is(tbody, tfoot) > tr {
+    border-block-start: var(--hn-divider-width) solid var(--hn-color-border);
+  }
+
+  .hn-table-fit > table > thead > tr > :is(th, td) {
+    background-color: var(--_header);
+    color: var(--_header-color);
+    font-weight: var(--hn-heading-font-weight);
+    white-space: nowrap;
+  }
+
+  .hn-table-fit > table > tbody > tr > th {
+    font-weight: var(--hn-control-font-weight);
+  }
+
+  .hn-table-fit > table > :is(thead, tbody, tfoot) > tr > [data-align='end'] {
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+  }
+
+  .hn-table[data-vertical-lines]
+    > .hn-table-scroll
+    > .hn-table-fit
+    > table
+    > :is(tbody, tfoot)
+    > tr
+    > :not(:first-child) {
+    border-inline-start: var(--hn-divider-width) solid var(--hn-color-border);
+  }
+
+  .hn-table[data-zebra] tbody > tr:nth-child(even) {
+    background-color: var(--hn-color-surface-muted);
+  }
+
+  .hn-table tbody > tr:has(> .hn-table-select > :checked) {
+    background-color: var(--hn-color-action-subtle);
+  }
+
+  /* The whole cell is the target, as in a table without sorting only the text is. */
+  .hn-table-fit > table > thead > tr > .hn-table-sort-header {
+    padding: 0;
+  }
+
+  .hn-table-sort {
+    --_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m21 16-4 4-4-4M17 20V4M3 8l4-4 4 4M7 4v16'/%3E%3C/svg%3E");
+
+    align-items: center;
+    appearance: none;
+    background-color: transparent;
+    border: 0;
+    border-radius: 0;
+    box-sizing: border-box;
+    color: inherit;
+    column-gap: var(--hn-spacing-inline-gap);
+    cursor: pointer;
+    display: flex;
+    font: inherit;
+    inline-size: 100%;
+    margin: 0;
+    padding: var(--_block) var(--_inline);
+    text-align: start;
+  }
+
+  [data-align='end'] > .hn-table-sort {
+    justify-content: end;
+  }
+
+  .hn-table-sort::after {
+    background-color: currentcolor;
+    block-size: var(--hn-spacing-stack-gap);
+    content: '';
+    flex-shrink: 0;
+    inline-size: var(--hn-spacing-stack-gap);
+    mask: var(--_icon) center / contain no-repeat;
+  }
+
+  [aria-sort='ascending'] > .hn-table-sort {
+    --_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 7-7 7 7M12 19V5'/%3E%3C/svg%3E");
+  }
+
+  [aria-sort='descending'] > .hn-table-sort {
+    --_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M19 12l-7 7-7-7'/%3E%3C/svg%3E");
+  }
+
+  .hn-table-sort:hover {
+    text-decoration: underline;
+    text-decoration-thickness: var(--hn-control-border-width);
+    text-underline-offset: var(--hn-field-gap);
+  }
+
+  /* Inside the cell, in the colour of its text, because the header has any background. */
+  .hn-table-sort:focus-visible {
+    outline: var(--hn-focus-width) solid currentcolor;
+    outline-offset: calc(-2 * var(--hn-focus-width));
+  }
+
+  .hn-table-fit > table > :is(thead, tbody) > tr > .hn-table-select {
+    inline-size: var(--hn-selection-size);
+    padding-inline-end: 0;
+  }
+
+  .hn-table-select > .hn-checkbox {
+    display: grid;
+  }
+
+  thead .hn-table-select > .hn-checkbox:not(:disabled) {
+    border-color: var(--_header-color);
+  }
+
+  thead .hn-table-select > .hn-checkbox:focus-visible {
+    outline-color: var(--_header-color);
+  }
+
+  @media (forced-colors: active) {
+    .hn-table-sort::after {
+      background-color: ButtonText;
+    }
+
+    .hn-table::before,
+    .hn-table::after {
+      background-color: Highlight;
+      background-image: none;
+      inline-size: var(--hn-control-border-width);
+      opacity: 1;
+    }
+
+    .hn-table tbody > tr:has(> .hn-table-select > :checked) {
+      outline: var(--hn-control-border-width) solid Highlight;
+      outline-offset: calc(-1 * var(--hn-control-border-width));
+    }
+  }
+}

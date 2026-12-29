@@ -1,0 +1,41 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './columns.stories'
+
+<Meta of={Stories} />
+
+# Columns
+
+Columns place content next to each other. `hnColumns` makes a column of each child, on any element.
+
+```ts
+import { HnColumns } from '@hieno/angular/columns'
+```
+
+<Canvas of={Stories.Default} />
+
+There are two columns from 768 pixels, and one before that. More children continue on the next row, so the columns also work for a list.
+
+<Canvas of={Stories.List} />
+
+## Right to left
+
+<Canvas of={Stories.RightToLeft} />
+
+## Accessibility
+
+- **Order:** people read and use the columns in the order of the HTML, on every screen. Do not change the order with CSS.
+- **Element:** on a `<ul>` with `list-style: none`, add `role="list"`, because Safari otherwise does not say that it is a list.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+The space between the columns comes from the token `--hn-columns-gap`. Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+## Differences from HDS
+
+Compared with Columns in `hds-react` 6.0.10. The sizes, the spacing and the use of colour are the same, except for these intended differences:
+
+| HDS                   | Hieno                            | Reason                    |
+| --------------------- | -------------------------------- | ------------------------- |
+| Columns are a `<div>` | `hnColumns` works on any element | The columns can be a list |

@@ -10,6 +10,7 @@ import {
   moduleMetadata,
 } from '@storybook/angular-vite'
 import { expect, fn, userEvent, within } from 'storybook/test'
+import { HnLoadingSpinner } from '@hieno/angular/loading-spinner'
 import { HnButton, type HnButtonVariant } from './button'
 
 // `disabled` is a host directive input, so it is not a member of the class.
@@ -205,6 +206,22 @@ export const OwnIcon: Story = {
       height: '24px',
       width: '24px',
     })
+  },
+}
+
+/** The button keeps focus, and the app ignores presses until it is ready. */
+export const Loading: Story = {
+  decorators: [moduleMetadata({ imports: [HnLoadingSpinner] })],
+  render: () => ({
+    template: `<button hnButton type="button" aria-disabled="true">
+  <hn-loading-spinner hnIconStart size="small" [texts]="{ loading: 'Saving', finished: 'Saved' }" />
+  Saving
+</button>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const button = within(canvasElement).getByRole('button', { name: 'Saving' })
+    await userEvent.tab()
+    await expect(button).toHaveFocus()
   },
 }
 

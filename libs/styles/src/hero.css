@@ -1,0 +1,222 @@
+/*
+ * Contract:
+ *   .hn-hero               with .hn-surface, see surface.css
+ *     [data-layout]        text, image-start, image-end, image-bottom, background
+ *     [data-centered]      the text is in the middle
+ *   .hn-hero-main          holds the next two
+ *   .hn-hero-content       holds the .hn-hero-title, the .hn-hero-text and other content
+ *   .hn-hero-image         holds an <img> or <picture>; hidden when empty
+ *   .hn-hero-information   a small text below; hidden when empty
+ *
+ * Apps can set --hn-hero-background, --hn-hero-color and --hn-image-position, which is an
+ * object-position. The names that start with --_ are private.
+ */
+@layer hieno {
+  .hn-hero {
+    --_margin: var(--hn-spacing-page-margin);
+    --_own-background: var(--hn-hero-background);
+    --_own-color: var(--hn-hero-color);
+    --_padding: var(--hn-hero-padding-block);
+    --_side: max(
+      var(--_margin),
+      calc((100% - var(--hn-container-max-width)) / 2)
+    );
+
+    font-family: var(--hn-body-font-family);
+    font-size: var(--hn-body-font-size);
+    line-height: var(--hn-body-line-height);
+  }
+
+  .hn-hero-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    position: relative;
+  }
+
+  .hn-hero-content {
+    box-sizing: border-box;
+    overflow-wrap: break-word;
+    padding-block: var(--_padding);
+    padding-inline: var(--_side);
+  }
+
+  .hn-hero-content > * {
+    max-inline-size: var(--hn-hero-content-width);
+  }
+
+  .hn-hero[data-centered] .hn-hero-content {
+    text-align: center;
+  }
+
+  .hn-hero[data-centered] .hn-hero-content > * {
+    margin-inline: auto;
+  }
+
+  .hn-hero-title {
+    font-size: var(--hn-hero-title-font-size);
+    font-weight: var(--hn-heading-font-weight);
+    line-height: var(--hn-heading-line-height);
+    margin-block: 0 var(--hn-spacing-stack-gap);
+  }
+
+  .hn-hero-text {
+    font-size: var(--hn-body-font-size-large);
+    margin-block: 0 var(--hn-spacing-stack-gap);
+  }
+
+  /* More space before the buttons or links. */
+  .hn-hero-text:has(+ :not(.hn-hero-text)) {
+    margin-block-end: var(--hn-card-padding-inline);
+  }
+
+  .hn-hero-text:last-child {
+    margin-block-end: 0;
+  }
+
+  .hn-hero-image,
+  .hn-hero-image > picture {
+    display: block;
+  }
+
+  .hn-hero-image > img,
+  .hn-hero-image > picture > img {
+    aspect-ratio: 16 / 9;
+    block-size: auto;
+    display: block;
+    inline-size: 100%;
+    object-fit: cover;
+    object-position: var(--hn-image-position, center);
+  }
+
+  .hn-hero-image:empty,
+  .hn-hero-information:empty,
+  .hn-hero[data-layout='text'] .hn-hero-image {
+    display: none;
+  }
+
+  .hn-hero[data-layout='background'] .hn-hero-image {
+    order: -1;
+  }
+
+  .hn-hero-information {
+    font-size: var(--hn-body-font-size-small);
+    padding-block: var(--hn-spacing-inline-gap);
+    padding-inline: var(--_side);
+    text-align: end;
+  }
+
+  .hn-hero-information > * {
+    margin: 0;
+  }
+
+  @media (min-width: 768px) {
+    .hn-hero {
+      --_margin: var(--hn-spacing-page-margin-wide);
+      --_padding: var(--hn-hero-padding-block-tablet);
+    }
+
+    .hn-hero[data-layout='image-bottom'] .hn-hero-image > img,
+    .hn-hero[data-layout='image-bottom'] .hn-hero-image > picture > img {
+      aspect-ratio: 5 / 2;
+    }
+  }
+
+  @media (min-width: 992px) {
+    .hn-hero {
+      --_padding: var(--hn-hero-padding-block-desktop);
+    }
+
+    .hn-hero-title {
+      font-size: var(--hn-heading-font-size-xl);
+    }
+
+    .hn-hero-text {
+      font-size: var(--hn-hero-text-font-size-wide);
+    }
+
+    .hn-hero:is([data-layout='image-start'], [data-layout='image-end'])
+      .hn-hero-main {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .hn-hero[data-layout='image-start'] .hn-hero-image {
+      order: -1;
+    }
+
+    /* A percentage in the padding is now a part of a column, which is half as wide. */
+    .hn-hero:is([data-layout='image-start'], [data-layout='image-end']) {
+      --_side: max(
+        var(--_margin),
+        calc((200% - var(--hn-container-max-width)) / 2)
+      );
+    }
+
+    .hn-hero[data-layout='image-start'] .hn-hero-content {
+      padding-inline-start: var(--hn-columns-gap);
+    }
+
+    .hn-hero[data-layout='image-end'] .hn-hero-content {
+      padding-inline-end: var(--hn-columns-gap);
+    }
+
+    .hn-hero:is([data-layout='image-start'], [data-layout='image-end'])
+      .hn-hero-content {
+      align-self: center;
+    }
+
+    /* The image is as high as the text, and never makes the hero higher. */
+    .hn-hero:is([data-layout='image-start'], [data-layout='image-end'])
+      .hn-hero-image {
+      min-block-size: 100%;
+      position: relative;
+    }
+
+    .hn-hero:is(
+        [data-layout='image-start'],
+        [data-layout='image-end'],
+        [data-layout='background']
+      )
+      .hn-hero-image
+      img {
+      aspect-ratio: auto;
+      block-size: 100%;
+      inset: 0;
+      position: absolute;
+    }
+
+    /* The information is outside the columns, so it needs the ordinary margin. */
+    .hn-hero:is([data-layout='image-start'], [data-layout='image-end'])
+      .hn-hero-information {
+      padding-inline: max(
+        var(--_margin),
+        calc((100% - var(--hn-container-max-width)) / 2)
+      );
+    }
+
+    .hn-hero[data-layout='background'] .hn-hero-main {
+      isolation: isolate;
+      padding-block: var(--hn-hero-padding-block-tablet);
+      padding-inline: var(--_side);
+    }
+
+    .hn-hero[data-layout='background'] .hn-hero-image {
+      inset: 0;
+      position: absolute;
+    }
+
+    /* The text keeps its own background, because an image has any colour. */
+    .hn-hero[data-layout='background'] .hn-hero-content {
+      background-color: var(--_own-background, var(--_background));
+      max-inline-size: var(--hn-hero-content-width);
+      padding: var(--hn-hero-padding-block-tablet);
+      position: relative;
+      z-index: 1;
+    }
+  }
+
+  @media (min-width: 1248px) {
+    .hn-hero-title {
+      font-size: var(--hn-hero-title-font-size-wide);
+    }
+  }
+}

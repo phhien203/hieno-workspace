@@ -1,0 +1,66 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './card.stories'
+
+<Meta of={Stories} />
+
+# Card
+
+A card holds content about one subject. `hnCard` works on any element, such as `<article>`, `<li>` or `<div>`.
+
+```ts
+import { HnCard, HnCardActions, HnCardHeading } from '@hieno/angular/card'
+```
+
+<Canvas of={Stories.Default} />
+
+## API
+
+<Controls of={Stories.Default} />
+
+Everything directly inside a card has the same space between it. `hnCardHeading` gives the size of the heading, and `hnCardActions` holds the buttons or links at the end.
+
+## Variants
+
+<Canvas of={Stories.Variants} />
+
+On `primary`, the buttons, links and focus indicators inside change so that people can see them. A card with another variant changes them back. Do not put form fields directly on `primary`. Put them in a card.
+
+<Canvas of={Stories.Raised} />
+
+## Long texts and right to left
+
+<Canvas of={Stories.LongTexts} />
+<Canvas of={Stories.RightToLeft} />
+
+## Accessibility
+
+- **Heading:** choose the level that fits the page, such as `<h3>` below an `<h2>`.
+- **List:** when there are many cards, put each one in an `<li>`, so that people hear how many there are.
+- **Links:** a card is not a link. Give it a link or button with a text that also makes sense alone.
+- **Motion:** there are no transitions or animations.
+- **Forced colours:** a card always has an edge.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+Set these custom properties on a card or on any element around it:
+
+| Custom property          | Changes    |
+| ------------------------ | ---------- |
+| `--hn-card-background`   | Background |
+| `--hn-card-color`        | Text       |
+| `--hn-card-border-color` | Edge       |
+
+Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+## Differences from HDS
+
+Compared with Card in `hds-react` 6.0.10. The sizes, the spacing and the use of colour are the same, except for these intended differences:
+
+| HDS                                   | Hieno                             | Reason                               |
+| ------------------------------------- | --------------------------------- | ------------------------------------ |
+| `heading` and `text` properties       | Your own elements inside the card | The page has a real `<h3>` and `<p>` |
+| `boxShadow`                           | `raised`                          | The name says what it is for         |
+| One background, which a theme changes | Four variants                     | The same as in Section and Hero      |
+| `theme`                               | Tokens and custom properties      | They also work in plain CSS          |

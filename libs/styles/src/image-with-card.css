@@ -1,0 +1,100 @@
+/*
+ * Contract:
+ *   .hn-image-with-card   holds an <img> or <picture>, and an .hn-card, see card.css
+ *     [data-layout]       inside, overlap, split
+ *     [data-side]        start, end: the side of the card
+ *
+ * Apps can set --hn-image-position, which is an object-position.
+ */
+@layer hieno {
+  .hn-image-with-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    position: relative;
+  }
+
+  .hn-image-with-card > :is(img, picture) {
+    aspect-ratio: 3 / 2;
+    block-size: auto;
+    display: block;
+    inline-size: 100%;
+    order: -1;
+  }
+
+  .hn-image-with-card > img,
+  .hn-image-with-card > picture > img {
+    object-fit: cover;
+    object-position: var(--hn-image-position, center);
+  }
+
+  .hn-image-with-card > picture > img {
+    block-size: 100%;
+    display: block;
+    inline-size: 100%;
+  }
+
+  .hn-image-with-card > .hn-card {
+    position: relative;
+  }
+
+  /* On a small screen the card starts on the image and covers a part of it. */
+  .hn-image-with-card:not([data-layout='split']) > .hn-card {
+    margin-block-start: calc(-1 * var(--hn-spacing-section-gap));
+    margin-inline: var(--hn-spacing-page-margin);
+  }
+
+  @media (min-width: 768px) {
+    /* The height follows the ratio, and grows when the card needs more. */
+    .hn-image-with-card {
+      aspect-ratio: 2 / 1;
+    }
+
+    .hn-image-with-card > :is(img, picture) {
+      aspect-ratio: auto;
+      block-size: 100%;
+      inset-block: 0;
+      inset-inline: 0 auto;
+      position: absolute;
+    }
+
+    .hn-image-with-card[data-side='start'] > :is(img, picture) {
+      inset-inline: auto 0;
+    }
+
+    .hn-image-with-card > .hn-card,
+    .hn-image-with-card:not([data-layout='split']) > .hn-card {
+      inline-size: 45%;
+      margin: var(--hn-spacing-section-gap);
+    }
+
+    .hn-image-with-card[data-side='end'] > .hn-card {
+      margin-inline-start: auto;
+    }
+
+    .hn-image-with-card[data-layout='overlap'] > .hn-card {
+      inline-size: 40%;
+      margin-inline: 0;
+    }
+
+    .hn-image-with-card[data-layout='overlap'][data-side='end'] > .hn-card {
+      margin-inline-start: auto;
+    }
+
+    .hn-image-with-card[data-layout='overlap'] > :is(img, picture) {
+      inline-size: 70%;
+    }
+
+    .hn-image-with-card[data-layout='split'] > .hn-card {
+      margin-block: 0;
+      margin-inline: 0 auto;
+    }
+
+    .hn-image-with-card[data-layout='split'][data-side='end'] > .hn-card {
+      margin-inline: auto 0;
+    }
+
+    .hn-image-with-card[data-layout='split'] > :is(img, picture) {
+      inline-size: 55%;
+    }
+  }
+}
