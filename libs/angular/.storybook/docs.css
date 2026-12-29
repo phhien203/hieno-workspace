@@ -1,0 +1,80 @@
+/* Appearance of the documentation pages. Not part of the library. */
+.docs {
+  color: var(--hn-color-text);
+  font-family: var(--hn-body-font-family);
+  font-size: var(--hn-body-font-size);
+  line-height: var(--hn-body-line-height);
+  margin-inline: auto;
+  max-inline-size: var(--hn-container-max-width);
+  padding: var(--hn-spacing-page-margin);
+}
+
+.docs h1,
+.docs h2 {
+  font-weight: var(--hn-heading-font-weight);
+  line-height: var(--hn-heading-line-height);
+}
+
+.docs h1 {
+  font-size: var(--hn-heading-font-size-l);
+}
+
+.docs h2 {
+  font-size: var(--hn-heading-font-size-m);
+}
+
+.docs table {
+  border-collapse: collapse;
+  inline-size: 100%;
+}
+
+.docs th,
+.docs td {
+  border-block-end: var(--hn-divider-width) solid var(--hn-color-divider);
+  overflow-wrap: anywhere;
+  padding: var(--hn-spacing-inline-gap);
+  text-align: start;
+}
+
+.docs tbody th {
+  font-weight: var(--hn-body-font-weight);
+}
+
+.docs pre {
+  background: var(--hn-color-surface-muted);
+  font-size: var(--hn-body-font-size-small);
+  padding: var(--hn-spacing-stack-gap);
+  white-space: pre-wrap;
+}
+
+.docs-sample {
+  min-block-size: 1.5rem;
+}
+
+.docs-sample[data-group='color'] {
+  block-size: 3rem;
+  border: var(--hn-divider-width) solid var(--hn-color-border);
+  inline-size: 5rem;
+}
+
+.docs-sample:is(
+  [data-group='spacing'],
+  [data-group='layout-spacing'],
+  [data-group='breakpoint'],
+  [data-group='container-width']
+) {
+  background: var(--hn-color-action);
+}
+
+.docs-sample[data-group='border-width'] {
+  border-block-start: 0 solid var(--hn-color-text);
+  inline-size: 5rem;
+  min-block-size: 0;
+}
+
+.docs-sample[data-group='shadow'] {
+  background: var(--hn-color-surface);
+  block-size: 4rem;
+  inline-size: 8rem;
+  margin: 1rem;
+}

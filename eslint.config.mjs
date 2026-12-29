@@ -24,7 +24,11 @@ export default [
         'error',
         {
           enforceBuildableLibDependency: true,
-          allow: ['^.*/eslint(\\.base)?\\.config\\.[cm]?[jt]s$'],
+          allow: [
+            '^.*/eslint(\\.base)?\\.config\\.[cm]?[jt]s$',
+            // Storybook shows the license files of the repository.
+            '^(\\.\\./)+(LICENSE|THIRD_PARTY_NOTICES\\.md)\\?raw$',
+          ],
           depConstraints: [
             {
               sourceTag: '*',

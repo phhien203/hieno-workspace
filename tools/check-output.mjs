@@ -1,17 +1,14 @@
 // Fails if built output refers to Helsinki Grotesk or to City of Helsinki
-// servers, or if @hieno/angular exports a name without the Hn prefix, such as
-// one from Brain. Run it after building the packages, Storybook and SSR app.
+// servers, if a package bundles a font, if Storybook lacks a license notice, or if
+// @hieno/angular exports a name without the Hn prefix, such as one from Brain.
+// Run it after building the packages, Storybook and SSR app.
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
 
 const root = resolve(import.meta.dirname, '..')
-const OUTPUTS = [
-  'libs/tokens/dist',
-  'libs/styles/dist',
-  'libs/angular/dist',
-  'libs/angular/dist-storybook',
-  'apps/ssr/dist',
-]
+const PACKAGES = ['libs/tokens/dist', 'libs/styles/dist', 'libs/angular/dist']
+const STORYBOOK = 'libs/angular/dist-storybook'
+const OUTPUTS = [...PACKAGES, STORYBOOK, 'apps/ssr/dist']
 const FORBIDDEN = [
   ['Helsinki Grotesk', /helsinki[\s_-]*grotesk/i],
   ['a City of Helsinki server', /\b(hel\.(fi|ninja)|helsinki\.fi)\b/i],
@@ -36,6 +33,37 @@ for (const output of OUTPUTS) {
       if (pattern.test(text)) {
         problems.push(`${relative(root, file)}: refers to ${label}`)
       }
+    }
+  }
+}
+
+// Apps load the Brand typeface themselves.
+for (const output of PACKAGES) {
+  const directory = join(root, output)
+  for (const file of existsSync(directory) ? filesIn(directory) : []) {
+    if (
+      /\.(woff2?|ttf|otf|eot)$/i.test(file) ||
+      /@font-face|data:(font|application\/(x-)?font)/i.test(
+        readFileSync(file, 'latin1'),
+      )
+    ) {
+      problems.push(`${relative(root, file)}: bundles a font`)
+    }
+  }
+}
+
+// Bundlers may escape line breaks, so notices are compared line by line.
+const storybook = existsSync(join(root, STORYBOOK))
+  ? filesIn(join(root, STORYBOOK))
+      .filter((file) => file.endsWith('.js'))
+      .map((file) => readFileSync(file, 'utf8'))
+      .join('\n')
+  : ''
+for (const notice of ['LICENSE', 'THIRD_PARTY_NOTICES.md']) {
+  const lines = readFileSync(join(root, notice), 'utf8').split('\n')
+  for (const line of lines.filter((line) => /^Copyright /.test(line))) {
+    if (!storybook.includes(line)) {
+      problems.push(`${STORYBOOK}: lacks "${line}" from ${notice}`)
     }
   }
 }

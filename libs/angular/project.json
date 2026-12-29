@@ -18,35 +18,55 @@
       "cache": true,
       "dependsOn": ["^build"],
       "inputs": ["default", "^production"],
-      "options": { "cwd": "{projectRoot}" }
+      "options": {
+        "cwd": "{projectRoot}"
+      }
     },
     "storybook": {
       "command": "storybook dev --port 6006 --no-open",
       "continuous": true,
       "dependsOn": ["^build"],
-      "options": { "cwd": "{projectRoot}" }
+      "options": {
+        "cwd": "{projectRoot}"
+      }
     },
     "build-storybook": {
       "command": "storybook build --output-dir dist-storybook",
       "cache": true,
       "dependsOn": ["^build"],
-      "inputs": ["default", "^production"],
+      "inputs": [
+        "default",
+        "^production",
+        "{workspaceRoot}/LICENSE",
+        "{workspaceRoot}/THIRD_PARTY_NOTICES.md"
+      ],
       "outputs": ["{projectRoot}/dist-storybook"],
-      "options": { "cwd": "{projectRoot}" }
+      "options": {
+        "cwd": "{projectRoot}"
+      }
     },
     "test": {
       "command": "vitest run --project unit",
       "cache": true,
       "dependsOn": ["^build"],
       "inputs": ["default", "^production"],
-      "options": { "cwd": "{projectRoot}" }
+      "options": {
+        "cwd": "{projectRoot}"
+      }
     },
     "test-storybook": {
       "command": "vitest run --project storybook",
       "cache": true,
       "dependsOn": ["^build"],
-      "inputs": ["default", "^production"],
-      "options": { "cwd": "{projectRoot}" }
+      "inputs": [
+        "default",
+        "^production",
+        "{workspaceRoot}/LICENSE",
+        "{workspaceRoot}/THIRD_PARTY_NOTICES.md"
+      ],
+      "options": {
+        "cwd": "{projectRoot}"
+      }
     }
   }
 }

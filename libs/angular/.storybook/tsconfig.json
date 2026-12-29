@@ -1,8 +1,9 @@
 {
   "extends": "../tsconfig.json",
   "compilerOptions": {
-    "types": ["node"]
+    "resolveJsonModule": true,
+    "types": ["node", "vite/client"]
   },
-  "include": ["./*.ts", "../*/*.ts"],
+  "include": ["./*.ts", "./*/*.ts", "../*/*.ts"],
   "exclude": ["../**/*.spec.ts"]
 }
