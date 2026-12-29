@@ -1,0 +1,96 @@
+/*
+ * Contract:
+ *   .hn-input           a native text <input>
+ *     :disabled         a disabled input
+ *     [readonly]        an input whose value can be read and copied, not changed
+ *     [aria-invalid]    "true" while the error is visible
+ *   .hn-field           around it, see field.css. Helper text with the variant
+ *                       success also changes the input
+ *
+ * Apps can set --hn-input-background, --hn-input-border-color,
+ * --hn-input-border-color-hover and --hn-input-color.
+ */
+@layer hieno {
+  .hn-input {
+    appearance: none;
+    background-color: var(--hn-input-background, var(--hn-color-surface));
+    border: var(--hn-control-border-width) solid
+      var(--hn-input-border-color, var(--hn-color-border));
+    border-radius: 0;
+    box-sizing: border-box;
+    color: var(--hn-input-color, var(--hn-color-text));
+    display: block;
+    font-family: var(--hn-control-font-family);
+    font-size: var(--hn-field-font-size);
+    font-weight: var(--hn-field-font-weight);
+    inline-size: 100%;
+    line-height: var(--hn-control-line-height);
+    margin: 0;
+    min-block-size: var(--hn-control-min-size);
+    padding-block: 0;
+    padding-inline: var(--hn-field-padding-inline);
+  }
+
+  .hn-input::placeholder {
+    color: var(--hn-color-text-muted);
+    opacity: 1;
+  }
+
+  .hn-input:hover,
+  .hn-input:focus {
+    border-color: var(
+      --hn-input-border-color-hover,
+      var(--hn-color-border-hover)
+    );
+  }
+
+  .hn-input:focus-visible {
+    outline: var(--hn-focus-width) solid var(--hn-color-focus);
+    outline-offset: 0;
+  }
+
+  .hn-field:has(.hn-helper-text[data-variant='success'])
+    .hn-input:not(:disabled, [aria-invalid='true']) {
+    border-color: var(--hn-color-success);
+  }
+
+  .hn-input[aria-invalid='true'] {
+    border-color: var(--hn-color-error);
+  }
+
+  .hn-input:disabled {
+    background-color: var(--hn-color-surface-disabled);
+    border-color: var(--hn-color-surface-disabled);
+    color: var(--hn-color-text-disabled);
+    cursor: not-allowed;
+    opacity: 1;
+    /* Safari sets this property, which would win over the colour. */
+    -webkit-text-fill-color: currentcolor;
+  }
+
+  .hn-input:disabled::placeholder {
+    color: inherit;
+  }
+
+  /* Without an edge, the value lines up with the label and looks like text. */
+  .hn-input[readonly]:not(:disabled) {
+    background-color: transparent;
+    border-width: 0;
+    padding-inline: 0;
+  }
+
+  .hn-input[readonly]:focus-visible {
+    outline-offset: var(--hn-focus-offset);
+  }
+
+  @media (forced-colors: active) {
+    .hn-input:hover:not(:disabled) {
+      border-color: Highlight;
+    }
+
+    .hn-input:disabled {
+      border-color: GrayText;
+      color: GrayText;
+    }
+  }
+}

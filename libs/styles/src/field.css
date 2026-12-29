@@ -1,0 +1,97 @@
+/*
+ * Contract:
+ *   .hn-field                 holds one control and the parts below
+ *   .hn-label                 the <label>; marked when the field has a control with
+ *                             :required or [aria-required="true"]
+ *   .hn-helper-text           describes the control
+ *     [data-variant]          default, success
+ *   .hn-field-error           a live region, always present
+ *   .hn-field-error-message   inside it, only while there is an error
+ *
+ * The names that start with --_ are private. The icons are Lucide triangle-alert and
+ * circle-check.
+ */
+@layer hieno {
+  .hn-field {
+    color: var(--hn-color-text);
+    display: block;
+    font-family: var(--hn-body-font-family);
+    font-size: var(--hn-body-font-size);
+    line-height: var(--hn-body-line-height);
+  }
+
+  .hn-label {
+    display: block;
+    font-weight: var(--hn-control-font-weight);
+    margin-block-end: var(--hn-field-gap);
+  }
+
+  /* The control itself tells screen readers that it is required, so the second
+     declaration gives the mark no text alternative. */
+  .hn-field:has(:required, [aria-required='true']) .hn-label::after {
+    content: '*';
+    content: '*' / '';
+    font-size: var(--hn-field-required-font-size);
+    line-height: 1;
+    margin-inline-start: var(--hn-spacing-inline-gap);
+    vertical-align: bottom;
+  }
+
+  .hn-helper-text {
+    color: var(--hn-color-text-muted);
+    display: block;
+    margin-block-start: var(--hn-field-gap);
+  }
+
+  .hn-field-error {
+    display: block;
+  }
+
+  .hn-field-error-message {
+    --_color: var(--hn-color-error);
+    --_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3M12 9v4M12 17h.01'/%3E%3C/svg%3E");
+    --_surface: var(--hn-color-error-surface);
+  }
+
+  .hn-helper-text[data-variant='success'] {
+    --_color: var(--hn-color-success);
+    --_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='m16 9-5.5 5.5L8 12'/%3E%3C/svg%3E");
+    --_surface: var(--hn-color-success-surface);
+  }
+
+  .hn-field-error-message,
+  .hn-helper-text[data-variant='success'] {
+    background-color: var(--_surface);
+    border-inline-start: var(--hn-field-message-accent-width) solid
+      var(--_color);
+    color: var(--hn-color-text);
+    display: block;
+    margin-block-start: var(--hn-field-message-gap);
+    overflow-wrap: anywhere;
+    padding: var(--hn-field-message-gap);
+    padding-inline-start: calc(
+      var(--hn-control-icon-size) + 2 * var(--hn-field-message-gap)
+    );
+    position: relative;
+  }
+
+  .hn-field-error-message::before,
+  .hn-helper-text[data-variant='success']::before {
+    background-color: var(--_color);
+    block-size: var(--hn-control-icon-size);
+    content: '';
+    inline-size: var(--hn-control-icon-size);
+    inset-block-start: var(--hn-field-message-gap);
+    inset-inline-start: var(--hn-field-message-gap);
+    mask: var(--_icon) center / contain no-repeat;
+    position: absolute;
+  }
+
+  /* Forced colours replace the background of the icon, which would hide it. */
+  @media (forced-colors: active) {
+    .hn-field-error-message::before,
+    .hn-helper-text[data-variant='success']::before {
+      background-color: CanvasText;
+    }
+  }
+}

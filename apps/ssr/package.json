@@ -8,6 +8,7 @@
     "@angular/common": "catalog:",
     "@angular/compiler": "catalog:",
     "@angular/core": "catalog:",
+    "@angular/forms": "catalog:",
     "@angular/platform-browser": "catalog:",
     "@angular/platform-server": "catalog:",
     "@angular/router": "catalog:",
