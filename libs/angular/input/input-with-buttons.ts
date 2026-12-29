@@ -7,21 +7,22 @@ import {
   inject,
   signal,
 } from '@angular/core'
-import { HnInput } from './input'
+import { HnFieldControl } from '@hieno/angular/field'
 
 /**
- * What components with buttons inside a text input have in common. They wrap the native
- * input, because it cannot contain other elements.
+ * What components with buttons around a native input have in common. They wrap the input,
+ * because it cannot contain other elements.
  *
  * @internal
  */
 @Directive({ host: { '(focusout)': 'onFocusOut($event)' } })
 export abstract class HnInputWithButtons {
-  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef)
+  protected readonly host =
+    inject<ElementRef<HTMLElement>>(ElementRef).nativeElement
   private readonly inputRef = contentChild.required<
-    HnInput,
+    HnFieldControl,
     ElementRef<HTMLInputElement>
-  >(HnInput, { read: ElementRef })
+  >(HnFieldControl, { read: ElementRef })
   private readonly disabled = signal(false)
 
   protected readonly isDisabled = this.disabled.asReadonly()
@@ -35,13 +36,12 @@ export abstract class HnInputWithButtons {
 
       // The form shows an error after the input loses focus, but moving to a button is not
       // leaving the field. The host gets the event first, so the form does not see it.
-      const host = this.host.nativeElement
       const keep = (event: FocusEvent) => {
-        if (host.contains(event.relatedTarget as Node | null)) {
+        if (this.holds(event.relatedTarget as Node | null)) {
           event.stopPropagation()
         }
       }
-      host.addEventListener('blur', keep, { capture: true })
+      this.host.addEventListener('blur', keep, { capture: true })
 
       const update = () => this.disabled.set(input.disabled)
       const observer = new MutationObserver(update)
@@ -55,6 +55,11 @@ export abstract class HnInputWithButtons {
     return this.inputRef().nativeElement
   }
 
+  /** Whether an element is a part of this component, so moving there is not leaving it. */
+  protected holds(node: Node | null): boolean {
+    return this.host.contains(node)
+  }
+
   // Safari does not move focus to a button that people press, so it would look as if they
   // left the field.
   protected focusButton(event: MouseEvent) {
@@ -66,7 +71,7 @@ export abstract class HnInputWithButtons {
   protected onLeave?(): void
 
   protected onFocusOut({ relatedTarget, target }: FocusEvent) {
-    if (this.host.nativeElement.contains(relatedTarget as Node | null)) return
+    if (this.holds(relatedTarget as Node | null)) return
 
     // The form knows only the input, so leaving a button has to count as leaving it.
     const input = this.nativeInput()

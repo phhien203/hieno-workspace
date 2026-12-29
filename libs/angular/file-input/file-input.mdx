@@ -1,0 +1,110 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './file-input.stories'
+
+<Meta of={Stories} />
+
+# File Input
+
+A file input lets people choose files, and lists them with a button to remove each. `hn-file-input` wraps a native `<input type="file" hnFile>`.
+
+```ts
+import {
+  HnField,
+  HnFieldError,
+  HnHelperText,
+  HnLabel,
+} from '@hieno/angular/field'
+import { HnFile, HnFileInput } from '@hieno/angular/file-input'
+```
+
+<Canvas of={Stories.Default} />
+
+People can always drop files on the button. `dropArea` shows a larger area:
+
+<Canvas of={Stories.DropArea} />
+
+## API
+
+| Part            | Input      | Type                        | Default | Purpose                                     |
+| --------------- | ---------- | --------------------------- | ------- | ------------------------------------------- |
+| `hn-file-input` | `dropArea` | `boolean`                   | `false` | Shows a larger area to drop files on        |
+| `hn-file-input` | `texts`    | `Partial<HnFileInputTexts>` | `{}`    | Built-in texts to replace in this component |
+| `hnFile`        | `maxSize`  | `number`                    | None    | The largest size of one file, in bytes      |
+
+Set `multiple` and `accept` on the native input. It also takes the inputs of [Text Input](?path=/docs/components-text-input--docs), such as `id` and `aria-describedby`.
+
+## Value
+
+The form gets a list of `File` objects, also when people can choose only one. With `multiple`, a new choice adds to the list. Without it, a new choice replaces the file.
+
+<Canvas of={Stories.Files} />
+
+A file with the wrong type or size is not added, and a message says why. This is not an error of the form, because the files in the list are right and people can go on. `accept` and `maxSize` help people, but do not protect a server: check the files there too.
+
+<Canvas of={Stories.Rejected} />
+
+The component does not send files. Your app does that when people submit the form.
+
+## Forms
+
+In Signal Forms, `required()` accepts an empty list, so use `validate()`:
+
+<Canvas of={Stories.Invalid} />
+
+In Reactive Forms, `Validators.required` works:
+
+<Canvas of={Stories.ReactiveForms} />
+
+## Replace the built-in texts
+
+| Text                      | Built-in English                                                |
+| ------------------------- | --------------------------------------------------------------- |
+| `choose`, `chooseSeveral` | Choose a file, Choose files                                     |
+| `drop`                    | Drop files here, or                                             |
+| `remove`                  | Remove plan.pdf                                                 |
+| `chosen`, `removed`       | 2 files chosen, plan.pdf removed. Only screen readers get these |
+| `wrongType`               | plan.txt was not added. Choose a file of the type .pdf.         |
+| `tooLarge`                | plan.pdf was not added. The file can be at most 5 MB.           |
+
+The texts with a name or number are functions. Replace them for one component with `texts`, or for the whole app with `hnProvideFileInputTexts`. File sizes follow the `LOCALE_ID` of the app.
+
+## States
+
+<Canvas of={Stories.Hover} />
+<Canvas of={Stories.Focus} />
+<Canvas of={Stories.Disabled} />
+
+## Long texts and right to left
+
+<Canvas of={Stories.LongTexts} />
+<Canvas of={Stories.RightToLeft} />
+
+## Accessibility
+
+- **Keyboard:** `Tab` moves focus to the native input, and `Enter` or `Space` opens the file dialog. Then `Tab` moves to the button of each file.
+- **Names:** screen readers use the native input with its label. The visible button is hidden from them, because it would be a second control for the same thing. If people use voice control, the label works as the name.
+- **Dropping files** is never the only way.
+- **Changes:** live regions say how many files there are, which file was removed, and why a file was not added.
+- **Focus after removing:** it moves to the button of the next file, or to the input.
+- **Requirements:** write the types and the largest size in the helper text, before people choose.
+- **Target size:** the button that removes a file is 44 by 44 pixels.
+- **Motion:** there are no transitions or animations.
+- **Forced colours:** the icons, edges and focus indicators use system colours.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+Set tokens on the component or around it, or use its classes in your own CSS. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains both.
+
+## Differences from HDS
+
+Compared with FileInput in `hds-react` 6.0.10. The spacing and the use of colour are the same. The [differences of Text Input](?path=/docs/components-text-input--docs) apply here too, and also these:
+
+| HDS                                                        | Hieno                                    | Reason                          |
+| ---------------------------------------------------------- | ---------------------------------------- | ------------------------------- |
+| `onChange` gives the files                                 | The value of a form                      | Works as every other control    |
+| Its own code opens the file dialog and reads dropped files | The native input covers the area         | The browser does both           |
+| Writes the types and sizes that it accepts under the input | Write them in the helper text            | The words can fit the form      |
+| `minSize`                                                  | A rule in the form                       | Few forms need it               |
+| Finnish, Swedish or English                                | Any language, with `texts` or a provider | The same as in other components |

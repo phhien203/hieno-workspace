@@ -16,6 +16,7 @@
     "./checkbox.css": "./dist/checkbox.css",
     "./field.css": "./dist/field.css",
     "./fieldset.css": "./dist/fieldset.css",
+    "./file-input.css": "./dist/file-input.css",
     "./input-button.css": "./dist/input-button.css",
     "./input.css": "./dist/input.css",
     "./number-input.css": "./dist/number-input.css",

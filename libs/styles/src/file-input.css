@@ -1,0 +1,256 @@
+/*
+ * Contract:
+ *   .hn-file-input            holds the parts below
+ *     [data-drop-area]        with a larger area to drop files on
+ *     [data-dragging]         while people drag files over it
+ *   .hn-file-input-area       holds the prompt, with the native input on top of it
+ *   .hn-file-input-prompt     the texts that people see, hidden from screen readers
+ *   .hn-file-input-button     looks like a button
+ *   .hn-file                  the native <input type="file">, which is transparent
+ *     :disabled               a disabled input
+ *     [aria-invalid]          "true" while the error is visible
+ *   .hn-file-input-messages   a live region with an .hn-field-error-message for each file
+ *                             that was not added, see field.css
+ *   .hn-file-input-status     a live region, visible only to screen readers
+ *   .hn-file-input-list       the chosen files
+ *   .hn-file-input-file       one file, with .hn-file-input-name, .hn-file-input-size and
+ *                             an .hn-file-input-remove <button>
+ *
+ * The names that start with --_ are private. The icons are Lucide upload, file and x.
+ */
+@layer hieno {
+  .hn-file-input {
+    display: block;
+  }
+
+  .hn-file-input-area {
+    display: block;
+    inline-size: fit-content;
+    max-inline-size: 100%;
+    position: relative;
+  }
+
+  .hn-file-input[data-drop-area] .hn-file-input-area {
+    border: var(--hn-control-border-width) dashed var(--hn-color-border);
+    box-sizing: border-box;
+    inline-size: 100%;
+    padding: var(--hn-spacing-stack-gap);
+  }
+
+  .hn-file-input-prompt {
+    align-items: center;
+    display: flex;
+    flex-direction: column;
+    row-gap: var(--hn-spacing-inline-gap);
+  }
+
+  .hn-file-input-button {
+    --_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v12M17 8l-5-5-5 5M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4'/%3E%3C/svg%3E");
+
+    align-items: center;
+    border: var(--hn-control-border-width) solid var(--hn-color-action);
+    box-sizing: border-box;
+    color: var(--hn-color-action);
+    column-gap: var(--hn-spacing-inline-gap);
+    display: flex;
+    font-weight: var(--hn-control-font-weight);
+    line-height: var(--hn-control-line-height);
+    max-inline-size: 100%;
+    min-block-size: var(--hn-control-min-size);
+    overflow-wrap: anywhere;
+    padding-block: calc(
+      var(--hn-control-padding-block) - var(--hn-control-border-width)
+    );
+    padding-inline: calc(
+      var(--hn-control-padding-inline) - var(--hn-control-border-width)
+    );
+  }
+
+  .hn-file-input-button::before {
+    background-color: currentcolor;
+    block-size: var(--hn-control-icon-size);
+    content: '';
+    flex-shrink: 0;
+    inline-size: var(--hn-control-icon-size);
+    margin-inline-start: calc(-1 * var(--hn-spacing-inline-gap));
+    mask: var(--_icon) center / contain no-repeat;
+  }
+
+  /* The browser itself opens the dialog and takes dropped files. */
+  .hn-file {
+    block-size: 100%;
+    cursor: pointer;
+    font-size: 0;
+    inline-size: 100%;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    position: absolute;
+  }
+
+  .hn-file::file-selector-button {
+    cursor: pointer;
+  }
+
+  .hn-file-input-area:hover .hn-file-input-button,
+  .hn-file-input[data-dragging] .hn-file-input-button {
+    background-color: var(--hn-color-action-subtle);
+  }
+
+  .hn-file-input[data-drop-area] .hn-file-input-area:hover {
+    border-color: var(--hn-color-border-hover);
+  }
+
+  .hn-file-input[data-dragging] .hn-file-input-area {
+    background-color: var(--hn-color-surface-muted);
+    border-color: var(--hn-color-action);
+    border-style: solid;
+  }
+
+  .hn-file-input-area:has(.hn-file:focus-visible) .hn-file-input-button {
+    outline: var(--hn-focus-width) solid var(--hn-color-focus);
+    outline-offset: var(--hn-focus-offset);
+  }
+
+  .hn-file-input-area:has(.hn-file[aria-invalid='true']) .hn-file-input-button,
+  .hn-file-input[data-drop-area]
+    .hn-file-input-area:has(.hn-file[aria-invalid='true']) {
+    border-color: var(--hn-color-error);
+  }
+
+  .hn-file:disabled,
+  .hn-file:disabled::file-selector-button {
+    cursor: not-allowed;
+  }
+
+  .hn-file-input-area:has(.hn-file:disabled) {
+    color: var(--hn-color-text-disabled);
+  }
+
+  .hn-file-input[data-drop-area] .hn-file-input-area:has(.hn-file:disabled) {
+    border-color: var(--hn-color-text-disabled);
+  }
+
+  .hn-file-input-area:has(.hn-file:disabled) .hn-file-input-button {
+    background-color: transparent;
+    border-color: var(--hn-color-text-disabled);
+    color: var(--hn-color-text-disabled);
+  }
+
+  .hn-file-input-status {
+    block-size: 1px;
+    clip-path: inset(50%);
+    inline-size: 1px;
+    overflow: hidden;
+    position: absolute;
+    white-space: nowrap;
+  }
+
+  .hn-file-input-messages > p {
+    margin-block-end: 0;
+  }
+
+  .hn-file-input-list {
+    list-style: none;
+    margin: 0;
+    margin-block-start: var(--hn-spacing-inline-gap);
+    padding: 0;
+  }
+
+  .hn-file-input-file {
+    --_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2zM14 2v5a1 1 0 0 0 1 1h5'/%3E%3C/svg%3E");
+
+    align-items: center;
+    column-gap: var(--hn-spacing-inline-gap);
+    display: flex;
+  }
+
+  .hn-file-input-file::before {
+    background-color: currentcolor;
+    block-size: var(--hn-control-icon-size);
+    content: '';
+    flex-shrink: 0;
+    inline-size: var(--hn-control-icon-size);
+    mask: var(--_icon) center / contain no-repeat;
+  }
+
+  .hn-file-input-name {
+    overflow-wrap: anywhere;
+  }
+
+  .hn-file-input-size {
+    color: var(--hn-color-text-muted);
+    flex-shrink: 0;
+  }
+
+  .hn-file-input-remove {
+    --_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E");
+
+    align-items: center;
+    appearance: none;
+    background-color: transparent;
+    block-size: var(--hn-control-small-min-size);
+    border: 0;
+    border-radius: 0;
+    color: var(--hn-color-text);
+    cursor: pointer;
+    display: flex;
+    flex-shrink: 0;
+    inline-size: var(--hn-control-small-min-size);
+    justify-content: center;
+    margin: 0;
+    padding: 0;
+  }
+
+  .hn-file-input-remove::before {
+    background-color: currentcolor;
+    block-size: var(--hn-control-icon-size);
+    content: '';
+    inline-size: var(--hn-control-icon-size);
+    mask: var(--_icon) center / contain no-repeat;
+  }
+
+  .hn-file-input-remove:hover:not(:disabled) {
+    background-color: var(--hn-color-surface-muted);
+  }
+
+  .hn-file-input-remove:focus-visible {
+    outline: var(--hn-focus-width) solid var(--hn-color-focus);
+    outline-offset: calc(-1 * var(--hn-focus-width));
+  }
+
+  .hn-file-input-remove:disabled {
+    color: var(--hn-color-text-disabled);
+    cursor: not-allowed;
+  }
+
+  /* Forced colours replace the background of the icons, which would hide them. */
+  @media (forced-colors: active) {
+    .hn-file-input-button::before,
+    .hn-file-input-remove::before {
+      background-color: ButtonText;
+    }
+
+    .hn-file-input-file::before {
+      background-color: CanvasText;
+    }
+
+    .hn-file-input-area:hover .hn-file-input-button {
+      border-color: Highlight;
+    }
+
+    .hn-file-input-remove:hover:not(:disabled)::before {
+      background-color: Highlight;
+    }
+
+    .hn-file-input-area:has(.hn-file:disabled) .hn-file-input-button {
+      border-color: GrayText;
+      color: GrayText;
+    }
+
+    .hn-file-input-area:has(.hn-file:disabled) .hn-file-input-button::before,
+    .hn-file-input-remove:disabled::before {
+      background-color: GrayText;
+    }
+  }
+}
