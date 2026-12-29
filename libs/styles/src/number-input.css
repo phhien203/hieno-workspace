@@ -1,0 +1,60 @@
+/*
+ * Contract:
+ *   .hn-number-input          holds an .hn-input with type="number", and two
+ *                             .hn-input-button, see input.css and input-button.css
+ *   .hn-number-input-status   a live region that announces the value, visible only to
+ *                             screen readers
+ */
+@layer hieno {
+  .hn-number-input {
+    display: block;
+    position: relative;
+  }
+
+  .hn-number-input > .hn-input {
+    appearance: textfield;
+  }
+
+  .hn-number-input > .hn-input:not([readonly]),
+  .hn-number-input > .hn-input:disabled {
+    padding-inline: calc(
+      var(--hn-control-min-size) + var(--hn-spacing-inline-gap)
+    );
+    text-align: center;
+  }
+
+  .hn-number-input > .hn-input::-webkit-inner-spin-button,
+  .hn-number-input > .hn-input::-webkit-outer-spin-button {
+    appearance: none;
+    margin: 0;
+  }
+
+  .hn-number-input > .hn-input-button[data-position='start'] {
+    border-inline-end: var(--hn-divider-width) solid var(--hn-color-divider);
+  }
+
+  .hn-number-input > .hn-input-button[data-position='end'] {
+    border-inline-start: var(--hn-divider-width) solid var(--hn-color-divider);
+  }
+
+  .hn-number-input > .hn-input-button:disabled {
+    border-color: transparent;
+  }
+
+  /* People cannot change the value, so the buttons would do nothing. */
+  .hn-number-input:has(> .hn-input[readonly]:not(:disabled))
+    > .hn-input-button {
+    display: none;
+  }
+
+  .hn-number-input-status {
+    block-size: 1px;
+    clip-path: inset(50%);
+    inline-size: 1px;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    overflow: hidden;
+    position: absolute;
+    white-space: nowrap;
+  }
+}

@@ -12,6 +12,8 @@
     "./field": "./field/index.ts",
     "./fieldset": "./fieldset/index.ts",
     "./input": "./input/index.ts",
+    "./number-input": "./number-input/index.ts",
+    "./password-input": "./password-input/index.ts",
     "./radio-button": "./radio-button/index.ts",
     "./selection-group": "./selection-group/index.ts",
     "./switch": "./switch/index.ts",
