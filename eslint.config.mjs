@@ -8,6 +8,9 @@ export default [
   {
     ignores: [
       '**/dist',
+      '**/dist-storybook',
+      '**/test-output',
+      '**/.angular',
       '**/coverage',
       '**/out-tsc',
       '**/vite.config.*.timestamp*',

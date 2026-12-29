@@ -1,6 +1,6 @@
 # Hieno Design System plan
 
-Status: plan agreed. Implementation has not started. Vocabulary is in [GLOSSARY.md](../GLOSSARY.md); the reasons behind the main decisions are in [docs/adr](./adr).
+Status: plan agreed. Implementation is in progress. Vocabulary is in [GLOSSARY.md](../GLOSSARY.md); the reasons behind the main decisions are in [docs/adr](./adr).
 
 ## Agreed
 

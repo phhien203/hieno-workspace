@@ -8,15 +8,22 @@
 
 ## Tooling
 
-| Command           | What it does                                             |
-| ----------------- | -------------------------------------------------------- |
-| `pnpm lint`       | Run ESLint in every project                              |
-| `pnpm test`       | Run Vitest in every project                              |
-| `pnpm build`      | Build every project                                      |
-| `pnpm format`     | Format the workspace with Prettier                       |
-| `pnpm deps:check` | Fail if a dependency is not in the catalog, or not exact |
-| `pnpm deps:pin`   | Move dependencies into the catalog at installed versions |
+| Command                            | What it does                                                |
+| ---------------------------------- | ----------------------------------------------------------- |
+| `pnpm lint`                        | Run ESLint in every project                                 |
+| `pnpm typecheck`                   | Type-check tests, stories and configuration                 |
+| `pnpm test`                        | Run unit tests                                              |
+| `pnpm test-storybook`              | Run story tests in Chromium                                 |
+| `pnpm e2e`                         | Test the SSR app against the built packages                 |
+| `pnpm build`                       | Build every project                                         |
+| `pnpm build-storybook`             | Build Storybook into `libs/angular/dist-storybook`          |
+| `pnpm nx storybook @hieno/angular` | Start Storybook                                             |
+| `pnpm output:check`                | Fail if built output uses protected assets or exposes Brain |
+| `pnpm format`                      | Format the workspace with Prettier                          |
+| `pnpm deps:check`                  | Fail if a dependency is not in the catalog, or not exact    |
+| `pnpm deps:pin`                    | Move dependencies into the catalog at installed versions    |
 
+- Story and SSR tests need Chromium once per Playwright version: `pnpm --filter @hieno/angular exec playwright install --only-shell chromium`.
 - **pre-commit** runs ESLint and Prettier on staged files, and `deps:check` when a `package.json` or `pnpm-workspace.yaml` is staged.
 - **commit-msg** requires [Conventional Commits](https://www.conventionalcommits.org), for example `feat: add button`.
 - Third-party versions live in the `catalog` in `pnpm-workspace.yaml`; every `package.json` refers to them with `catalog:`. `pnpm add` does this automatically.
@@ -26,8 +33,10 @@
 
 Packages in `libs/*` and `apps/*` import each other through pnpm links, not through `paths` in `tsconfig.base.json`:
 
-- Declare every `@hieno/*` import in the importing package's `package.json` with `workspace:^`. Angular libraries declare it in `peerDependencies`, as ng-packagr requires.
-- Each library's `exports` points to its built output.
+- Declare every `@hieno/*` import in the importing package's `package.json` with `workspace:^`. `@hieno/angular` lists `@hieno/styles` and `@hieno/tokens` as development dependencies, because their CSS is compiled into its components.
+- `@hieno/tokens` and `@hieno/styles` point `exports` to their built output.
+- `@hieno/angular` points `exports` to its TypeScript entry points, which `@angular/build:library` compiles. `publishConfig.directory` makes pnpm link other packages to `libs/angular/dist`, so they use the built package.
+- To add a component, create `libs/angular/<name>/index.ts` and add it to `exports`, `tsconfig.lib.json`, `tsconfig.spec.json` and `.storybook/tsconfig.json`.
 - Nx generators add `paths` to `tsconfig.base.json`. Remove them after generating a library.
 - Do not enable `composite` in `tsconfig.base.json`. Angular does not support TypeScript project references, and Nx would then block its Angular generators.
 

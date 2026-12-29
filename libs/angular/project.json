@@ -1,0 +1,52 @@
+{
+  "name": "@hieno/angular",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/angular",
+  "targets": {
+    "build": {
+      "executor": "@angular/build:library",
+      "outputs": ["{projectRoot}/dist"],
+      "options": {
+        "tsConfig": "{projectRoot}/tsconfig.lib.json",
+        "outputPath": "{projectRoot}/dist",
+        "allowedNonPeerDependencies": ["^@spartan-ng/brain$"]
+      }
+    },
+    "typecheck": {
+      "command": "ngc -p tsconfig.spec.json --noEmit && ngc -p .storybook/tsconfig.json --noEmit",
+      "cache": true,
+      "dependsOn": ["^build"],
+      "inputs": ["default", "^production"],
+      "options": { "cwd": "{projectRoot}" }
+    },
+    "storybook": {
+      "command": "storybook dev --port 6006 --no-open",
+      "continuous": true,
+      "dependsOn": ["^build"],
+      "options": { "cwd": "{projectRoot}" }
+    },
+    "build-storybook": {
+      "command": "storybook build --output-dir dist-storybook",
+      "cache": true,
+      "dependsOn": ["^build"],
+      "inputs": ["default", "^production"],
+      "outputs": ["{projectRoot}/dist-storybook"],
+      "options": { "cwd": "{projectRoot}" }
+    },
+    "test": {
+      "command": "vitest run --project unit",
+      "cache": true,
+      "dependsOn": ["^build"],
+      "inputs": ["default", "^production"],
+      "options": { "cwd": "{projectRoot}" }
+    },
+    "test-storybook": {
+      "command": "vitest run --project storybook",
+      "cache": true,
+      "dependsOn": ["^build"],
+      "inputs": ["default", "^production"],
+      "options": { "cwd": "{projectRoot}" }
+    }
+  }
+}

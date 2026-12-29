@@ -1,0 +1,44 @@
+@layer hieno {
+  .hn-button {
+    align-items: center;
+    appearance: none;
+    border: var(--hn-control-border-width) solid transparent;
+    border-radius: 0;
+    box-sizing: border-box;
+    cursor: pointer;
+    display: inline-flex;
+    font-family: var(--hn-control-font-family);
+    font-size: var(--hn-control-font-size);
+    font-weight: var(--hn-control-font-weight);
+    justify-content: center;
+    line-height: var(--hn-control-line-height);
+    margin: 0;
+    min-block-size: var(--hn-control-min-size);
+    min-inline-size: var(--hn-control-min-size);
+    overflow-wrap: anywhere;
+    padding-block: calc(
+      var(--hn-control-padding-block) - var(--hn-control-border-width)
+    );
+    padding-inline: calc(
+      var(--hn-control-padding-inline) - var(--hn-control-border-width)
+    );
+    text-align: center;
+  }
+
+  .hn-button:focus-visible {
+    outline: var(--hn-focus-width) solid var(--hn-color-focus);
+    outline-offset: var(--hn-focus-offset);
+  }
+
+  .hn-button[data-variant='primary'] {
+    background-color: var(--hn-button-background, var(--hn-color-action));
+    color: var(--hn-button-color, var(--hn-color-on-action));
+  }
+
+  .hn-button[data-variant='primary']:hover {
+    background-color: var(
+      --hn-button-background-hover,
+      var(--hn-color-action-hover)
+    );
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "name": "@hieno/angular",
+  "version": "0.0.0",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./button": "./button/index.ts"
+  },
+  "dependencies": {
+    "@spartan-ng/brain": "catalog:",
+    "tslib": "catalog:"
+  },
+  "peerDependencies": {
+    "@angular/common": "^22.0.0",
+    "@angular/core": "^22.0.0"
+  },
+  "devDependencies": {
+    "@analogjs/vite-plugin-angular": "catalog:",
+    "@angular/build": "catalog:",
+    "@angular/cdk": "catalog:",
+    "@angular/common": "catalog:",
+    "@angular/compiler": "catalog:",
+    "@angular/compiler-cli": "catalog:",
+    "@angular/core": "catalog:",
+    "@angular/forms": "catalog:",
+    "@angular/platform-browser": "catalog:",
+    "@hieno/styles": "workspace:^",
+    "@hieno/tokens": "workspace:^",
+    "@storybook/addon-docs": "catalog:",
+    "@storybook/addon-vitest": "catalog:",
+    "@storybook/angular-vite": "catalog:",
+    "@vitest/browser-playwright": "catalog:",
+    "@types/node": "catalog:",
+    "jsdom": "catalog:",
+    "playwright": "catalog:",
+    "rxjs": "catalog:",
+    "storybook": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  },
+  "publishConfig": {
+    "directory": "dist"
+  }
+}

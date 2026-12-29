@@ -1,0 +1,8 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["node"]
+  },
+  "include": ["vitest.config.ts", "test-setup.ts", "button/**/*.ts"],
+  "exclude": ["**/*.stories.ts"]
+}

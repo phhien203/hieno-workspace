@@ -5,16 +5,23 @@
   "scripts": {
     "prepare": "husky",
     "build": "nx run-many -t build",
+    "build-storybook": "nx run-many -t build-storybook",
     "lint": "nx run-many -t lint",
+    "typecheck": "nx run-many -t typecheck",
     "test": "nx run-many -t test",
+    "test-storybook": "nx run-many -t test-storybook",
+    "e2e": "nx run-many -t e2e",
     "format": "nx format:write --all",
     "format:check": "nx format:check --all",
     "deps:check": "node tools/check-catalog.mjs",
-    "deps:pin": "node tools/check-catalog.mjs --fix"
+    "deps:pin": "node tools/check-catalog.mjs --fix",
+    "output:check": "node tools/check-output.mjs"
   },
   "private": true,
   "dependencies": {},
   "devDependencies": {
+    "@angular-devkit/architect": "catalog:",
+    "@angular-devkit/core": "catalog:",
     "@commitlint/cli": "catalog:",
     "@commitlint/config-conventional": "catalog:",
     "@eslint/js": "catalog:",

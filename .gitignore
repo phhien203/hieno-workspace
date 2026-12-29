@@ -2,6 +2,9 @@
 
 # compiled output
 dist
+dist-storybook
+storybook.lock
+test-output
 tmp
 out-tsc
 
@@ -38,6 +41,7 @@ testem.log
 .DS_Store
 Thumbs.db
 
+.angular
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
