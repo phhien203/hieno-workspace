@@ -1,0 +1,77 @@
+// Fails if built output refers to Helsinki Grotesk or to City of Helsinki
+// servers, or if @hieno/angular exports a name without the Hn prefix, such as
+// one from Brain. Run it after building the packages, Storybook and SSR app.
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { join, relative, resolve } from 'node:path'
+
+const root = resolve(import.meta.dirname, '..')
+const OUTPUTS = [
+  'libs/tokens/dist',
+  'libs/styles/dist',
+  'libs/angular/dist',
+  'libs/angular/dist-storybook',
+  'apps/ssr/dist',
+]
+const FORBIDDEN = [
+  ['Helsinki Grotesk', /helsinki[\s_-]*grotesk/i],
+  ['a City of Helsinki server', /\bhel\.(fi|ninja)\b/i],
+]
+const problems = []
+
+function filesIn(directory) {
+  return readdirSync(directory, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) => join(entry.parentPath, entry.name))
+}
+
+for (const output of OUTPUTS) {
+  const directory = join(root, output)
+  const files = existsSync(directory) ? filesIn(directory) : []
+  if (files.length === 0) problems.push(`${output}: not built`)
+
+  for (const file of files) {
+    // latin1 keeps ASCII names readable inside binary files such as fonts.
+    const text = `${file}\n${readFileSync(file, 'latin1')}`
+    for (const [label, pattern] of FORBIDDEN) {
+      if (pattern.test(text)) {
+        problems.push(`${relative(root, file)}: refers to ${label}`)
+      }
+    }
+  }
+}
+
+function exportedNames(declarations) {
+  const lists = declarations.matchAll(/^export (?:type )?\{([^}]*)\}/gm)
+  const single = declarations.matchAll(
+    /^export (?:declare )?(?:abstract )?(?:class|const|enum|function|interface|let|type) (\w+)/gm,
+  )
+  return [
+    ...[...lists].flatMap(([, names]) =>
+      names
+        .split(',')
+        .map((name) => name.trim().split(/\s+/).at(-1))
+        .filter(Boolean),
+    ),
+    ...[...single].map(([, name]) => name),
+  ]
+}
+
+const types = join(root, 'libs/angular/dist/types')
+for (const file of existsSync(types) ? filesIn(types) : []) {
+  if (!file.endsWith('.d.ts')) continue
+  const declarations = readFileSync(file, 'utf8')
+  if (/^export \*/m.test(declarations)) {
+    problems.push(`${relative(root, file)}: uses "export *"`)
+  }
+  for (const name of exportedNames(declarations)) {
+    if (!/^(Hn|hn|HN_)/.test(name)) {
+      problems.push(`${relative(root, file)}: exports "${name}"`)
+    }
+  }
+}
+
+if (problems.length > 0) {
+  console.error('Built output has problems:')
+  for (const problem of problems) console.error(`  ${problem}`)
+  process.exit(1)
+}
