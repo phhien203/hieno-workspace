@@ -6,6 +6,21 @@
 
 [Learn more about this workspace setup and its capabilities](https://nx.dev/getting-started/intro#learn-nx?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) or run `npx nx graph` to visually explore what was created. Now, let's get you up to speed!
 
+## Tooling
+
+| Command           | What it does                                       |
+| ----------------- | -------------------------------------------------- |
+| `pnpm lint`       | Run ESLint in every project                        |
+| `pnpm test`       | Run Vitest in every project                        |
+| `pnpm build`      | Build every project                                |
+| `pnpm format`     | Format the workspace with Prettier                 |
+| `pnpm deps:check` | Fail if a third-party version is not exact         |
+| `pnpm deps:pin`   | Pin version ranges to the installed exact versions |
+
+- **pre-commit** runs ESLint and Prettier on staged files, and `deps:check` when a `package.json` is staged.
+- **commit-msg** requires [Conventional Commits](https://www.conventionalcommits.org), for example `feat: add button`.
+- Nx generators can write version ranges. After `nx add` or `nx g`, run `pnpm deps:pin && pnpm install`.
+
 ## Run tasks
 
 To run tasks with Nx use:
