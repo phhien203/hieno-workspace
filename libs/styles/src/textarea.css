@@ -1,0 +1,16 @@
+/*
+ * Contract:
+ *   .hn-input.hn-textarea   a native <textarea>. It also needs input.css, which has its
+ *                           states and custom properties
+ */
+@layer hieno {
+  .hn-textarea {
+    overflow: auto;
+    padding-block: var(--hn-control-padding-block);
+    resize: vertical;
+  }
+
+  .hn-textarea[readonly]:not(:disabled) {
+    padding-block: 0;
+  }
+}

@@ -14,7 +14,8 @@
     "./package.json": "./package.json",
     "./button.css": "./dist/button.css",
     "./field.css": "./dist/field.css",
-    "./input.css": "./dist/input.css"
+    "./input.css": "./dist/input.css",
+    "./textarea.css": "./dist/textarea.css"
   },
   "scripts": {
     "build": "node build.mjs"

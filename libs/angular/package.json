@@ -9,7 +9,8 @@
     ".": "./src/index.ts",
     "./button": "./button/index.ts",
     "./field": "./field/index.ts",
-    "./input": "./input/index.ts"
+    "./input": "./input/index.ts",
+    "./textarea": "./textarea/index.ts"
   },
   "dependencies": {
     "@spartan-ng/brain": "catalog:",

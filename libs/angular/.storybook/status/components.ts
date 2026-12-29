@@ -139,6 +139,7 @@ type ComponentName = (typeof GROUPS)[number]['components'][number]
 const PROGRESS: Partial<Record<ComponentName, Progress>> = {
   Button: 'Done',
   'Text Input': 'Done',
+  Textarea: 'In review',
 }
 
 export const COMPONENTS = GROUPS.flatMap((group) =>

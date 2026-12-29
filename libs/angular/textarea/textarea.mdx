@@ -1,0 +1,71 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './textarea.stories'
+
+<Meta of={Stories} />
+
+# Textarea
+
+A text area collects several lines of text. It is a real `<textarea>` in a field, and works like [Text Input](?path=/docs/components-text-input--docs).
+
+```ts
+import {
+  HnField,
+  HnFieldError,
+  HnHelperText,
+  HnLabel,
+} from '@hieno/angular/field'
+import { HnTextarea } from '@hieno/angular/textarea'
+```
+
+<Canvas of={Stories.Default} />
+
+For one line of text, use [Text Input](?path=/docs/components-text-input--docs).
+
+## API
+
+`hnTextarea` has the same inputs as `hnInput`: `id`, `aria-describedby`, `aria-invalid` and `aria-required`. Native attributes, such as `rows`, `maxlength` and `placeholder`, go directly on the element.
+
+Set the height with `rows`. Choose it to suit the length of the answer that you expect. People can make the text area higher, but not wider.
+
+## Forms
+
+<Canvas of={Stories.Invalid} />
+<Canvas of={Stories.ReactiveForms} />
+
+[Text Input](?path=/docs/components-text-input--docs) explains error messages and how to replace the built-in texts.
+
+## States
+
+<Canvas of={Stories.Hover} />
+<Canvas of={Stories.Focus} />
+<Canvas of={Stories.Disabled} />
+<Canvas of={Stories.ReadOnly} />
+<Canvas of={Stories.Success} />
+
+## Long texts and right to left
+
+<Canvas of={Stories.LongTexts} />
+<Canvas of={Stories.RightToLeft} />
+
+## Accessibility
+
+- **Keyboard:** `Tab` moves focus to and from the text area, and `Enter` starts a new line. A read-only text area takes focus; a disabled one does not.
+- **Label:** always use a visible label. A placeholder goes away when people type.
+- **Limits:** `maxlength` stops people without an explanation, and cuts text that they paste. Prefer the `maxLength()` rule, which shows an error, and mention the limit in the helper text.
+- **Counters:** for text that changes with every key, set `aria-live="off"` on the helper text.
+- **Errors, required state, motion and forced colours:** the same as for [Text Input](?path=/docs/components-text-input--docs).
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+A text area uses the custom properties of [Text Input](?path=/docs/components-text-input--docs): `--hn-input-background`, `--hn-input-color`, `--hn-input-border-color` and `--hn-input-border-color-hover`. Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+## Differences from HDS
+
+Compared with TextArea in the Storybook of `hds-react` 6.0.10. The spacing and the use of colour in each state are the same. The [differences of Text Input](?path=/docs/components-text-input--docs) apply here too, and also these:
+
+| HDS                      | Hieno                           | Reason                                          |
+| ------------------------ | ------------------------------- | ----------------------------------------------- |
+| A height of 149 pixels   | `rows` sets the height          | The native attribute works. Four rows are alike |
+| Less space between lines | The line height of all controls | WCAG 2.2 recommends it for blocks of text       |
