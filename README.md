@@ -51,26 +51,64 @@ The build command also builds the packages that Storybook needs. The repository 
 
 Use Node.js 24 and pnpm, then run `pnpm install`.
 
-| Command                            | What it does                                                      |
-| ---------------------------------- | ----------------------------------------------------------------- |
-| `pnpm lint`                        | Run ESLint in every project                                       |
-| `pnpm typecheck`                   | Type-check tests, stories and configuration                       |
-| `pnpm test`                        | Run unit tests                                                    |
-| `pnpm test-storybook`              | Run story tests in Chromium                                       |
-| `pnpm e2e`                         | Test the SSR app against the built packages                       |
-| `pnpm build`                       | Build every project                                               |
-| `pnpm build-storybook`             | Build Storybook into `libs/angular/dist-storybook`                |
-| `pnpm nx storybook @hieno/angular` | Start Storybook                                                   |
-| `pnpm output:check`                | Check built output for protected assets, fonts, notices and Brain |
-| `pnpm format`                      | Format the workspace with Prettier                                |
-| `pnpm deps:check`                  | Fail if a dependency is not in the catalog, or not exact          |
-| `pnpm deps:pin`                    | Move dependencies into the catalog at installed versions          |
+| Command                            | What it does                                                         |
+| ---------------------------------- | -------------------------------------------------------------------- |
+| `pnpm lint`                        | Run ESLint in every project                                          |
+| `pnpm typecheck`                   | Type-check tests, stories and configuration                          |
+| `pnpm test`                        | Run unit tests                                                       |
+| `pnpm test-storybook`              | Run story tests in Chromium                                          |
+| `pnpm test-visual`                 | Compare every story with its baseline, in a container (needs Docker) |
+| `pnpm update-visual`               | Update the baselines, in the same container                          |
+| `pnpm e2e`                         | Test the SSR app against the built packages                          |
+| `pnpm build`                       | Build every project                                                  |
+| `pnpm build-storybook`             | Build Storybook into `libs/angular/dist-storybook`                   |
+| `pnpm nx storybook @hieno/angular` | Start Storybook                                                      |
+| `pnpm output:check`                | Check built output for protected assets, fonts, notices and Brain    |
+| `pnpm format`                      | Format the workspace with Prettier                                   |
+| `pnpm deps:check`                  | Fail if a dependency is not in the catalog, or not exact             |
+| `pnpm deps:pin`                    | Move dependencies into the catalog at installed versions             |
 
 - Story and SSR tests need Chromium once per Playwright version: `pnpm --filter @hieno/angular exec playwright install --only-shell chromium`.
 - **pre-commit** runs ESLint and Prettier on staged files, and `deps:check` when a `package.json` or `pnpm-workspace.yaml` is staged.
 - **commit-msg** requires [Conventional Commits](https://www.conventionalcommits.org), for example `feat: add button`.
 - Third-party versions live in the `catalog` in `pnpm-workspace.yaml`; every `package.json` refers to them with `catalog:`. `pnpm add` does this automatically.
 - Nx generators write versions directly into `package.json`. After `nx add` or `nx g`, run `pnpm deps:pin && pnpm install`.
+
+### Test a component
+
+Every component has these checks. `libs/angular/button` is the example to follow.
+
+- **Unit tests**, in `<name>.spec.ts`, cover inputs, outputs, state and the attributes that `@hieno/styles` depends on.
+- **Stories** cover every variant, size and state. Show hover, focus and active with `parameters: { pseudo: { hover: true } }`. `pnpm test-storybook` runs each story with its `play` function and axe. A violation of the WCAG 2.2 AA or best-practice rules fails.
+- **Visual baselines**, in `libs/angular/e2e/baselines`, exist for every story. After an intended change, run `pnpm update-visual`, look at the changed images and commit them. When CI fails, its `visual-report` artifact shows the differences.
+- **Browser tests**, in `libs/angular/e2e/<name>.e2e.ts`, cover what a story cannot do: a real pointer, forced colours and reduced motion. `pnpm test-visual` runs them too.
+
+Write the template of a story in full, without `${}`. Storybook derives the example code from it and shows a warning sign when it cannot. The `@import` tag of a component sets the import in that code.
+
+#### Keyboard tests
+
+Test the keyboard in the `play` function of a story, so that the documentation shows the same behaviour:
+
+```ts
+play: async ({ canvasElement }) => {
+  const button = within(canvasElement).getByRole('button', { name: 'Save' })
+  const pressed = fn()
+  button.addEventListener('click', pressed)
+
+  await userEvent.tab()
+  await expect(button).toHaveFocus()
+  await expect(button).toHaveStyle({ outlineStyle: 'solid' })
+
+  await userEvent.keyboard('{Enter}')
+  await expect(pressed).toHaveBeenCalledTimes(1)
+}
+```
+
+1. Reach the control with `userEvent.tab()`, never with `focus()` or a click.
+2. Find it by role and name, as a screen reader does.
+3. Check that it has focus and that the focus indicator is visible.
+4. Press every key that the pattern supports, and check what a person would notice.
+5. Check that disabled controls are skipped. For overlays, check that focus moves in and returns.
 
 ### How packages find each other
 
