@@ -15,6 +15,7 @@
     "./button.css": "./dist/button.css",
     "./checkbox.css": "./dist/checkbox.css",
     "./field.css": "./dist/field.css",
+    "./fieldset.css": "./dist/fieldset.css",
     "./input.css": "./dist/input.css",
     "./radio-button.css": "./dist/radio-button.css",
     "./selection-group.css": "./dist/selection-group.css",

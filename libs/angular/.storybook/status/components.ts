@@ -139,6 +139,7 @@ type ComponentName = (typeof GROUPS)[number]['components'][number]
 const PROGRESS: Partial<Record<ComponentName, Progress>> = {
   Button: 'Done',
   Checkbox: 'In review',
+  Fieldset: 'In review',
   'Radio Button': 'In review',
   'Selection Group': 'In review',
   Switch: 'In review',

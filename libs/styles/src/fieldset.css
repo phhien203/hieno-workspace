@@ -1,0 +1,47 @@
+/*
+ * Contract:
+ *   .hn-fieldset      a <fieldset> that holds related fields
+ *     [data-border]   has a visible edge
+ *   .hn-legend        the <legend>
+ *   .hn-helper-text   directly inside it, describes the whole group, see field.css
+ *
+ * Apps can set --hn-fieldset-border-color.
+ */
+@layer hieno {
+  .hn-fieldset {
+    border: 0;
+    box-sizing: border-box;
+    color: var(--hn-color-text);
+    font-family: var(--hn-body-font-family);
+    font-size: var(--hn-body-font-size);
+    line-height: var(--hn-body-line-height);
+    margin: 0;
+    min-inline-size: 0;
+    padding-block: var(--hn-fieldset-padding-block-start)
+      var(--hn-fieldset-padding-block-end);
+    padding-inline: 0;
+  }
+
+  .hn-fieldset > .hn-legend {
+    font-weight: var(--hn-heading-font-weight);
+    max-inline-size: 100%;
+    overflow-wrap: anywhere;
+    padding: 0;
+  }
+
+  .hn-fieldset[data-border] {
+    border: var(--hn-control-border-width) solid
+      var(--hn-fieldset-border-color, var(--hn-color-text));
+    padding-inline: var(--hn-fieldset-padding-inline);
+  }
+
+  /* The legend interrupts the edge, and lines up with the content. */
+  .hn-fieldset[data-border] > .hn-legend {
+    margin-inline-start: calc(-1 * var(--hn-spacing-inline-gap));
+    padding-inline: var(--hn-spacing-inline-gap);
+  }
+
+  .hn-fieldset > .hn-helper-text {
+    margin-block: 0 var(--hn-spacing-stack-gap);
+  }
+}

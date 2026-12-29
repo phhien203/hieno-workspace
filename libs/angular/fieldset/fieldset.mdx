@@ -1,0 +1,70 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './fieldset.stories'
+
+<Meta of={Stories} />
+
+# Fieldset
+
+A fieldset groups fields that belong together, such as the parts of an address. It is a real `<fieldset>` with a `<legend>`.
+
+```ts
+import { HnHelperText, HnLegend } from '@hieno/angular/field'
+import { HnFieldset } from '@hieno/angular/fieldset'
+```
+
+<Canvas of={Stories.Default} />
+
+For checkboxes or radio buttons that answer one question, use a [Selection Group](?path=/docs/components-selection-group--docs).
+
+## API
+
+| Input              | Type      | Default | Purpose                                                         |
+| ------------------ | --------- | ------- | --------------------------------------------------------------- |
+| `border`           | `boolean` | `false` | Whether the fieldset has a visible edge                         |
+| `aria-describedby` | `string`  | None    | Ids of other descriptions. The fieldset adds its own after them |
+
+`hnLegend` comes first inside the fieldset. The app decides the layout of the fields and the space between them.
+
+<Canvas of={Stories.Border} />
+
+### Helper text
+
+<Canvas of={Stories.HelperText} />
+
+A fieldset does not show errors. Place `hn-field-error` in the field that has the error.
+
+## States
+
+<Canvas of={Stories.Disabled} />
+
+The native `disabled` attribute disables the fields on the screen, but the form does not know about it. In a form, use the `disabled()` rule or `disable()` instead.
+
+## Long texts and right to left
+
+<Canvas of={Stories.LongTexts} />
+<Canvas of={Stories.RightToLeft} />
+
+## Accessibility
+
+- **Keyboard:** a fieldset does not take focus.
+- **Name:** screen readers say the legend when people enter the group, so keep it short.
+- **Headings:** a legend is not a heading. To make it one, place a heading inside the legend.
+- **Nesting:** avoid a fieldset inside another one, because screen readers then say both legends. A selection group inside a fieldset is fine.
+- **Forced colours:** the edge stays visible.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+Set `--hn-fieldset-border-color` to change the edge. Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+## Differences from HDS
+
+Compared with Fieldset in the Storybook of `hds-react` 6.0.10. The spacing and the legend are the same, except for these intended differences:
+
+| HDS                                        | Hieno                                             | Reason                                          |
+| ------------------------------------------ | ------------------------------------------------- | ----------------------------------------------- |
+| Properties for the heading and helper text | Parts inside a native fieldset                    | The same pattern as every form component        |
+| Helper text below the fields               | You choose. The examples have it below the legend | People read it before they fill in the fields   |
+| An inset edge                              | A solid edge                                      | An inset edge looks different in each browser   |
+| 6 pixels around the legend, on the edge    | 8 pixels                                          | The spacing scale of the tokens has no 6 pixels |
