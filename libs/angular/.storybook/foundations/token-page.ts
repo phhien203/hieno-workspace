@@ -25,6 +25,7 @@ function sampleStyle({ group, name }: Token): Record<string, string> {
       return { 'background-color': value }
     case 'spacing':
     case 'layout-spacing':
+    case 'size':
       return { 'inline-size': value }
     case 'breakpoint':
     case 'container-width':

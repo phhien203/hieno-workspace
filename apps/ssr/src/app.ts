@@ -13,6 +13,8 @@ import { HnButton } from '@hieno/angular/button'
         Pressed {{ count() }} times
       </button>
 
+      <a hnButton href="#top">Link</a>
+
       <div class="token-override">
         <button hnButton type="button">Token</button>
       </div>

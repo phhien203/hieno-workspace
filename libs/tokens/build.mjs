@@ -11,6 +11,7 @@ const CATEGORIES = {
   color: 'color',
   spacing: 'spacing',
   'layout-spacing': 'spacing',
+  size: 'spacing',
   'font-family': 'typography',
   'font-size': 'typography',
   'font-weight': 'typography',

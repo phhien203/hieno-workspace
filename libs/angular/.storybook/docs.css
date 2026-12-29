@@ -62,6 +62,7 @@
 .docs-sample:is(
   [data-group='spacing'],
   [data-group='layout-spacing'],
+  [data-group='size'],
   [data-group='breakpoint'],
   [data-group='container-width']
 ) {

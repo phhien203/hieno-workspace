@@ -1,1 +1,1 @@
-export { HnButton, type HnButtonVariant } from './button'
+export { HnButton, type HnButtonSize, type HnButtonVariant } from './button'

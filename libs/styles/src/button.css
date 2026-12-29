@@ -1,10 +1,39 @@
+/*
+ * Contract:
+ *   .hn-button            a <button> or an <a href>
+ *     [data-variant]      primary, secondary, supplementary, clear, success, danger
+ *     [data-size]         medium, small
+ *     [data-full-width]   fills its container
+ *     :disabled           a disabled <button>
+ *     [aria-disabled]     "true" on a disabled <a>
+ *   .hn-button-icon       optional, before or after the label; hidden when empty
+ *   .hn-button-label      the text
+ *
+ * Apps can set --hn-button-background, --hn-button-background-hover,
+ * --hn-button-color and --hn-button-border-color. The names that start with
+ * --_ are private.
+ */
 @layer hieno {
   .hn-button {
+    --_background: transparent;
+    --_background-hover: transparent;
+    --_background-disabled: transparent;
+    --_border-color: transparent;
+    --_border-color-disabled: transparent;
+    --_color: var(--hn-color-action);
+    --_min-size: var(--hn-control-min-size);
+    --_padding-block: var(--hn-control-padding-block);
+    --_padding-inline: var(--hn-control-padding-inline);
+
     align-items: center;
     appearance: none;
-    border: var(--hn-control-border-width) solid transparent;
+    background-color: var(--hn-button-background, var(--_background));
+    border: var(--hn-control-border-width) solid
+      var(--hn-button-border-color, var(--_border-color));
     border-radius: 0;
     box-sizing: border-box;
+    color: var(--hn-button-color, var(--_color));
+    column-gap: var(--hn-spacing-inline-gap);
     cursor: pointer;
     display: inline-flex;
     font-family: var(--hn-control-font-family);
@@ -13,32 +42,125 @@
     justify-content: center;
     line-height: var(--hn-control-line-height);
     margin: 0;
-    min-block-size: var(--hn-control-min-size);
-    min-inline-size: var(--hn-control-min-size);
+    min-block-size: var(--_min-size);
+    min-inline-size: var(--_min-size);
     overflow-wrap: anywhere;
-    padding-block: calc(
-      var(--hn-control-padding-block) - var(--hn-control-border-width)
-    );
+    padding-block: calc(var(--_padding-block) - var(--hn-control-border-width));
     padding-inline: calc(
-      var(--hn-control-padding-inline) - var(--hn-control-border-width)
+      var(--_padding-inline) - var(--hn-control-border-width)
     );
     text-align: center;
+    text-decoration: none;
+    vertical-align: top;
   }
 
-  .hn-button:focus-visible {
+  .hn-button[data-size='small'] {
+    --_min-size: var(--hn-control-small-min-size);
+    --_padding-block: var(--hn-control-small-padding-block);
+    --_padding-inline: var(--hn-control-small-padding-inline);
+  }
+
+  .hn-button[data-full-width] {
+    inline-size: 100%;
+  }
+
+  .hn-button[data-variant='primary'] {
+    --_background: var(--hn-color-action);
+    --_background-hover: var(--hn-color-action-hover);
+    --_background-disabled: var(--hn-color-surface-disabled);
+    --_color: var(--hn-color-on-action);
+  }
+
+  .hn-button[data-variant='secondary'] {
+    --_background-hover: var(--hn-color-action-subtle);
+    --_border-color: var(--hn-color-action);
+    --_border-color-disabled: var(--hn-color-text-disabled);
+  }
+
+  .hn-button[data-variant='supplementary'] {
+    --_background-hover: var(--hn-color-action-subtle);
+  }
+
+  .hn-button[data-variant='clear'] {
+    --_background-hover: var(--hn-color-surface-muted);
+    --_color: var(--hn-color-text);
+  }
+
+  .hn-button[data-variant='success'] {
+    --_background: var(--hn-color-success);
+    --_background-hover: var(--hn-color-success-hover);
+    --_background-disabled: var(--hn-color-surface-disabled);
+    --_color: var(--hn-color-on-status);
+  }
+
+  .hn-button[data-variant='danger'] {
+    --_background: var(--hn-color-error);
+    --_background-hover: var(--hn-color-error-hover);
+    --_background-disabled: var(--hn-color-surface-disabled);
+    --_color: var(--hn-color-on-status);
+  }
+
+  .hn-button:hover,
+  .hn-button:active {
+    background-color: var(
+      --hn-button-background-hover,
+      var(--_background-hover)
+    );
+  }
+
+  .hn-button:focus-visible,
+  .hn-button:active {
     outline: var(--hn-focus-width) solid var(--hn-color-focus);
     outline-offset: var(--hn-focus-offset);
   }
 
-  .hn-button[data-variant='primary'] {
-    background-color: var(--hn-button-background, var(--hn-color-action));
-    color: var(--hn-button-color, var(--hn-color-on-action));
+  .hn-button:is(:disabled, [aria-disabled='true']) {
+    background-color: var(--_background-disabled);
+    border-color: var(--_border-color-disabled);
+    color: var(--hn-color-text-disabled);
+    cursor: not-allowed;
+    outline: none;
   }
 
-  .hn-button[data-variant='primary']:hover {
-    background-color: var(
-      --hn-button-background-hover,
-      var(--hn-color-action-hover)
-    );
+  .hn-button-icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    font-size: var(--hn-control-icon-size);
+    line-height: 1;
+  }
+
+  .hn-button-icon:empty {
+    display: none;
+  }
+
+  /* An icon looks lighter than text, so it sits closer to the edge. */
+  .hn-button-icon:first-child {
+    margin-inline-start: calc(-1 * var(--hn-spacing-inline-gap));
+  }
+
+  .hn-button-icon:last-child {
+    margin-inline-end: calc(-1 * var(--hn-spacing-inline-gap));
+  }
+
+  .hn-button-icon > svg {
+    block-size: 1em;
+    inline-size: 1em;
+  }
+
+  /* Backgrounds disappear in forced colours, so the edge shows the state. */
+  @media (forced-colors: active) {
+    .hn-button {
+      border-color: ButtonBorder;
+    }
+
+    .hn-button:hover,
+    .hn-button:active {
+      border-color: Highlight;
+    }
+
+    .hn-button:is(:disabled, [aria-disabled='true']) {
+      border-color: GrayText;
+      color: GrayText;
+    }
   }
 }

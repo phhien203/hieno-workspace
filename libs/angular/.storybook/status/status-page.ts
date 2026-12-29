@@ -17,8 +17,9 @@ function count(progress: Progress) {
     <main class="docs">
       <h1>Component status</h1>
       <p>
-        {{ components.length }} components: {{ done }} done, {{ inProgress }} in
-        progress and {{ planned }} planned.
+        {{ components.length }} components: {{ done }} done, {{ inReview }} in
+        review, {{ inProgress }} in progress and {{ planned }} planned. A
+        component is done when the owner has reviewed its accessibility.
       </p>
       <p>
         HDS-based components adapt a component of the Helsinki Design System.
@@ -54,6 +55,7 @@ function count(progress: Progress) {
 export class StatusPage {
   protected readonly components = COMPONENTS
   protected readonly done = count('Done')
+  protected readonly inReview = count('In review')
   protected readonly inProgress = count('In progress')
   protected readonly planned = count('Planned')
 }

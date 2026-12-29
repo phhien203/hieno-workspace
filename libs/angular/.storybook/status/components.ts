@@ -1,5 +1,5 @@
 type Origin = 'HDS-based' | 'Hieno Original'
-export type Progress = 'Planned' | 'In progress' | 'Done'
+export type Progress = 'Planned' | 'In progress' | 'In review' | 'Done'
 
 // Components are listed as in docs/design-system-plan.md.
 const GROUPS = [
@@ -135,8 +135,9 @@ const GROUPS = [
 type ComponentName = (typeof GROUPS)[number]['components'][number]
 
 // Update this when work on a component starts or ends. The others are planned.
+// Only the owner moves a component from review to done.
 const PROGRESS: Partial<Record<ComponentName, Progress>> = {
-  Button: 'In progress',
+  Button: 'In review',
 }
 
 export const COMPONENTS = GROUPS.flatMap((group) =>

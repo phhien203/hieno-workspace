@@ -1,4 +1,15 @@
 /* Only the overrides under test. Hieno needs no stylesheet import here. */
+@layer reset, hieno;
+
+/* A reset in an earlier layer must not change the components. */
+@layer reset {
+  button {
+    background: none;
+    min-height: 0;
+    padding: 0;
+  }
+}
+
 :root {
   --hn-color-focus: rgb(200, 100, 0);
 }

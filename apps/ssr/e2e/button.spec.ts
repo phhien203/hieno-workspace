@@ -18,6 +18,15 @@ test.describe('without JavaScript', () => {
     await expect(primary).toHaveCSS('background-color', BRAND)
     await expect(primary).toHaveCSS('color', WHITE)
     await expect(primary).toHaveCSS('min-height', '56px')
+    await expect(primary).toHaveCSS('padding-left', '30px')
+  })
+
+  test('the server sends a styled link', async ({ page }) => {
+    await page.goto('/')
+
+    const link = page.getByRole('link', { name: 'Link' })
+    await expect(link).toHaveCSS('background-color', BRAND)
+    await expect(link).toHaveCSS('min-height', '56px')
   })
 })
 
