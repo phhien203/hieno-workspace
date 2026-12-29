@@ -6,6 +6,7 @@ export {
   type HnHelperTextVariant,
   HnLabel,
   HnLegend,
+  hnErrorDetails,
 } from './field'
 export {
   HnFieldControl,
@@ -15,4 +16,5 @@ export {
 export {
   type HnFieldErrorTexts,
   hnProvideFieldErrorTexts,
+  hnProvideTexts,
 } from './field-error-texts'

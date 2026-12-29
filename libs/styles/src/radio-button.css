@@ -54,14 +54,14 @@
     visibility: visible;
   }
 
-  .hn-radio-button:checked:hover {
+  .hn-radio-button:checked:hover:not(:disabled) {
     border-color: var(
       --hn-radio-button-color-hover,
       var(--hn-color-action-hover)
     );
   }
 
-  .hn-radio-button:checked:hover::before {
+  .hn-radio-button:checked:hover:not(:disabled)::before {
     background-color: var(
       --hn-radio-button-color-hover,
       var(--hn-color-action-hover)
@@ -73,7 +73,7 @@
     outline-offset: var(--hn-focus-offset);
   }
 
-  .hn-selection-group[data-invalid] .hn-radio-button:not(:checked) {
+  .hn-selection-group[data-invalid] .hn-radio-button:not(:checked, :disabled) {
     border-color: var(--hn-color-error);
   }
 
@@ -122,7 +122,8 @@
 
   /* Forced colours replace the backgrounds, so the states use system colours. */
   @media (forced-colors: active) {
-    .hn-radio-button::before {
+    .hn-radio-button::before,
+    .hn-radio-button:checked:hover:not(:disabled)::before {
       background-color: Highlight;
       forced-color-adjust: none;
     }
@@ -136,7 +137,8 @@
       border-color: CanvasText;
     }
 
-    .hn-radio-button:disabled {
+    .hn-radio-button:disabled,
+    .hn-radio-button:disabled:checked {
       border-color: GrayText;
     }
 

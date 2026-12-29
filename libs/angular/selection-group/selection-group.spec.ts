@@ -203,3 +203,52 @@ it('passes its direction and required state to the styles', async () => {
   expect(group.dataset['direction']).toBe('horizontal')
   expect(group.hasAttribute('data-required')).toBe(true)
 })
+
+it('leaves the error of one option to that option', async () => {
+  const { app, fixture, group, text } = await setup(ReactiveHost)
+  app.languages.controls.finnish.setValue(true)
+  app.languages.controls.swedish.setErrors({ busy: true })
+  app.touch()
+  await fixture.whenStable()
+
+  expect(app.languages.invalid).toBe(true)
+  expect(text()).toBe('')
+  expect(group.hasAttribute('data-invalid')).toBe(false)
+})
+
+describe('while people press inside the group', () => {
+  async function press() {
+    const page = await setup(SignalHost)
+    const [finnish] = page.checkboxes
+    finnish?.focus()
+    // The browser takes focus away on press, and gives it to the option on release.
+    page.group
+      .querySelectorAll('label')[1]
+      ?.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))
+    finnish?.blur()
+    await page.fixture.whenStable()
+    return page
+  }
+  const release = async () => {
+    document.dispatchEvent(new MouseEvent('mouseup'))
+    await new Promise((resolve) => setTimeout(resolve))
+  }
+
+  it('waits with the error when focus returns', async () => {
+    const { checkboxes, fixture, text } = await press()
+    expect(text()).toBe('')
+
+    checkboxes[1]?.focus()
+    await release()
+    await fixture.whenStable()
+    expect(text()).toBe('')
+  })
+
+  it('shows the error when focus does not return', async () => {
+    const { fixture, text } = await press()
+
+    await release()
+    await fixture.whenStable()
+    expect(text()).toBe(MESSAGE)
+  })
+})

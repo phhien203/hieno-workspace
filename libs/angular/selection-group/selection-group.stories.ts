@@ -152,6 +152,10 @@ export const Disabled: Story = {
     for (const box of within(canvasElement).getAllByRole('checkbox')) {
       await expect(box).toBeDisabled()
     }
+    await userEvent.tab()
+    await expect(canvasElement).not.toContainElement(
+      document.activeElement as HTMLElement,
+    )
   },
 }
 

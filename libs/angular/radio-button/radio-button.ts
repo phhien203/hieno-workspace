@@ -3,11 +3,12 @@ import {
   Component,
   ViewEncapsulation,
   computed,
+  effect,
   forwardRef,
   inject,
   input,
 } from '@angular/core'
-import { AbstractControl } from '@angular/forms'
+import { AbstractControl, RadioControlValueAccessor } from '@angular/forms'
 import { FORM_FIELD } from '@angular/forms/signals'
 import { hnIsRequired } from '@hieno/angular/field'
 import { HnGroupRadio, HnSelectionGroup } from '@hieno/angular/selection-group'
@@ -74,6 +75,11 @@ export class HnRadioButton implements HnGroupRadio {
       this.name() ?? this.formField?.state().name() ?? this.group?.radioName,
   )
 
+  private readonly accessor = inject(RadioControlValueAccessor, {
+    optional: true,
+    self: true,
+  })
+
   /** @internal */
   readonly labelableId = this.id
 
@@ -86,6 +92,17 @@ export class HnRadioButton implements HnGroupRadio {
     const control = this.fieldControl.ngControl?.control
     return control instanceof AbstractControl ? control : undefined
   })
+
+  constructor() {
+    // Reactive Forms unchecks the other radio buttons with the same name. It does not read
+    // the native name, so without this it mixes up groups that use `[formControl]`.
+    effect(() => {
+      const name = this.nativeName()
+      if (this.accessor && !this.accessor.formControlName && name) {
+        this.accessor.name = name
+      }
+    })
+  }
 
   /** @internal */
   isRequired(): boolean {

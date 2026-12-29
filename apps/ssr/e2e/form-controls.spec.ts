@@ -80,3 +80,19 @@ test('the controls hydrate and work', async ({ page }) => {
 
   expect(problems).toEqual([])
 })
+
+test('a press on another option waits with the error', async ({ page }) => {
+  await page.goto('/')
+  const room = page.getByRole('radiogroup', { name: 'Room' })
+  await room.getByRole('radio', { name: 'Small' }).focus()
+
+  // The press takes focus away before the release gives it to the other option.
+  await room.getByText('Large').hover()
+  await page.mouse.down()
+  await expect(room.getByRole('radio', { name: 'Small' })).not.toBeFocused()
+  await expect(room).not.toHaveAttribute('aria-invalid')
+
+  await page.mouse.up()
+  await expect(room.getByRole('radio', { name: 'Large' })).toBeFocused()
+  await expect(room).not.toHaveAttribute('aria-invalid')
+})

@@ -11,7 +11,7 @@ import {
   inject,
   input,
 } from '@angular/core'
-import { FORM_FIELD } from '@angular/forms/signals'
+import { FORM_FIELD, type FieldState } from '@angular/forms/signals'
 import { BrnField, BrnFieldA11yService } from '@spartan-ng/brain/field'
 import { BrnLabel } from '@spartan-ng/brain/label'
 import {
@@ -24,6 +24,13 @@ import {
 export type HnHelperTextVariant = 'success'
 
 let nextId = 0
+
+/** @internal The kind and details of a Signal Forms error. */
+export function hnErrorDetails(
+  error: ReturnType<FieldState<unknown>['errors']>[number],
+): [string, unknown] {
+  return [error.kind, 'context' in error ? error.context : error]
+}
 
 /**
  * What `hn-field-error` shows the error of: a field, or a group of options.
@@ -80,7 +87,7 @@ export class HnField implements HnErrorSource {
   readonly firstError = computed((): [string, unknown] | undefined => {
     // Brain keeps only the last Signal Forms error of each kind.
     const error = this.formField()?.errors()[0]
-    if (error) return [error.kind, 'context' in error ? error.context : error]
+    if (error) return hnErrorDetails(error)
 
     return Object.entries(this.brain.errors() ?? {})[0]
   })

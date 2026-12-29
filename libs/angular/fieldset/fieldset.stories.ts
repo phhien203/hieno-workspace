@@ -3,7 +3,7 @@ import {
   type StoryObj,
   moduleMetadata,
 } from '@storybook/angular-vite'
-import { expect, within } from 'storybook/test'
+import { expect, userEvent, within } from 'storybook/test'
 import { HnField, HnHelperText, HnLabel, HnLegend } from '@hieno/angular/field'
 import { HnInput } from '@hieno/angular/input'
 import { description } from '../.storybook/example'
@@ -108,6 +108,10 @@ export const Disabled: Story = {
   }),
   play: async ({ canvasElement }) => {
     await expect(within(canvasElement).getByRole('textbox')).toBeDisabled()
+    await userEvent.tab()
+    await expect(canvasElement).not.toContainElement(
+      document.activeElement as HTMLElement,
+    )
   },
 }
 

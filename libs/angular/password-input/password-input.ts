@@ -11,6 +11,7 @@ import {
   input,
   model,
 } from '@angular/core'
+import { hnProvideTexts } from '@hieno/angular/field'
 import { HnInputWithButtons } from '@hieno/angular/input'
 
 /** The built-in texts of `hn-password-input`, which name its button. */
@@ -37,11 +38,7 @@ const HN_PASSWORD_INPUT_TEXTS = new InjectionToken<() => HnPasswordInputTexts>(
 export function hnProvidePasswordInputTexts(
   texts: Partial<HnPasswordInputTexts> | (() => Partial<HnPasswordInputTexts>),
 ): Provider {
-  const read = typeof texts === 'function' ? texts : () => texts
-  return {
-    provide: HN_PASSWORD_INPUT_TEXTS,
-    useValue: () => ({ ...ENGLISH, ...read() }),
-  }
+  return hnProvideTexts(HN_PASSWORD_INPUT_TEXTS, ENGLISH, texts)
 }
 
 /**
@@ -61,6 +58,7 @@ export function hnProvidePasswordInputTexts(
       [attr.data-icon]="revealed() ? 'eye-off' : 'eye'"
       [attr.aria-label]="revealed() ? allTexts().hide : allTexts().show"
       [disabled]="isDisabled()"
+      (mousedown)="focusButton($event)"
       (click)="revealed.set(!revealed())"
     ></button>
   `,

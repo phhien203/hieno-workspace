@@ -21,7 +21,11 @@ import {
   NgForm,
 } from '@angular/forms'
 import type { FieldState } from '@angular/forms/signals'
-import { HnErrorSource, HnTouchedOrSubmitted } from '@hieno/angular/field'
+import {
+  HnErrorSource,
+  HnTouchedOrSubmitted,
+  hnErrorDetails,
+} from '@hieno/angular/field'
 import {
   BrnFieldA11yService,
   BrnFieldControlDescribedBy,
@@ -87,6 +91,7 @@ export abstract class HnGroupRadio {
     '[attr.data-required]': 'isRequired() ? "" : null',
     '(focusin)': 'enter()',
     '(focusout)': 'leave($event)',
+    '(mousedown)': 'press()',
   },
 })
 export class HnSelectionGroup implements HnErrorSource {
@@ -127,6 +132,8 @@ export class HnSelectionGroup implements HnErrorSource {
   // control as touched. So the first visit to the group has to end before an error shows.
   private readonly isFirstVisit = signal(false)
 
+  private isPressed = false
+
   private readonly state = computed(() => {
     const control = this.boundControl()
     if (!control) return undefined
@@ -145,13 +152,16 @@ export class HnSelectionGroup implements HnErrorSource {
     return {
       touched: field.touched(),
       needsError: field.invalid() && field.touched(),
-      firstError: error && toKindAndDetails(error),
+      firstError: error && hnErrorDetails(error),
     }
   })
 
   /** @internal */
   readonly isErrorShown = computed(
-    () => Boolean(this.state()?.needsError) && !this.isFirstVisit(),
+    () =>
+      // An option can be invalid while the group itself has no error.
+      Boolean(this.state()?.needsError && this.state()?.firstError) &&
+      !this.isFirstVisit(),
   )
 
   /** @internal */
@@ -196,14 +206,28 @@ export class HnSelectionGroup implements HnErrorSource {
   }
 
   protected leave({ relatedTarget }: FocusEvent) {
-    if (!this.element.contains(relatedTarget as Node | null)) {
+    if (
+      !this.isPressed &&
+      !this.element.contains(relatedTarget as Node | null)
+    ) {
       this.isFirstVisit.set(false)
     }
   }
-}
 
-function toKindAndDetails(
-  error: ReturnType<FieldState<unknown>['errors']>[number],
-): [string, unknown] {
-  return [error.kind, 'context' in error ? error.context : error]
+  // A press on a label takes focus away, and the release gives it to the option. Until
+  // then, people have not left the group.
+  protected press() {
+    this.isPressed = true
+    const { ownerDocument } = this.element
+    const release = () => {
+      this.isPressed = false
+      if (!this.element.contains(ownerDocument.activeElement)) {
+        this.isFirstVisit.set(false)
+      }
+    }
+    // The click, which moves focus, comes after this event.
+    ownerDocument.addEventListener('mouseup', () => setTimeout(release), {
+      once: true,
+    })
+  }
 }

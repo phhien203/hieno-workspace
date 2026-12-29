@@ -36,6 +36,28 @@ test('a text area can only become higher, not wider', async ({ page }) => {
   await expect(page.getByRole('textbox')).toHaveCSS('resize', 'vertical')
 })
 
+test('the arrow keys change a number', async ({ page }) => {
+  await openStory(page, 'components-number-input--unit-and-step')
+  const input = page.getByRole('spinbutton')
+
+  await input.press('ArrowUp')
+  await expect(input).toHaveValue('650')
+})
+
+test('has no motion when people ask for less', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  for (const [story, selector] of [
+    ['textarea--default', '.hn-textarea'],
+    ['number-input--default', '.hn-input-button'],
+    ['password-input--default', '.hn-input-button'],
+  ] as const) {
+    await openStory(page, `components-${story}`)
+    const element = page.locator(selector).first()
+    await expect(element).toHaveCSS('transition-duration', '0s')
+    await expect(element).toHaveCSS('animation-name', 'none')
+  }
+})
+
 test.describe('with forced colours', () => {
   test.beforeEach(({ page }) => page.emulateMedia({ forcedColors: 'active' }))
 

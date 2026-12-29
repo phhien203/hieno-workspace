@@ -69,6 +69,7 @@ export const Default: Story = {
 
     await userEvent.tab()
     await expect(increase).toHaveFocus()
+    await expect(increase).toHaveStyle({ outlineStyle: 'solid' })
     await userEvent.keyboard(' ')
     await expect(input).toHaveValue(2)
     await expect(
@@ -148,6 +149,10 @@ export const Disabled: Story = {
     for (const button of canvas.getAllByRole('button')) {
       await waitFor(() => expect(button).toBeDisabled())
     }
+    await userEvent.tab()
+    await expect(canvasElement).not.toContainElement(
+      document.activeElement as HTMLElement,
+    )
   },
 }
 
@@ -176,13 +181,16 @@ export const Invalid: Story = {
     await userEvent.tab()
     await userEvent.keyboard('13')
     await userEvent.tab()
+    await expect(canvas.queryByText('Enter 12 or less')).toBeNull()
+    await userEvent.tab()
+    await userEvent.tab()
     await expect(await canvas.findByText('Enter 12 or less')).toBeVisible()
     await expect(input).toBeInvalid()
     await waitFor(() =>
       expect(description(input)).toContain('Enter 12 or less'),
     )
 
-    await userEvent.keyboard('{Enter}')
+    await userEvent.click(canvas.getByRole('button', { name: 'Decrease' }))
     await expect(input).toHaveValue(12)
     await waitFor(() =>
       expect(canvas.queryByText('Enter 12 or less')).toBeNull(),
@@ -231,4 +239,32 @@ export const RightToLeft: Story = {
       increase.getBoundingClientRect().left,
     )
   },
+}
+
+/** Helper text with the variant `success` also changes the edge. */
+export const Success: Story = {
+  render: () => ({
+    template: `<hn-field>
+  <label hnLabel>Members</label>
+  <hn-number-input>
+    <input hnInput type="number" value="1234567" />
+  </hn-number-input>
+  <hn-helper-text variant="success">We saved your change.</hn-helper-text>
+</hn-field>`,
+  }),
+}
+
+/** Long texts wrap, and the buttons keep their size. */
+export const LongTexts: Story = {
+  render: () => ({
+    template: `<div style="inline-size: 16rem">
+  <hn-field>
+    <label hnLabel>Members of the association that applies for support</label>
+    <hn-number-input>
+      <input hnInput type="number" value="1234567" />
+    </hn-number-input>
+    <hn-helper-text>You can change this later in the settings of the association.</hn-helper-text>
+  </hn-field>
+</div>`,
+  }),
 }

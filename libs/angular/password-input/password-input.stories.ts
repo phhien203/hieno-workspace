@@ -53,6 +53,7 @@ export const Default: Story = {
 
     await userEvent.tab()
     await expect(input).toHaveFocus()
+    await expect(input).toHaveStyle({ outlineStyle: 'solid' })
     await userEvent.keyboard('secret')
 
     await userEvent.tab()
@@ -136,6 +137,10 @@ export const Disabled: Story = {
   play: async ({ canvasElement }) => {
     const button = within(canvasElement).getByRole('button')
     await waitFor(() => expect(button).toBeDisabled())
+    await userEvent.tab()
+    await expect(canvasElement).not.toContainElement(
+      document.activeElement as HTMLElement,
+    )
   },
 }
 
@@ -190,5 +195,50 @@ export const RightToLeft: Story = {
     await expect(button?.getBoundingClientRect().left).toBeLessThan(
       (input?.getBoundingClientRect().left ?? 0) + 56,
     )
+  },
+}
+
+/** Helper text with the variant `success` also changes the edge. */
+export const Success: Story = {
+  render: () => ({
+    template: `<hn-field>
+  <label hnLabel>Password</label>
+  <hn-password-input>
+    <input hnInput type="password" value="secret" />
+  </hn-password-input>
+  <hn-helper-text variant="success">We saved your change.</hn-helper-text>
+</hn-field>`,
+  }),
+}
+
+/** Long texts wrap, and the buttons keep their size. */
+export const LongTexts: Story = {
+  render: () => ({
+    template: `<div style="inline-size: 16rem">
+  <hn-field>
+    <label hnLabel>Password of the association that applies for support</label>
+    <hn-password-input>
+      <input hnInput type="password" value="secret" />
+    </hn-password-input>
+    <hn-helper-text>You can change this later in the settings of the association.</hn-helper-text>
+  </hn-field>
+</div>`,
+  }),
+}
+
+/** People can still show and copy the value. The button does not cover it. */
+export const ReadOnly: Story = {
+  render: () => ({
+    template: `<hn-field>
+  <label hnLabel>Password</label>
+  <hn-password-input [revealed]="true">
+    <input hnInput type="password" readonly value="correct horse battery" />
+  </hn-password-input>
+</hn-field>`,
+  }),
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).getByRole('textbox')).toHaveStyle({
+      paddingRight: '64px',
+    })
   },
 }

@@ -60,6 +60,18 @@ test('an error of a group is part of the accessibility tree', async ({
   )
 })
 
+test('a disabled and chosen radio button stays grey under the pointer', async ({
+  page,
+}) => {
+  await openStory(page, 'components-radio-button--disabled')
+  const radio = page.getByRole('radio', { name: 'Post' })
+  await radio.hover({ force: true })
+
+  expect(await style(radio, 'background-color', '::before')).toBe(
+    'rgb(153, 153, 153)',
+  )
+})
+
 test('has no motion when people ask for less', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   for (const [story, selector] of [
@@ -114,4 +126,39 @@ test.describe('with forced colours', () => {
       expect(await style(mark, 'border-top-color')).not.toBe(edge)
     })
   }
+
+  for (const [name, checked] of [
+    ['radio-button', 'default'],
+    ['switch', 'on'],
+  ] as const) {
+    test(`${name} uses system colours when disabled, and under the pointer`, async ({
+      page,
+    }) => {
+      await openStory(page, `components-${name}--${checked}`)
+      const mark = page.locator(`.hn-${name}:checked`)
+      const enabled = await style(mark, 'background-color', '::before')
+      await mark.hover()
+      expect(await style(mark, 'background-color', '::before')).toBe(enabled)
+
+      await openStory(page, `components-${name}--disabled`)
+      const system = await page.evaluate(() => {
+        const probe = document.createElement('i')
+        probe.style.cssText = 'color: GrayText; background-color: Canvas'
+        document.body.append(probe)
+        const { color, backgroundColor } = getComputedStyle(probe)
+        return { color, backgroundColor }
+      })
+      expect(await style(mark, 'border-top-color')).toBe(system.color)
+      await expect(mark).toHaveCSS('background-color', system.backgroundColor)
+    })
+  }
+
+  test('a fieldset keeps its edge', async ({ page }) => {
+    await openStory(page, 'components-fieldset--border')
+    const fieldset = page.locator('.hn-fieldset')
+
+    expect(await style(fieldset, 'border-top-color')).not.toBe(
+      await style(page.locator('body'), 'background-color'),
+    )
+  })
 })

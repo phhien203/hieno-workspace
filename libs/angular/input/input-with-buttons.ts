@@ -32,6 +32,17 @@ export abstract class HnInputWithButtons {
     // its own way.
     afterNextRender(() => {
       const input = this.nativeInput()
+
+      // The form shows an error after the input loses focus, but moving to a button is not
+      // leaving the field. The host gets the event first, so the form does not see it.
+      const host = this.host.nativeElement
+      const keep = (event: FocusEvent) => {
+        if (host.contains(event.relatedTarget as Node | null)) {
+          event.stopPropagation()
+        }
+      }
+      host.addEventListener('blur', keep, { capture: true })
+
       const update = () => this.disabled.set(input.disabled)
       const observer = new MutationObserver(update)
       observer.observe(input, { attributeFilter: ['disabled'] })
@@ -42,6 +53,13 @@ export abstract class HnInputWithButtons {
 
   protected nativeInput(): HTMLInputElement {
     return this.inputRef().nativeElement
+  }
+
+  // Safari does not move focus to a button that people press, so it would look as if they
+  // left the field.
+  protected focusButton(event: MouseEvent) {
+    event.preventDefault()
+    ;(event.currentTarget as HTMLElement).focus()
   }
 
   /** Runs when focus leaves both the input and the buttons. */

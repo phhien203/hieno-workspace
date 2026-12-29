@@ -87,6 +87,7 @@ describe.each(HOSTS)('HnPasswordInput with %s', (_, type) => {
     expect(input.type).toBe('password')
     expect(button.type).toBe('button')
     expect(button.getAttribute('aria-label')).toBe('Show password')
+    expect(button.dataset['icon']).toBe('eye')
     input.value = 'secret'
     input.dispatchEvent(new Event('input', { bubbles: true }))
 
@@ -95,6 +96,7 @@ describe.each(HOSTS)('HnPasswordInput with %s', (_, type) => {
     expect(input.type).toBe('text')
     expect(input.value).toBe('secret')
     expect(button.getAttribute('aria-label')).toBe('Hide password')
+    expect(button.dataset['icon']).toBe('eye-off')
 
     button.click()
     await fixture.whenStable()
@@ -113,6 +115,24 @@ describe.each(HOSTS)('HnPasswordInput with %s', (_, type) => {
     input.blur()
     await fixture.whenStable()
     expect(input.type).toBe('password')
+  })
+
+  // Safari does not move focus to a button that people press.
+  it('moves focus to the button on press, and does not leave the field', async () => {
+    const { button, fixture, host, input } = await setup(type)
+    input.focus()
+    button.click()
+    const press = new MouseEvent('mousedown', {
+      bubbles: true,
+      cancelable: true,
+    })
+    button.dispatchEvent(press)
+    await fixture.whenStable()
+
+    expect(press.defaultPrevented).toBe(true)
+    expect(document.activeElement).toBe(button)
+    expect(input.type).toBe('text')
+    expect(host.querySelector('hn-field-error')?.textContent?.trim()).toBe('')
   })
 
   it('shows an error after people leave the button', async () => {

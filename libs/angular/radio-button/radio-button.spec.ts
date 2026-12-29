@@ -235,3 +235,47 @@ describe.each(HOSTS)('HnRadioButton in a group with %s', (_, type) => {
     expect(error.textContent?.trim()).toBe('')
   })
 })
+
+@Component({
+  imports: [...PARTS, ReactiveFormsModule],
+  template: `
+    @for (control of controls; track $index) {
+      <fieldset hnSelectionGroup>
+        <legend hnLegend>Group</legend>
+        @for (value of ['1', '2']; track value) {
+          <hn-field>
+            <input
+              type="radio"
+              hnRadioButton
+              [value]="value"
+              [formControl]="control"
+            />
+            <label hnLabel>{{ value }}</label>
+          </hn-field>
+        }
+      </fieldset>
+    }
+  `,
+})
+class TwoGroupsHost {
+  readonly controls = [new FormControl(''), new FormControl('')]
+}
+
+it('keeps two groups of Reactive Forms apart', async () => {
+  const fixture = TestBed.createComponent(TwoGroupsHost)
+  await fixture.whenStable()
+  const host = fixture.nativeElement as HTMLElement
+  document.body.append(host)
+  const radios = [...host.querySelectorAll('input')]
+
+  radios[2]?.click()
+  radios[1]?.click()
+  await fixture.whenStable()
+
+  expect(radios.map((radio) => radio.checked)).toEqual([
+    false,
+    true,
+    true,
+    false,
+  ])
+})

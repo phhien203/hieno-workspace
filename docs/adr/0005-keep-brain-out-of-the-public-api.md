@@ -5,3 +5,4 @@ Consumers import only `Hn*` names from `@hieno/angular`; Brain types, tokens and
 ## Consequences
 
 - Brain is still installed as a dependency, pinned to an exact version.
+- Entry points share code through exports marked `@internal`, and some of these use Brain types. They are not documented, and can change at any time.

@@ -9,7 +9,7 @@ import {
   input,
   signal,
 } from '@angular/core'
-import { HnField } from '@hieno/angular/field'
+import { HnField, hnProvideTexts } from '@hieno/angular/field'
 import { HnInputWithButtons } from '@hieno/angular/input'
 
 /** The built-in texts of `hn-number-input`, which name its buttons. */
@@ -36,11 +36,7 @@ const HN_NUMBER_INPUT_TEXTS = new InjectionToken<() => HnNumberInputTexts>(
 export function hnProvideNumberInputTexts(
   texts: Partial<HnNumberInputTexts> | (() => Partial<HnNumberInputTexts>),
 ): Provider {
-  const read = typeof texts === 'function' ? texts : () => texts
-  return {
-    provide: HN_NUMBER_INPUT_TEXTS,
-    useValue: () => ({ ...ENGLISH, ...read() }),
-  }
+  return hnProvideTexts(HN_NUMBER_INPUT_TEXTS, ENGLISH, texts)
 }
 
 /**
@@ -61,6 +57,7 @@ export function hnProvideNumberInputTexts(
       data-position="start"
       [attr.aria-label]="allTexts().decrease"
       [disabled]="isDisabled()"
+      (mousedown)="focusButton($event)"
       (click)="step('down')"
     ></button>
     <button
@@ -70,6 +67,7 @@ export function hnProvideNumberInputTexts(
       data-position="end"
       [attr.aria-label]="allTexts().increase"
       [disabled]="isDisabled()"
+      (mousedown)="focusButton($event)"
       (click)="step('up')"
     ></button>
     <span class="hn-number-input-status" aria-live="polite">{{
@@ -113,12 +111,15 @@ export class HnNumberInput extends HnInputWithButtons {
 
   protected step(direction: 'up' | 'down') {
     const input = this.nativeInput()
+    const previous = input.value
     if (direction === 'up') input.stepUp()
     else input.stepDown()
 
-    // The browser sends these only for its own buttons.
-    input.dispatchEvent(new Event('input', { bubbles: true }))
-    input.dispatchEvent(new Event('change', { bubbles: true }))
+    if (input.value !== previous) {
+      // The browser sends these only for its own buttons.
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+      input.dispatchEvent(new Event('change', { bubbles: true }))
+    }
     this.announcement.set(input.value)
   }
 }

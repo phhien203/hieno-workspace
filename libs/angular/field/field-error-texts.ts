@@ -27,6 +27,16 @@ const ENGLISH: HnFieldErrorTexts = {
   invalid: 'Check this field',
 }
 
+/** @internal Provides built-in texts of a component, with English for those left out. */
+export function hnProvideTexts<T extends object>(
+  token: InjectionToken<() => T>,
+  english: T,
+  texts: Partial<T> | (() => Partial<T>),
+): Provider {
+  const read = typeof texts === 'function' ? texts : () => texts
+  return { provide: token, useValue: () => ({ ...english, ...read() }) }
+}
+
 export const HN_FIELD_ERROR_TEXTS = new InjectionToken<() => HnFieldErrorTexts>(
   'HN_FIELD_ERROR_TEXTS',
   { factory: () => () => ENGLISH },
@@ -40,11 +50,7 @@ export const HN_FIELD_ERROR_TEXTS = new InjectionToken<() => HnFieldErrorTexts>(
 export function hnProvideFieldErrorTexts(
   texts: Partial<HnFieldErrorTexts> | (() => Partial<HnFieldErrorTexts>),
 ): Provider {
-  const read = typeof texts === 'function' ? texts : () => texts
-  return {
-    provide: HN_FIELD_ERROR_TEXTS,
-    useValue: () => ({ ...ENGLISH, ...read() }),
-  }
+  return hnProvideTexts(HN_FIELD_ERROR_TEXTS, ENGLISH, texts)
 }
 
 /** The text of one error. `details` comes from the app, so it can be anything. */

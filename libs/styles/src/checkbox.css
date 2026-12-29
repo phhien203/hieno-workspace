@@ -81,7 +81,8 @@
   }
 
   .hn-checkbox[aria-invalid='true']:not(:checked, :indeterminate),
-  .hn-selection-group[data-invalid] .hn-checkbox:not(:checked, :indeterminate) {
+  .hn-selection-group[data-invalid]
+    .hn-checkbox:not(:checked, :indeterminate, :disabled) {
     border-color: var(--hn-color-error);
   }
 

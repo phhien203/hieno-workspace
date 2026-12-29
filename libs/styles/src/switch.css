@@ -134,7 +134,8 @@
       outline-color: CanvasText;
     }
 
-    .hn-switch:disabled {
+    .hn-switch:disabled,
+    .hn-switch:disabled:checked {
       background-color: Canvas;
       border-color: GrayText;
     }

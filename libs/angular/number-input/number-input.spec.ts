@@ -162,6 +162,32 @@ describe.each(HOSTS)('HnNumberInput with %s', (_, type) => {
     expect(error?.textContent?.trim()).toBe('We are full')
   })
 
+  it('waits with the error while people move from the input to a button', async () => {
+    const page = await setup(type)
+    const error = page.host.querySelector('hn-field-error')
+    page.input.focus()
+    await page.press(page.increase)
+    page.increase.focus()
+    await page.fixture.whenStable()
+    expect(error?.textContent?.trim()).toBe('')
+
+    page.increase.blur()
+    await page.fixture.whenStable()
+    expect(error?.textContent?.trim()).toBe('We are full')
+  })
+
+  it('does not tell the form about a step that changes nothing', async () => {
+    const page = await setup(type)
+    await page.press(page.increase)
+    let events = 0
+    page.input.addEventListener('input', () => events++)
+
+    await page.press(page.increase)
+
+    expect(page.app.value()).toBe(6)
+    expect(events).toBe(0)
+  })
+
   it('disables its buttons with the input', async () => {
     const page = await setup(type)
     expect(page.increase.disabled).toBe(false)
