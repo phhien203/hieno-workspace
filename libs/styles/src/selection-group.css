@@ -1,0 +1,74 @@
+/*
+ * Contract:
+ *   .hn-selection-group   a <fieldset> that holds an .hn-field for each option, and the
+ *                         helper text and error of the group, see field.css
+ *     [data-direction]    vertical, horizontal
+ *     [data-required]     people have to choose an option
+ *     [data-invalid]      while the error of the group is visible
+ *     [role="radiogroup"] when the options are radio buttons
+ *   .hn-legend            the <legend>
+ */
+@layer hieno {
+  .hn-selection-group {
+    border: 0;
+    color: var(--hn-color-text);
+    column-gap: var(--hn-selection-column-gap);
+    display: flex;
+    flex-direction: column;
+    font-family: var(--hn-body-font-family);
+    font-size: var(--hn-body-font-size);
+    line-height: var(--hn-body-line-height);
+    margin: 0;
+    min-inline-size: 0;
+    padding: 0;
+    row-gap: var(--hn-selection-row-gap);
+  }
+
+  .hn-selection-group[data-direction='horizontal'] {
+    flex-flow: row wrap;
+  }
+
+  .hn-selection-group > .hn-legend {
+    font-weight: var(--hn-control-font-weight);
+    margin-block-end: var(--hn-selection-group-gap);
+    max-inline-size: 100%;
+    overflow-wrap: anywhere;
+    padding: 0;
+  }
+
+  .hn-selection-group[data-required] > .hn-legend::after {
+    content: '*';
+    font-size: var(--hn-field-required-font-size);
+    line-height: 1;
+    margin-inline-start: var(--hn-spacing-inline-gap);
+    vertical-align: bottom;
+  }
+
+  /* A radio group itself tells screen readers that it is required, so the mark has no
+     text alternative. A group of checkboxes cannot, so there they read the mark. */
+  .hn-selection-group[data-required][role='radiogroup'] > .hn-legend::after {
+    content: '*' / '';
+  }
+
+  .hn-selection-group > :is(.hn-helper-text, .hn-field-error) {
+    flex-basis: 100%;
+    margin-block-start: calc(
+      var(--hn-selection-group-gap) - var(--hn-selection-row-gap)
+    );
+  }
+
+  .hn-selection-group[data-direction='vertical']
+    > :is(.hn-helper-text, .hn-field-error) {
+    flex-basis: auto;
+  }
+
+  .hn-selection-group > .hn-field-error > .hn-field-error-message {
+    margin-block-start: 0;
+  }
+
+  /* Without a message the element stays, because it is a live region, but it must not
+     add a gap. */
+  .hn-selection-group > .hn-field-error:not(:has(.hn-field-error-message)) {
+    position: absolute;
+  }
+}

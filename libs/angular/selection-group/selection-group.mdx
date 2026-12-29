@@ -1,0 +1,95 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './selection-group.stories'
+
+<Meta of={Stories} />
+
+# Selection Group
+
+A selection group holds checkboxes or radio buttons that answer one question. It is a real `<fieldset>`, with one error and helper text for all options.
+
+```ts
+import {
+  HnField,
+  HnFieldError,
+  HnHelperText,
+  HnLabel,
+  HnLegend,
+} from '@hieno/angular/field'
+import { HnSelectionGroup } from '@hieno/angular/selection-group'
+```
+
+<Canvas of={Stories.Default} />
+
+To group other fields, such as the parts of an address, use a [Fieldset](?path=/docs/components-fieldset--docs).
+
+## Parts
+
+| Part               | Element                    | Purpose                                                             |
+| ------------------ | -------------------------- | ------------------------------------------------------------------- |
+| `hnSelectionGroup` | A native `<fieldset>`      | Holds the options, and links the error and helper text to the group |
+| `hnLegend`         | A native `<legend>`        | Names the group. It comes first                                     |
+| `hn-field`         | Its own                    | Holds one option: a checkbox or radio button, and its label         |
+| `hn-field-error`   | Its own, after the options | Shows the error of the group                                        |
+| `hn-helper-text`   | Its own, after the options | Describes the group. Inside an option, it describes that option     |
+
+## API
+
+| Input              | Type                            | Default           | Purpose                                                         |
+| ------------------ | ------------------------------- | ----------------- | --------------------------------------------------------------- |
+| `direction`        | `'vertical' \| 'horizontal'`    | `'vertical'`      | How the options are placed. Options next to each other can wrap |
+| `control`          | A field or an `AbstractControl` | The radio buttons | The part of the form that has the error of the group            |
+| `required`         | `boolean`                       | The radio buttons | Marks the legend. It does not add a rule to the form            |
+| `aria-describedby` | `string`                        | None              | Ids of other descriptions. The group adds its own after them    |
+
+<Canvas of={Stories.Horizontal} />
+<Canvas of={Stories.Required} />
+
+## Forms
+
+**Radio buttons** share one field, so the group finds its error and required state without `control` or `required`. See [Radio Button](?path=/docs/components-radio-button--docs).
+
+**Checkboxes** each have their own field. A rule such as "choose at least one" belongs to their parent, so pass the parent to `control`:
+
+<Canvas of={Stories.Invalid} />
+
+The error waits until people leave the whole group or submit the form, not one checkbox. In Reactive Forms, pass the `FormGroup`:
+
+<Canvas of={Stories.ReactiveForms} />
+
+## States
+
+<Canvas of={Stories.Disabled} />
+
+The native `disabled` attribute disables the options on the screen, but the form does not know about it. In a form, use the `disabled()` rule or `disable()` instead.
+
+## Long texts and right to left
+
+<Canvas of={Stories.LongTexts} />
+<Canvas of={Stories.RightToLeft} />
+
+## Accessibility
+
+- **Keyboard:** each checkbox is a tab stop. Radio buttons are one tab stop together, and arrow keys move between them.
+- **Role:** with radio buttons, the group has the role `radiogroup`, and with it the required and invalid states. ARIA does not allow these states on a group of checkboxes. There, screen readers read the asterisk in the legend and the text of the error.
+- **Required checkboxes:** also say what is needed in the helper text, such as "Choose at least one".
+- **Description:** screen readers read the helper text and the error when people enter the group. The error is also a live region.
+- **Order:** place options below each other when there are more than three, or when their labels are long.
+- **More than colour:** an error has an icon, a line and text.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+A group has no custom properties of its own. Change the space for the whole app or part of it with the tokens `--hn-selection-row-gap`, `--hn-selection-column-gap` and `--hn-selection-group-gap`. Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+## Differences from HDS
+
+Compared with SelectionGroup in the Storybook of `hds-react` 6.0.10. The spacing, the order of the parts and the use of colour are the same, except for these intended differences:
+
+| HDS                                             | Hieno                                    | Reason                                           |
+| ----------------------------------------------- | ---------------------------------------- | ------------------------------------------------ |
+| Properties for the label, helper text and error | Parts inside a native fieldset           | The same pattern as every form component         |
+| The app decides when an error is visible        | The group shows it after people leave it | Every form behaves in the same way               |
+| Options next to each other stay on one line     | They wrap                                | They fit on a narrow screen                      |
+| 20 pixels between options next to each other    | 24 pixels                                | The spacing scale of the tokens has no 20 pixels |
+| The role of a fieldset with radio buttons       | The role `radiogroup`                    | Only this role has a required and invalid state  |

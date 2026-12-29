@@ -1,0 +1,151 @@
+/*
+ * Contract:
+ *   .hn-radio-button    a native radio button
+ *     :checked          selected
+ *     :disabled         a disabled radio button
+ *   .hn-field           around it, see field.css, with the label after the radio button
+ *   .hn-selection-group around all of them, see selection-group.css
+ *     [data-invalid]    while the error of the group is visible
+ *
+ * Apps can set --hn-radio-button-color and --hn-radio-button-color-hover for the selected
+ * state, and --hn-radio-button-border-color and --hn-radio-button-border-color-hover for
+ * the other.
+ */
+@layer hieno {
+  .hn-radio-button {
+    appearance: none;
+    background-color: var(--hn-color-surface);
+    block-size: var(--hn-selection-size);
+    border: var(--hn-control-border-width) solid
+      var(--hn-radio-button-border-color, var(--hn-color-border));
+    border-radius: 50%;
+    box-sizing: border-box;
+    cursor: pointer;
+    display: inline-grid;
+    flex-shrink: 0;
+    inline-size: var(--hn-selection-size);
+    margin: 0;
+    place-content: center;
+    vertical-align: top;
+  }
+
+  .hn-radio-button::before {
+    background-color: var(--hn-radio-button-color, var(--hn-color-action));
+    block-size: calc(var(--hn-selection-size) / 2);
+    border-radius: 50%;
+    content: '';
+    inline-size: calc(var(--hn-selection-size) / 2);
+    visibility: hidden;
+  }
+
+  .hn-radio-button:hover,
+  .hn-radio-button:focus {
+    border-color: var(
+      --hn-radio-button-border-color-hover,
+      var(--hn-color-border-hover)
+    );
+  }
+
+  .hn-radio-button:checked {
+    border-color: var(--hn-radio-button-color, var(--hn-color-action));
+  }
+
+  .hn-radio-button:checked::before {
+    visibility: visible;
+  }
+
+  .hn-radio-button:checked:hover {
+    border-color: var(
+      --hn-radio-button-color-hover,
+      var(--hn-color-action-hover)
+    );
+  }
+
+  .hn-radio-button:checked:hover::before {
+    background-color: var(
+      --hn-radio-button-color-hover,
+      var(--hn-color-action-hover)
+    );
+  }
+
+  .hn-radio-button:focus-visible {
+    outline: var(--hn-focus-width) solid var(--hn-color-focus);
+    outline-offset: var(--hn-focus-offset);
+  }
+
+  .hn-selection-group[data-invalid] .hn-radio-button:not(:checked) {
+    border-color: var(--hn-color-error);
+  }
+
+  .hn-radio-button:disabled {
+    background-color: var(--hn-color-surface-disabled);
+    border-color: var(--hn-color-surface-disabled);
+    cursor: not-allowed;
+  }
+
+  .hn-radio-button:disabled:checked {
+    background-color: var(--hn-color-surface);
+    border-color: var(--hn-color-text-disabled);
+  }
+
+  .hn-radio-button:disabled::before {
+    background-color: var(--hn-color-text-disabled);
+  }
+
+  .hn-field:has(> .hn-radio-button) {
+    column-gap: var(--hn-spacing-inline-gap);
+    display: grid;
+    grid-template-columns: auto 1fr;
+  }
+
+  .hn-field:has(> .hn-radio-button) > :not(.hn-radio-button, .hn-label) {
+    grid-column: 1 / -1;
+  }
+
+  .hn-field:has(> .hn-radio-button) > .hn-label {
+    cursor: pointer;
+    font-weight: var(--hn-body-font-weight);
+    justify-self: start;
+    margin-block-end: 0;
+    overflow-wrap: anywhere;
+  }
+
+  /* The legend of the group has the mark. */
+  .hn-field:has(> .hn-radio-button) > .hn-label::after {
+    content: none;
+  }
+
+  .hn-field:has(> .hn-radio-button:disabled) > .hn-label {
+    color: var(--hn-color-text-disabled);
+    cursor: not-allowed;
+  }
+
+  /* Forced colours replace the backgrounds, so the states use system colours. */
+  @media (forced-colors: active) {
+    .hn-radio-button::before {
+      background-color: Highlight;
+      forced-color-adjust: none;
+    }
+
+    .hn-radio-button:checked,
+    .hn-radio-button:hover:not(:disabled) {
+      border-color: Highlight;
+    }
+
+    .hn-radio-button:checked:hover:not(:disabled) {
+      border-color: CanvasText;
+    }
+
+    .hn-radio-button:disabled {
+      border-color: GrayText;
+    }
+
+    .hn-radio-button:disabled::before {
+      background-color: GrayText;
+    }
+
+    .hn-field:has(> .hn-radio-button:disabled) > .hn-label {
+      color: GrayText;
+    }
+  }
+}

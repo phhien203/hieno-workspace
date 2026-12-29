@@ -1,0 +1,167 @@
+/*
+ * Contract:
+ *   .hn-checkbox        a native checkbox
+ *     :checked          selected
+ *     :indeterminate    some, but not all, of the options that it stands for are selected
+ *     :disabled         a disabled checkbox
+ *     [aria-invalid]    "true" while the error is visible
+ *   .hn-field           around it, see field.css, with the label after the checkbox
+ *   .hn-selection-group around several of them, see selection-group.css
+ *     [data-invalid]    while the error of the group is visible
+ *
+ * Apps can set --hn-checkbox-color and --hn-checkbox-color-hover for the selected state,
+ * and --hn-checkbox-border-color and --hn-checkbox-border-color-hover for the other. The
+ * names that start with --_ are private. The icons are Lucide check and minus.
+ */
+@layer hieno {
+  .hn-checkbox {
+    --_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+
+    appearance: none;
+    background-color: var(--hn-color-surface);
+    block-size: var(--hn-selection-size);
+    border: var(--hn-control-border-width) solid
+      var(--hn-checkbox-border-color, var(--hn-color-border));
+    border-radius: 0;
+    box-sizing: border-box;
+    cursor: pointer;
+    display: inline-grid;
+    flex-shrink: 0;
+    inline-size: var(--hn-selection-size);
+    margin: 0;
+    place-content: center;
+    vertical-align: top;
+  }
+
+  .hn-checkbox::before {
+    background-color: var(--hn-color-on-action);
+    block-size: calc(
+      var(--hn-selection-size) - 2 * var(--hn-control-border-width)
+    );
+    content: '';
+    inline-size: calc(
+      var(--hn-selection-size) - 2 * var(--hn-control-border-width)
+    );
+    mask: var(--_icon) center / contain no-repeat;
+    visibility: hidden;
+  }
+
+  .hn-checkbox:hover,
+  .hn-checkbox:focus {
+    border-color: var(
+      --hn-checkbox-border-color-hover,
+      var(--hn-color-border-hover)
+    );
+  }
+
+  .hn-checkbox:is(:checked, :indeterminate) {
+    background-color: var(--hn-checkbox-color, var(--hn-color-action));
+    border-color: var(--hn-checkbox-color, var(--hn-color-action));
+  }
+
+  .hn-checkbox:is(:checked, :indeterminate)::before {
+    visibility: visible;
+  }
+
+  .hn-checkbox:indeterminate {
+    --_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3C/svg%3E");
+  }
+
+  .hn-checkbox:is(:checked, :indeterminate):hover {
+    background-color: var(
+      --hn-checkbox-color-hover,
+      var(--hn-color-action-hover)
+    );
+    border-color: var(--hn-checkbox-color-hover, var(--hn-color-action-hover));
+  }
+
+  .hn-checkbox:focus-visible {
+    outline: var(--hn-focus-width) solid var(--hn-color-focus);
+    outline-offset: var(--hn-focus-offset);
+  }
+
+  .hn-checkbox[aria-invalid='true']:not(:checked, :indeterminate),
+  .hn-selection-group[data-invalid] .hn-checkbox:not(:checked, :indeterminate) {
+    border-color: var(--hn-color-error);
+  }
+
+  .hn-checkbox:disabled {
+    border-color: var(--hn-color-text-disabled);
+    cursor: not-allowed;
+  }
+
+  .hn-checkbox:disabled:is(:checked, :indeterminate) {
+    background-color: var(--hn-color-surface-disabled);
+    border-color: var(--hn-color-surface-disabled);
+  }
+
+  .hn-checkbox:disabled::before {
+    background-color: var(--hn-color-text-disabled);
+  }
+
+  .hn-field:has(> .hn-checkbox) {
+    column-gap: var(--hn-spacing-inline-gap);
+    display: grid;
+    grid-template-columns: auto 1fr;
+  }
+
+  .hn-field:has(> .hn-checkbox) > :not(.hn-checkbox, .hn-label) {
+    grid-column: 1 / -1;
+  }
+
+  .hn-field:has(> .hn-checkbox) > .hn-label {
+    cursor: pointer;
+    font-weight: var(--hn-body-font-weight);
+    justify-self: start;
+    margin-block-end: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .hn-field:has(> .hn-checkbox:disabled) > .hn-label {
+    color: var(--hn-color-text-disabled);
+    cursor: not-allowed;
+  }
+
+  /* Forced colours replace the backgrounds, so the states use system colours. */
+  @media (forced-colors: active) {
+    .hn-checkbox:is(:checked, :indeterminate) {
+      background-color: Highlight;
+      border-color: Highlight;
+      forced-color-adjust: none;
+    }
+
+    .hn-checkbox::before {
+      background-color: HighlightText;
+    }
+
+    .hn-checkbox:hover:not(:disabled) {
+      border-color: Highlight;
+    }
+
+    .hn-checkbox:is(:checked, :indeterminate):hover:not(:disabled) {
+      background-color: Highlight;
+      border-color: CanvasText;
+    }
+
+    .hn-checkbox:focus-visible {
+      outline-color: CanvasText;
+    }
+
+    .hn-checkbox:disabled {
+      border-color: GrayText;
+    }
+
+    .hn-checkbox:disabled:is(:checked, :indeterminate) {
+      background-color: Canvas;
+      border-color: GrayText;
+    }
+
+    .hn-checkbox:disabled::before {
+      background-color: GrayText;
+    }
+
+    .hn-field:has(> .hn-checkbox:disabled) > .hn-label {
+      color: GrayText;
+    }
+  }
+}

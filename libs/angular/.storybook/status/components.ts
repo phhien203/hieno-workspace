@@ -138,6 +138,9 @@ type ComponentName = (typeof GROUPS)[number]['components'][number]
 // Only the owner moves a component from review to done.
 const PROGRESS: Partial<Record<ComponentName, Progress>> = {
   Button: 'Done',
+  Checkbox: 'In review',
+  'Radio Button': 'In review',
+  'Selection Group': 'In review',
   'Text Input': 'Done',
   Textarea: 'In review',
 }

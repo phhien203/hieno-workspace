@@ -51,3 +51,11 @@ _Avoid_: Toggle button
 **Toggle**:
 A button that stays pressed until it is pressed again, such as Bold in a text editor.
 _Avoid_: Toggle button, switch
+
+**Selection Group**:
+Checkboxes or radio buttons that answer one question, with one legend, helper text and error.
+_Avoid_: Radio group, checkbox group
+
+**Fieldset**:
+Fields of any kind that belong together under one legend, such as the parts of an address. It has no error of its own.
+_Avoid_: Form group, section

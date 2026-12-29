@@ -13,8 +13,11 @@
   "exports": {
     "./package.json": "./package.json",
     "./button.css": "./dist/button.css",
+    "./checkbox.css": "./dist/checkbox.css",
     "./field.css": "./dist/field.css",
     "./input.css": "./dist/input.css",
+    "./radio-button.css": "./dist/radio-button.css",
+    "./selection-group.css": "./dist/selection-group.css",
     "./textarea.css": "./dist/textarea.css"
   },
   "scripts": {
