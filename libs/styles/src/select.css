@@ -1,0 +1,238 @@
+/*
+ * Contract:
+ *   .hn-select            holds the parts below. The list is a popup, see option-list.css
+ *   .hn-select-trigger    a <button role="combobox"> that opens the list
+ *     :disabled           a disabled select
+ *     [aria-expanded]     "true" while the list is open
+ *     [aria-invalid]      "true" while the error is visible
+ *   .hn-select-value      inside it, the chosen options
+ *     [data-placeholder]  when nothing is chosen
+ *   .hn-select-filter     an .hn-input above the options, see input.css
+ *   .hn-select-results    the number of options that match the filter; visible to
+ *                         everyone only with [data-empty]
+ *   .hn-select-tags       holds the .hn-select-tag-list and the .hn-select-clear button
+ *   .hn-select-tag        a <button> that removes one choice
+ *   .hn-select-status     a live region, visible only to screen readers
+ *
+ * Apps can set the custom properties of .hn-input. The names that start with --_ are
+ * private. The icons are Lucide chevron-down and x.
+ */
+@layer hieno {
+  .hn-select {
+    display: block;
+  }
+
+  .hn-select-trigger {
+    --_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+
+    align-items: center;
+    appearance: none;
+    background-color: var(--hn-input-background, var(--hn-color-surface));
+    border: var(--hn-control-border-width) solid
+      var(--hn-input-border-color, var(--hn-color-border));
+    border-radius: 0;
+    box-sizing: border-box;
+    color: var(--hn-input-color, var(--hn-color-text));
+    column-gap: var(--hn-spacing-inline-gap);
+    cursor: pointer;
+    display: flex;
+    font-family: var(--hn-control-font-family);
+    font-size: var(--hn-field-font-size);
+    font-weight: var(--hn-field-font-weight);
+    inline-size: 100%;
+    justify-content: space-between;
+    line-height: var(--hn-control-line-height);
+    margin: 0;
+    min-block-size: var(--hn-control-min-size);
+    padding-block: 0;
+    padding-inline: var(--hn-field-padding-inline);
+    text-align: start;
+  }
+
+  .hn-select-trigger::after {
+    background-color: currentcolor;
+    block-size: var(--hn-control-icon-size);
+    content: '';
+    flex-shrink: 0;
+    inline-size: var(--hn-control-icon-size);
+    mask: var(--_icon) center / contain no-repeat;
+  }
+
+  .hn-select-trigger[aria-expanded='true']::after {
+    rotate: 180deg;
+  }
+
+  .hn-select-value {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .hn-select-value[data-placeholder] {
+    color: var(--hn-color-text-muted);
+  }
+
+  .hn-select-trigger:hover,
+  .hn-select-trigger:focus,
+  .hn-select-trigger[aria-expanded='true'] {
+    border-color: var(
+      --hn-input-border-color-hover,
+      var(--hn-color-border-hover)
+    );
+  }
+
+  .hn-select-trigger:focus-visible {
+    outline: var(--hn-focus-width) solid var(--hn-color-focus);
+    outline-offset: 0;
+  }
+
+  .hn-field:has(.hn-helper-text[data-variant='success'])
+    .hn-select-trigger:not(:disabled, [aria-invalid='true']) {
+    border-color: var(--hn-color-success);
+  }
+
+  .hn-select-trigger[aria-invalid='true'] {
+    border-color: var(--hn-color-error);
+  }
+
+  .hn-select-trigger:disabled {
+    background-color: var(--hn-color-surface-disabled);
+    border-color: var(--hn-color-surface-disabled);
+    color: var(--hn-color-text-disabled);
+    cursor: not-allowed;
+  }
+
+  .hn-select-trigger:disabled .hn-select-value {
+    color: inherit;
+  }
+
+  .hn-popup > .hn-select-filter {
+    flex-shrink: 0;
+    inline-size: auto;
+    margin: var(--hn-spacing-inline-gap);
+  }
+
+  .hn-select-results[data-empty] {
+    margin: 0;
+    padding: var(--hn-spacing-inline-gap) var(--hn-field-padding-inline);
+  }
+
+  .hn-select-results:not([data-empty]),
+  .hn-select-status {
+    block-size: 1px;
+    clip-path: inset(50%);
+    inline-size: 1px;
+    margin: 0;
+    overflow: hidden;
+    position: absolute;
+    white-space: nowrap;
+  }
+
+  .hn-select-tags {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--hn-spacing-inline-gap);
+    margin-block-start: var(--hn-spacing-inline-gap);
+  }
+
+  .hn-select-tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--hn-spacing-inline-gap);
+    list-style: none;
+    margin: 0;
+    min-inline-size: 0;
+    padding: 0;
+  }
+
+  .hn-select-tag,
+  .hn-select-clear {
+    align-items: center;
+    appearance: none;
+    border: 0;
+    border-radius: 0;
+    box-sizing: border-box;
+    column-gap: var(--hn-field-gap);
+    cursor: pointer;
+    display: flex;
+    font-family: var(--hn-control-font-family);
+    font-size: var(--hn-body-font-size);
+    line-height: var(--hn-control-line-height);
+    margin: 0;
+    min-block-size: var(--hn-selection-size);
+    overflow-wrap: anywhere;
+    padding: var(--hn-field-gap) var(--hn-spacing-inline-gap);
+    text-align: start;
+  }
+
+  .hn-select-tag {
+    --_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E");
+
+    background-color: var(--hn-color-surface-disabled);
+    color: var(--hn-color-text);
+  }
+
+  .hn-select-tag::after {
+    background-color: currentcolor;
+    block-size: 1em;
+    content: '';
+    flex-shrink: 0;
+    inline-size: 1em;
+    mask: var(--_icon) center / contain no-repeat;
+  }
+
+  .hn-select-clear {
+    background-color: transparent;
+    color: var(--hn-color-link);
+    text-decoration: underline;
+  }
+
+  .hn-select-tag:hover:not(:disabled) {
+    background-color: var(--hn-color-action-subtle);
+  }
+
+  .hn-select-clear:hover:not(:disabled) {
+    text-decoration: none;
+  }
+
+  .hn-select-tag:focus-visible,
+  .hn-select-clear:focus-visible {
+    outline: var(--hn-focus-width) solid var(--hn-color-focus);
+    outline-offset: var(--hn-focus-offset);
+  }
+
+  .hn-select-tag:disabled,
+  .hn-select-clear:disabled {
+    color: var(--hn-color-text-disabled);
+    cursor: not-allowed;
+  }
+
+  /* Forced colours replace the background of the icons, which would hide them. */
+  @media (forced-colors: active) {
+    .hn-select-trigger::after,
+    .hn-select-tag::after {
+      background-color: ButtonText;
+    }
+
+    .hn-select-trigger:hover:not(:disabled) {
+      border-color: Highlight;
+    }
+
+    .hn-select-tag {
+      border: var(--hn-divider-width) solid ButtonText;
+    }
+
+    .hn-select-trigger:disabled,
+    .hn-select-tag:disabled {
+      border-color: GrayText;
+      color: GrayText;
+    }
+
+    .hn-select-trigger:disabled::after,
+    .hn-select-tag:disabled::after {
+      background-color: GrayText;
+    }
+  }
+}

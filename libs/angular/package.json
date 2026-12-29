@@ -17,6 +17,9 @@
     "./password-input": "./password-input/index.ts",
     "./phone-input": "./phone-input/index.ts",
     "./radio-button": "./radio-button/index.ts",
+    "./search-input": "./search-input/index.ts",
+    "./select": "./select/index.ts",
+    "./selection-group": "./selection-group/index.ts",
     "./switch": "./switch/index.ts",
     "./textarea": "./textarea/index.ts",
     "./time-input": "./time-input/index.ts"

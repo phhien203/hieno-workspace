@@ -1,0 +1,150 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './select.stories'
+
+<Meta of={Stories} />
+
+# Select
+
+A select lets people choose from a list. `hn-select` takes one choice, and `hn-multi-select` takes several.
+
+```ts
+import {
+  HnField,
+  HnFieldError,
+  HnHelperText,
+  HnLabel,
+} from '@hieno/angular/field'
+import { HnMultiSelect, HnSelect } from '@hieno/angular/select'
+```
+
+<Canvas of={Stories.Default} />
+<Canvas of={Stories.Open} />
+
+For up to five options that fit on the page, [Radio Button](?path=/docs/components-radio-button--docs) and [Checkbox](?path=/docs/components-checkbox--docs) are easier, because people see every option at once.
+
+## Options
+
+Give the options as data. Each has a `value` for the form and a `label` for people:
+
+```ts
+const languages: HnSelectOption<string>[] = [
+  { value: 'fi', label: 'Finnish' },
+  { value: 'sv', label: 'Swedish', disabled: true },
+]
+```
+
+A value can have any type, but two options cannot have the same value. The form gets the value itself, so with objects, give the form the same object as in the options.
+
+Options can be in groups:
+
+<Canvas of={Stories.Groups} />
+
+`filterable` adds an input that filters the options. Use it for more than about fifteen:
+
+<Canvas of={Stories.Filter} />
+<Canvas of={Stories.NoResults} />
+
+To let people [search in a system](?path=/docs/components-search-input--docs) or type a text that is not in a list, use a Search Input.
+
+## Several choices
+
+<Canvas of={Stories.Multiple} />
+<Canvas of={Stories.MultipleOpen} />
+
+The form gets the values in the order of the options.
+
+## API
+
+`hn-select` and `hn-multi-select` have the same inputs:
+
+| Input                  | Type                                          | Default        | Purpose                                           |
+| ---------------------- | --------------------------------------------- | -------------- | ------------------------------------------------- |
+| `options`              | `HnSelectOption<T>[]` or `HnSelectGroup<T>[]` | Required       | The options, or groups of options                 |
+| `value`                | `T`, or `T[]` in `hn-multi-select`            | `null` or `[]` | The choice. With a form, bind the control instead |
+| `placeholder`          | `string`                                      | None           | The text while nothing is chosen                  |
+| `filterable`           | `boolean`                                     | `false`        | Adds an input that filters the options            |
+| `disabled`, `required` | `boolean`                                     | `false`        | With a form, use its rules instead                |
+| `id`                   | `string`                                      | Generated      | The id of the button. The label follows it        |
+| `aria-label`           | `string`                                      | None           | The name, when there is no `hnLabel`              |
+| `texts`                | `Partial<HnSelectTexts>`                      | `{{}}`         | Built-in texts to replace in this component       |
+
+People cannot empty an `hn-select`. If no choice is a valid answer, add an option for it, such as `{ value: null, label: 'No preference' }`.
+
+## Forms
+
+<Canvas of={Stories.Invalid} />
+
+In Signal Forms, `required()` accepts an empty list, so use `validate()` for several choices:
+
+<Canvas of={Stories.MultipleInvalid} />
+<Canvas of={Stories.ReactiveForms} />
+
+A select is not a native control, so it is not in the data of a form that the browser sends by itself.
+
+## Replace the built-in texts
+
+| Text                    | Built-in English                                         |
+| ----------------------- | -------------------------------------------------------- |
+| `filter`                | Filter the options                                       |
+| `results`               | 2 results, No results                                    |
+| `remove`                | Remove Oulu                                              |
+| `removeAll`             | Remove all                                               |
+| `removed`, `removedAll` | Oulu removed, All removed. Only screen readers get these |
+
+Replace them for one component with `texts`, or for the whole app with `hnProvideSelectTexts`.
+
+## States
+
+<Canvas of={Stories.Hover} />
+<Canvas of={Stories.Focus} />
+<Canvas of={Stories.Disabled} />
+<Canvas of={Stories.Success} />
+
+## Long texts and right to left
+
+<Canvas of={Stories.LongTexts} />
+<Canvas of={Stories.RightToLeft} />
+
+## Accessibility
+
+- **Keyboard:**
+
+| Key                                      | What it does                                           |
+| ---------------------------------------- | ------------------------------------------------------ |
+| `Enter`, `Space`, up and down arrow keys | Open the list                                          |
+| Up and down arrow keys, `Home`, `End`    | Move through the options                               |
+| Letters                                  | Move to an option that starts with them, or filter     |
+| `Enter`, `Space`                         | Choose the option. `Space` types a space in the filter |
+| `Escape`                                 | Closes the list and changes nothing                    |
+| `Tab`                                    | Closes the list                                        |
+
+- **Focus:** it stays on the button or in the filter, and `aria-activedescendant` points to the option. After the list closes, focus is on the button.
+- **Errors:** an error appears when people leave the whole select, not when the list closes.
+- **Changes:** screen readers hear the number of results, and which choice was removed.
+- **Tags:** each tag is a button. After people remove one, focus moves to the next.
+- **More than colour:** a chosen option has a check mark.
+- **Target size:** options are at least 44 pixels high, and tags at least 24.
+- **Motion:** there are no transitions or animations.
+- **Forced colours:** the chosen and the active option use system colours.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+A select uses the custom properties of [Text Input](?path=/docs/components-text-input--docs). Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+The list is at the end of the page, not inside your component. To change it, set tokens on `:root`, or use its classes in global CSS.
+
+## Differences from HDS
+
+Compared with Select in `hds-react` 6.0.10. The size, the spacing and the use of colour are the same. The [differences of Text Input](?path=/docs/components-text-input--docs) apply here too, and also these:
+
+| HDS                                                 | Hieno                                                    | Reason                                 |
+| --------------------------------------------------- | -------------------------------------------------------- | -------------------------------------- |
+| One component with `multiSelect`                    | `hn-select` and `hn-multi-select`                        | The type of the value is always right  |
+| `onChange` gives the chosen options                 | The form gets the values                                 | Works as every other control           |
+| A button that removes the choice of a single select | Add an option for no choice                              | People see that no choice is an answer |
+| A group has a checkbox that chooses all of it       | None yet                                                 | Can be added when an app needs it      |
+| The app can load options while people type          | Only filters the options that it has. Use a Search Input | One clear task for each component      |
+| Shows some tags, and a button for the others        | Shows every tag                                          | Nothing is hidden                      |
+| Finnish, Swedish or English                         | Any language, with `texts` or a provider                 | The same as in other components        |

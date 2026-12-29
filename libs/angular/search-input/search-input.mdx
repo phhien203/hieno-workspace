@@ -1,0 +1,89 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './search-input.stories'
+
+<Meta of={Stories} />
+
+# Search Input
+
+A search input lets people search with their own words, and can suggest texts while they type. `hn-search-input` adds the buttons to a [Text Input](?path=/docs/components-text-input--docs) with `type="search"`.
+
+```ts
+import { HnField, HnLabel } from '@hieno/angular/field'
+import { HnInput } from '@hieno/angular/input'
+import { HnSearchInput } from '@hieno/angular/search-input'
+```
+
+<Canvas of={Stories.Default} />
+<Canvas of={Stories.Suggestions} />
+
+To choose from a fixed list, use a [Select](?path=/docs/components-select--docs) with `filterable`.
+
+## API
+
+| Name          | Kind   | Type                          | Default | Purpose                                                                   |
+| ------------- | ------ | ----------------------------- | ------- | ------------------------------------------------------------------------- |
+| `suggestions` | Input  | `string[]`                    | None    | Texts that people can choose. Without it, there is no list                |
+| `texts`       | Input  | `Partial<HnSearchInputTexts>` | `{}`    | Built-in texts to replace in this component                               |
+| `searched`    | Output | `string`                      |         | The text, when people press the button or `Enter`, or choose a suggestion |
+
+The input keeps the API of [Text Input](?path=/docs/components-text-input--docs).
+
+The component does not filter `suggestions`. Change them when the value changes, for example with `computed()` for a short list or `httpResource()` for a server. With a server, wait until people stop typing for a moment.
+
+In a native `<form>`, `Enter` submits the form too, except when it chooses a suggestion. Use either `searched` or the submit event, not both.
+
+## Forms
+
+<Canvas of={Stories.ReactiveForms} />
+
+## Replace the built-in texts
+
+| Text          | Built-in English                            |
+| ------------- | ------------------------------------------- |
+| `search`      | Search                                      |
+| `clear`       | Clear                                       |
+| `suggestions` | 2 suggestions. Only screen readers get this |
+
+Replace them for one component with `texts`, or for the whole app with `hnProvideSearchInputTexts`.
+
+## States
+
+<Canvas of={Stories.WithText} />
+<Canvas of={Stories.Hover} />
+<Canvas of={Stories.Focus} />
+<Canvas of={Stories.Disabled} />
+
+## Long texts and right to left
+
+<Canvas of={Stories.LongTexts} />
+<Canvas of={Stories.RightToLeft} />
+
+## Accessibility
+
+- **Keyboard:** `Tab` moves focus to the input and then to each button. With suggestions, the up and down arrow keys move through them, `Enter` chooses one, and `Escape` closes the list and keeps the text.
+- **Focus** stays in the input, and `aria-activedescendant` points to the suggestion. No suggestion is active at first, so `Enter` searches for the text that people typed.
+- **Suggestions:** a live region says how many there are.
+- **Landmark:** put the search of a whole site in a `<search>` element, so that people can jump to it.
+- **Results:** say how many results there are, or move focus to their heading.
+- **Target size:** each button is 52 by 52 pixels.
+- **Motion:** there are no transitions or animations.
+- **Forced colours:** the icons and focus indicators use system colours.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+A search input uses the custom properties of [Text Input](?path=/docs/components-text-input--docs). Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+The suggestions are at the end of the page, not inside your component. To change them, set tokens on `:root`, or use their classes in global CSS.
+
+## Differences from HDS
+
+Compared with Search in `hds-react` 6.0.10. The size, the spacing and the use of colour are the same. The [differences of Text Input](?path=/docs/components-text-input--docs) apply here too, and also these:
+
+| HDS                                                        | Hieno                       | Reason                                               |
+| ---------------------------------------------------------- | --------------------------- | ---------------------------------------------------- |
+| `onSend`                                                   | `searched`                  | An event in the past tense, as in Angular            |
+| The component asks the app for suggestions with `onSearch` | The app gives `suggestions` | Works with signals, and the app decides when to load |
+| `historyId` keeps earlier searches                         | None                        | The app decides what to keep about people            |
+| `hideSubmitButton`                                         | Always shows the button     | People can search without a keyboard                 |

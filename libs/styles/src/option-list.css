@@ -1,0 +1,126 @@
+/*
+ * Contract:
+ *   .hn-popup                    a panel on top of the page. The width of the control that
+ *                                opens it is in --hn-popup-min-width
+ *   .hn-option-list              a list of options, with role="listbox"
+ *     [aria-multiselectable]     "true" when people can choose several
+ *   .hn-option-group             options under an .hn-option-group-label
+ *     [data-hidden]              the filter hides every option in it
+ *   .hn-option                   one option, with role="option"
+ *     [aria-selected]            "true" on a chosen option
+ *     [aria-disabled]            "true" on an option that people cannot choose
+ *     [data-highlighted]         the option that Enter chooses
+ *     [data-hidden]              the filter hides it
+ *   .hn-suggestion               with .hn-option, a text that people can choose instead of
+ *                                typing it. It is never a chosen option
+ *
+ * A popup is at the end of the page. It gets custom properties from the root of the page,
+ * not from the elements around the control. The names that start with --_ are private. The
+ * icon is Lucide check.
+ */
+@layer hieno {
+  .hn-popup {
+    background-color: var(--hn-color-surface);
+    border: var(--hn-control-border-width) solid var(--hn-color-border-hover);
+    box-shadow: var(--hn-shadow-overlay);
+    box-sizing: border-box;
+    color: var(--hn-color-text);
+    display: flex;
+    flex-direction: column;
+    font-family: var(--hn-body-font-family);
+    font-size: var(--hn-body-font-size);
+    line-height: var(--hn-body-line-height);
+    max-block-size: inherit;
+    min-inline-size: var(--hn-popup-min-width, 0);
+  }
+
+  .hn-option-list {
+    box-sizing: border-box;
+    /* Half an option more, so that people see that they can scroll. */
+    max-block-size: calc(6.5 * var(--hn-control-small-min-size));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .hn-option-group-label {
+    font-weight: var(--hn-control-font-weight);
+    padding: var(--hn-spacing-inline-gap) var(--hn-field-padding-inline);
+  }
+
+  .hn-option-group:not(:first-child) {
+    border-block-start: var(--hn-divider-width) solid var(--hn-color-divider);
+  }
+
+  .hn-option {
+    --_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+
+    align-items: center;
+    box-sizing: border-box;
+    column-gap: var(--hn-spacing-inline-gap);
+    cursor: pointer;
+    display: flex;
+    min-block-size: var(--hn-control-small-min-size);
+    overflow-wrap: anywhere;
+    padding: var(--hn-spacing-inline-gap) var(--hn-field-padding-inline);
+  }
+
+  .hn-option[data-hidden],
+  .hn-option-group[data-hidden] {
+    display: none;
+  }
+
+  .hn-option[data-highlighted] {
+    background-color: var(--hn-color-action-subtle);
+    /* Inside the option, because the list hides what is outside it. */
+    outline: var(--hn-control-border-width) solid var(--hn-color-action);
+    outline-offset: calc(-1 * var(--hn-control-border-width));
+  }
+
+  .hn-option:not(.hn-suggestion)[aria-selected='true'] {
+    background-color: var(--hn-color-action);
+    color: var(--hn-color-on-action);
+  }
+
+  .hn-option:not(.hn-suggestion)[aria-selected='true'][data-highlighted] {
+    background-color: var(--hn-color-action-hover);
+    outline-color: var(--hn-color-on-action);
+    outline-offset: calc(-2 * var(--hn-control-border-width));
+  }
+
+  .hn-option:not(.hn-suggestion)[aria-selected='true']::after {
+    background-color: currentcolor;
+    block-size: var(--hn-control-icon-size);
+    content: '';
+    flex-shrink: 0;
+    inline-size: var(--hn-control-icon-size);
+    margin-inline-start: auto;
+    mask: var(--_icon) center / contain no-repeat;
+  }
+
+  .hn-option[aria-disabled='true'] {
+    color: var(--hn-color-text-disabled);
+    cursor: not-allowed;
+  }
+
+  /* Forced colours replace the backgrounds, so the states use system colours. */
+  @media (forced-colors: active) {
+    .hn-option[data-highlighted] {
+      outline-color: Highlight;
+    }
+
+    .hn-option:not(.hn-suggestion)[aria-selected='true'],
+    .hn-option:not(.hn-suggestion)[aria-selected='true'][data-highlighted] {
+      background-color: Highlight;
+      color: HighlightText;
+      forced-color-adjust: none;
+    }
+
+    .hn-option:not(.hn-suggestion)[aria-selected='true'][data-highlighted] {
+      outline-color: HighlightText;
+    }
+
+    .hn-option[aria-disabled='true'] {
+      color: GrayText;
+    }
+  }
+}

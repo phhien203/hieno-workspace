@@ -1,0 +1,48 @@
+/*
+ * Contract:
+ *   .hn-search-input          holds an .hn-input with type="search", and .hn-input-button
+ *                             elements, see input.css and input-button.css. Suggestions
+ *                             are in a popup, see option-list.css
+ *   .hn-search-input-clear    the button that removes the text, before the search button
+ *   .hn-search-input-status   a live region, visible only to screen readers
+ */
+@layer hieno {
+  .hn-search-input {
+    display: block;
+    position: relative;
+  }
+
+  .hn-search-input > .hn-input:not([readonly]),
+  .hn-search-input > .hn-input:disabled {
+    padding-inline-end: calc(
+      2 * var(--hn-control-min-size) + var(--hn-spacing-inline-gap)
+    );
+  }
+
+  /* There is a button that does the same. */
+  .hn-search-input > .hn-input::-webkit-search-cancel-button {
+    appearance: none;
+  }
+
+  .hn-search-input > .hn-search-input-clear {
+    inset-inline-end: calc(
+      var(--hn-control-min-size) - var(--hn-control-border-width)
+    );
+  }
+
+  .hn-search-input:has(> .hn-input[readonly]:not(:disabled))
+    > .hn-input-button {
+    display: none;
+  }
+
+  .hn-search-input-status {
+    block-size: 1px;
+    clip-path: inset(50%);
+    inline-size: 1px;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    overflow: hidden;
+    position: absolute;
+    white-space: nowrap;
+  }
+}

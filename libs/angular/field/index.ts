@@ -18,3 +18,4 @@ export {
   hnProvideFieldErrorTexts,
   hnProvideTexts,
 } from './field-error-texts'
+export { HnPopup } from './popup'
