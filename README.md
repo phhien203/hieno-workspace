@@ -76,14 +76,14 @@ Use Node.js 24 and pnpm, then run `pnpm install`.
 
 ### Test a component
 
-Every component has these checks. `libs/angular/button` is the example to follow, and `libs/angular/input` for form controls.
+Every component has these checks. `libs/angular/button` is the example to follow, `libs/angular/input` for form controls, and `libs/angular/number-input` for an input with buttons.
 
 - **Unit tests**, in `<name>.spec.ts`, cover inputs, outputs, state and the attributes that `@hieno/styles` depends on.
 - **Stories** cover every variant, size and state. Show hover, focus and active with `parameters: { pseudo: { hover: true } }`. `pnpm test-storybook` runs each story with its `play` function and axe. A violation of the WCAG 2.2 AA or best-practice rules fails.
 - **Visual baselines**, in `libs/angular/e2e/baselines`, exist for every story. After an intended change, push it and run `gh workflow run update-visual.yml --ref <branch>`, or start **Update visual baselines** on the Actions page. It commits the new images to that branch and starts CI. Pull the commit and look at the images. Fonts can render differently on your computer, so `pnpm test-visual` may report differences there that CI does not, and images from `pnpm update-visual` may not match CI. When CI fails, its `visual-report` artifact shows the differences.
 - **Browser tests**, in `libs/angular/e2e/<name>.e2e.ts`, cover what a story cannot do: a real pointer, forced colours and reduced motion. `pnpm test-visual` runs them too.
 
-Write the template of a story in full, without `${}`. Storybook derives the example code from it and shows a warning sign when it cannot. An example that needs a class, such as a form, is a component in `<name>/examples`; the story shows its file as the example code. The `@import` tag of a component sets the import in that code.
+Write the template of a story in full, without `${}`. Storybook derives the example code from it and shows a warning sign when it cannot. An example that needs a class, such as a form, is a component in `<name>/examples`; the story shows its file as the example code, with `example()` from `.storybook/example.ts`. The `@import` tag of a component sets the import in that code.
 
 #### Keyboard tests
 
