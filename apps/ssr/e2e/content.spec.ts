@@ -61,6 +61,8 @@ test('the content components work after hydration', async ({ page }) => {
   await expect(status).toHaveText('The page is loading')
   await page.getByRole('button', { name: 'Stop loading' }).click()
   await expect(status).toHaveText('The page has loaded')
+  // The stylesheet has gone with the spinner, but nobody should see this text.
+  await expect(status).toHaveCSS('height', '1px')
   await expect(status).toHaveCount(0)
 
   await page.getByRole('button', { name: 'Delete', exact: true }).click()

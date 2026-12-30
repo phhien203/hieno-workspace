@@ -1,5 +1,15 @@
 import { DOCUMENT, Injectable, type OnDestroy, inject } from '@angular/core'
 
+// The styles of the spinner go away with the last one, a moment before this region.
+const HIDDEN: Partial<CSSStyleDeclaration> = {
+  blockSize: '1px',
+  clipPath: 'inset(50%)',
+  inlineSize: '1px',
+  overflow: 'hidden',
+  position: 'absolute',
+  whiteSpace: 'nowrap',
+}
+
 /**
  * One live region for every spinner on the page. A spinner cannot have its own, because
  * screen readers say nothing about a region that goes away.
@@ -48,6 +58,7 @@ export class HnLoadingStatus implements OnDestroy {
   private createRegion(): HTMLElement {
     const region = this.document.createElement('div')
     region.className = 'hn-loading-status'
+    Object.assign(region.style, HIDDEN)
     region.setAttribute('role', 'status')
     // An open dialog hides everything around it, except elements with this attribute.
     region.setAttribute('aria-live', 'polite')
