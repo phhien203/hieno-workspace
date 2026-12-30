@@ -279,3 +279,45 @@ it('keeps two groups of Reactive Forms apart', async () => {
     false,
   ])
 })
+
+describe('HnRadioButton in a loop', () => {
+  it('works with Signal Forms', async () => {
+    @Component({
+      imports: [...PARTS, FormField],
+      template: `
+        <fieldset hnSelectionGroup>
+          <legend hnLegend>Delivery</legend>
+          @for (option of options; track option) {
+            <hn-field>
+              <input
+                type="radio"
+                hnRadioButton
+                [formField]="order.delivery"
+                [value]="option"
+              />
+              <label hnLabel>{{ option }}</label>
+            </hn-field>
+          }
+          <hn-field-error />
+        </fieldset>
+      `,
+    })
+    class LoopHost {
+      readonly options = ['post', 'pickup']
+      readonly order = form(signal({ delivery: 'pickup' }), (path) => {
+        required(path.delivery)
+      })
+    }
+
+    const fixture = TestBed.createComponent(LoopHost)
+    await fixture.whenStable()
+    const host = fixture.nativeElement as HTMLElement
+    const group = host.querySelector('fieldset')
+
+    expect(group?.getAttribute('role')).toBe('radiogroup')
+    expect(group?.getAttribute('aria-required')).toBe('true')
+    expect(
+      [...host.querySelectorAll('input')].map(({ checked }) => checked),
+    ).toEqual([false, true])
+  })
+})

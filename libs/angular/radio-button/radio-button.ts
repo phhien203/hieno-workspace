@@ -1,12 +1,14 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  type OnInit,
   ViewEncapsulation,
   computed,
   effect,
   forwardRef,
   inject,
   input,
+  signal,
 } from '@angular/core'
 import { AbstractControl, RadioControlValueAccessor } from '@angular/forms'
 import { FORM_FIELD } from '@angular/forms/signals'
@@ -54,7 +56,7 @@ let nextId = 0
     '[attr.name]': 'nativeName()',
   },
 })
-export class HnRadioButton implements HnGroupRadio {
+export class HnRadioButton implements HnGroupRadio, OnInit {
   private readonly fieldControl = inject(BrnFieldControl, { self: true })
   private readonly group = inject(HnSelectionGroup, { optional: true })
   private readonly formField = inject(FORM_FIELD, {
@@ -83,8 +85,12 @@ export class HnRadioButton implements HnGroupRadio {
   /** @internal */
   readonly labelableId = this.id
 
+  // In a loop, the group finds the radio button before Angular sets the field.
+  private readonly isReady = signal(false)
+
   /** @internal */
   readonly boundControl = computed(() => {
+    if (!this.isReady()) return undefined
     if (this.formField) return this.formField.field()
 
     // The state is a signal, and tells when Angular has found the control.
@@ -105,7 +111,14 @@ export class HnRadioButton implements HnGroupRadio {
   }
 
   /** @internal */
+  ngOnInit() {
+    this.isReady.set(true)
+  }
+
+  /** @internal */
   isRequired(): boolean {
+    if (!this.isReady()) return false
+
     return this.formField
       ? Boolean(this.formField.state().required?.())
       : hnIsRequired(this.fieldControl.ngControl?.control)
