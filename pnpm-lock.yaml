@@ -476,6 +476,9 @@ importers:
       '@property/api-contract':
         specifier: workspace:^
         version: link:../../libs/property/api-contract
+      '@property/branding':
+        specifier: workspace:^
+        version: link:../../libs/property/branding
       '@property/buildings':
         specifier: workspace:^
         version: link:../../libs/property/buildings
@@ -700,6 +703,64 @@ importers:
         specifier: 'catalog:'
         version: 6.0.3
 
+  libs/property/brand-colors:
+    devDependencies:
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.5
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vitest:
+        specifier: 'catalog:'
+        version: 4.1.12(@types/node@24.19.5)(@vitest/browser-playwright@4.1.12)(@vitest/browser@4.1.12)(@vitest/coverage-v8@4.1.12)(jsdom@31.3.0)(msw@3.0.13(@types/node@24.19.5)(supports-color@7.2.0)(typescript@6.0.3)(vite@8.4.6(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@7.2.0))(sass-embedded@1.108.2)(sass@1.108.2)(yaml@2.9.1)))(vite@8.4.6(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@7.2.0))(sass-embedded@1.108.2)(sass@1.108.2)(yaml@2.9.1))
+
+  libs/property/branding:
+    dependencies:
+      '@angular/cdk':
+        specifier: 'catalog:'
+        version: 22.3.5(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(@angular/forms@22.3.4(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(@angular/platform-browser@22.3.4(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)))(rxjs@7.8.2))(@angular/platform-browser@22.3.4(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)))(rxjs@7.8.2)
+      '@angular/common':
+        specifier: 'catalog:'
+        version: 22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(rxjs@7.8.2)
+      '@angular/core':
+        specifier: 'catalog:'
+        version: 22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)
+      '@angular/forms':
+        specifier: 'catalog:'
+        version: 22.3.4(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(@angular/platform-browser@22.3.4(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)))(rxjs@7.8.2)
+      '@angular/router':
+        specifier: 'catalog:'
+        version: 22.3.4(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(@angular/platform-browser@22.3.4(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)))(rxjs@7.8.2)
+      '@hieno/angular':
+        specifier: workspace:^
+        version: link:../../angular/dist
+      '@property/api-contract':
+        specifier: workspace:^
+        version: link:../api-contract
+      '@property/brand-colors':
+        specifier: workspace:^
+        version: link:../brand-colors
+      '@property/tenancy':
+        specifier: workspace:^
+        version: link:../tenancy
+      rxjs:
+        specifier: 'catalog:'
+        version: 7.8.2
+    devDependencies:
+      '@angular/compiler':
+        specifier: 'catalog:'
+        version: 22.3.4
+      '@angular/compiler-cli':
+        specifier: 'catalog:'
+        version: 22.3.4(@angular/compiler@22.3.4)(typescript@6.0.3)
+      '@angular/platform-browser':
+        specifier: 'catalog:'
+        version: 22.3.4(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+
   libs/property/buildings:
     dependencies:
       '@angular/cdk':
@@ -809,6 +870,9 @@ importers:
       '@property/api-contract':
         specifier: workspace:^
         version: link:../api-contract
+      '@property/brand-colors':
+        specifier: workspace:^
+        version: link:../brand-colors
       msw:
         specifier: 'catalog:'
         version: 3.0.13(@types/node@24.19.5)(supports-color@7.2.0)(typescript@6.0.3)(vite@8.4.6(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@7.2.0))(sass-embedded@1.108.2)(sass@1.108.2)(yaml@2.9.1))
@@ -852,6 +916,9 @@ importers:
       '@ng-icons/lucide':
         specifier: 'catalog:'
         version: 36.2.1(@ng-icons/core@36.2.1(@angular-devkit/schematics@22.3.2(chokidar@6.0.1))(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(@schematics/angular@22.3.2(chokidar@6.0.1))(rxjs@7.8.2))
+      '@property/api-contract':
+        specifier: workspace:^
+        version: link:../api-contract
       '@property/tenancy':
         specifier: workspace:^
         version: link:../tenancy

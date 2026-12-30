@@ -1,6 +1,6 @@
 # Property Inspections plan
 
-Status: Milestones 1 and 2 are built and reviewed. Milestone 3 is next.
+Status: Milestones 1 to 3 are built, so the MVP is complete. The owner decided not to publish it yet.
 
 This file records what we discussed and decided, so work can go on in a later session. Update it when a decision changes or a milestone ends. The reasons behind the tenancy design are in [ADR 0017](../adr/0017-one-component-tree-for-each-company.md).
 
@@ -50,17 +50,19 @@ A sidebar as high as the window, with the company and its switcher at the top, t
 
 ### Projects
 
-| Project                          | Tag                | Contents                                               |
-| -------------------------------- | ------------------ | ------------------------------------------------------ |
-| `apps/property-inspections`      | `type:app`         | Routes, sign-in and error pages, browser tests         |
-| `libs/property/shell`            | `type:feature`     | The layout                                             |
-| `libs/property/buildings`        | `type:feature`     | The pages about buildings                              |
-| `libs/property/inspection-pages` | `type:feature`     | The list of inspections, the checklist and the summary |
-| `libs/property/tenancy`          | `type:data-access` | Session, current company, guards, brand, page title    |
-| `libs/property/mock-api`         | `type:mock`        | The mock backend, with its data                        |
-| `libs/property/api-contract`     | `type:contract`    | OpenAPI and its types                                  |
+| Project                          | Tag                | Contents                                                    |
+| -------------------------------- | ------------------ | ----------------------------------------------------------- |
+| `apps/property-inspections`      | `type:app`         | Routes, sign-in and error pages, browser tests              |
+| `libs/property/shell`            | `type:feature`     | The layout                                                  |
+| `libs/property/buildings`        | `type:feature`     | The pages about buildings                                   |
+| `libs/property/inspection-pages` | `type:feature`     | The list of inspections, the checklist and the summary      |
+| `libs/property/tenancy`          | `type:data-access` | Session, current company, guards, brand, page title         |
+| `libs/property/branding`         | `type:feature`     | The branding settings                                       |
+| `libs/property/brand-colors`     | `type:util`        | The steps of a brand colour, and whether people can read it |
+| `libs/property/mock-api`         | `type:mock`        | The mock backend, with its data                             |
+| `libs/property/api-contract`     | `type:contract`    | OpenAPI and its types                                       |
 
-ESLint enforces the direction: app → feature → data-access → contract. Features do not know each other. Only the app knows the mock backend. The design system knows none of these.
+ESLint enforces the direction: app → feature → data-access → contract. Features and the mock backend can also use `type:util`, which knows nothing. Features do not know each other. Only the app knows the mock backend. The design system knows none of these.
 
 The libraries have no build of their own. The app compiles their source.
 
@@ -78,13 +80,23 @@ The app uses the Angular CLI from its own folder, like `apps/ssr`, because pnpm 
 - The browser makes photos smaller, which also removes the place where they were taken. For now they are in the session storage, with room for only a few. Real uploads come with the backend.
 - The building page shows inspections and faults through its own API calls, because features do not know each other.
 
+### Report and demo
+
+- The report is a page that people print or save as a PDF with their browser. No PDF library or server is needed.
+- It shows the brand of today, not the brand on the day of the inspection. The name and address of the building are also those of today.
+- The sign-in page has a button that resets the demo, because only the demo has that page.
+
 ### White labelling
 
 - A company replaces the logo and four Primitive Tokens: `--hn-color-brand` and its `-dark`, `-medium-light` and `-light` steps. The Role Tokens follow.
 - The tokens are set on the root element, because the Role Tokens get their value there. A preview therefore has to be in an iframe.
 - Companies cannot change error and success colours, spacing or layout, or add CSS. This protects accessibility and keeps support small.
-- A test checks the contrast of every demo brand.
-- It shows in the shell now. Later: branding settings with a live preview, the inspection report, the sign-in page and the owner portal.
+- An admin chooses one colour, and the backend makes the other three steps. They cannot publish a colour with a contrast below 4.5 on the backgrounds of the app. The page offers the nearest darker colour that works.
+- The page and the backend use the same rules, from `libs/property/brand-colors`.
+- The preview is the app itself in a frame. The two talk with `postMessage`, and only on the same origin. A real host therefore has to allow frames from its own origin: `frame-ancestors 'self'`.
+- Logos become a PNG of 128 pixels in the browser. The backend refuses SVG, because it can hold scripts.
+- A brand has a version, like buildings and inspections.
+- It shows in the app and on the report. Later: the sign-in page and the owner portal.
 
 ## Milestones
 
@@ -106,12 +118,12 @@ The app uses the Angular CLI from its own folder, like `apps/ssr`, because pnpm 
 - [x] A failed answer makes a fault
 - [x] Submit, then read a summary
 
-### 3. Ready to show — next
+### 3. Ready to show — built
 
-- [ ] Branding settings: choose one colour, make the four steps, check contrast, preview, publish
-- [ ] An inspection report to print, with the brand
-- [ ] A button that resets the demo data
-- [ ] Public deployment and a short case study, with what we left out and why
+- [x] Branding settings: choose one colour, make the four steps, check contrast, preview, publish
+- [x] An inspection report to print, with the brand
+- [x] A button that resets the demo data
+- [ ] Public deployment and a short case study, with what we left out and why. Not now: the owner decides when
 
 ### After the MVP
 
@@ -131,7 +143,7 @@ Not planned: microservices, a database for each company, a mobile app and AI fea
 - After a conflict, people load the latest version and enter their last change again.
 - A photo that is uploaded, but never saved in an answer, stays in the storage. The backend has to clean these up.
 - Faults have no status. Closing them comes with repair jobs.
-- The building form does not warn about unsaved changes, also when people switch company.
+- The building form and the branding page do not warn about unsaved changes, also when people switch company.
 - The demo data is in the session storage, so each tab has its own.
 - The app has no deployment. Its host has to answer unknown paths with `index.html`.
 - The screen texts are only in English.

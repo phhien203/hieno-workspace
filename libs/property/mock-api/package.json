@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@property/api-contract": "workspace:^",
+    "@property/brand-colors": "workspace:^",
     "msw": "catalog:"
   },
   "devDependencies": {

@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router'
 import { HnMenu, HnMenuFor, HnMenuItem } from '@hieno/angular/dropdown-menu'
 import { NgIcon, provideIcons } from '@ng-icons/core'
 import { lucideCheck, lucideChevronsUpDown } from '@ng-icons/lucide'
-import { CurrentTenant, SessionStore } from '@property/tenancy'
+import { CurrentTenant, SessionStore, TenantBrand } from '@property/tenancy'
 
 /** Shows the company, and a menu with the others when there are any. */
 @Component({
@@ -20,7 +20,7 @@ import { CurrentTenant, SessionStore } from '@property/tenancy'
         [attr.title]="collapsed() ? tenant.name : null"
         [hnMenuFor]="companies"
       >
-        <img alt="" height="32" width="32" [src]="tenant.brand.logoUrl" />
+        <img alt="" height="32" width="32" [src]="brand().logoUrl" />
         <span class="name">{{ tenant.name }}</span>
         <ng-icon
           class="arrows"
@@ -30,7 +30,7 @@ import { CurrentTenant, SessionStore } from '@property/tenancy'
       </button>
     } @else {
       <div class="company">
-        <img alt="" height="32" width="32" [src]="tenant.brand.logoUrl" />
+        <img alt="" height="32" width="32" [src]="brand().logoUrl" />
         <span class="name">{{ tenant.name }}</span>
       </div>
     }
@@ -91,6 +91,7 @@ import { CurrentTenant, SessionStore } from '@property/tenancy'
 
     img {
       flex-shrink: 0;
+      object-fit: contain;
     }
 
     .name {
@@ -110,5 +111,6 @@ export class TenantSwitcher {
   readonly collapsed = input(false)
 
   protected readonly tenant = inject(CurrentTenant).tenant
+  protected readonly brand = inject(TenantBrand).brand
   protected readonly memberships = inject(SessionStore).memberships
 }

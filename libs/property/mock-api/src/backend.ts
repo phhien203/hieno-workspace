@@ -18,13 +18,15 @@ export const invalid = () =>
 export const notFound = () =>
   problem(404, 'not-found', 'There is no such thing')
 
-export function sessionOf(userId: string | null): Session | undefined {
-  const user = USERS.find(({ id }) => id === userId)
+/** The session of the person who is signed in. */
+export function sessionOf(store: MockStore): Session | undefined {
+  const user = USERS.find(({ id }) => id === store.userId)
   if (!user) return undefined
 
   return {
     user: { id: user.id, name: user.name },
-    memberships: TENANTS.flatMap((tenant) => {
+    memberships: TENANTS.flatMap((each) => {
+      const tenant = { ...each, brand: store.brandOf(each) }
       const role = user.roles[tenant.slug]
       return role ? [{ tenant, role, permissions: [...PERMISSIONS[role]] }] : []
     }),
@@ -37,7 +39,7 @@ export function refuse(
   tenant: unknown,
   permission: Permission,
 ) {
-  const session = sessionOf(store.userId)
+  const session = sessionOf(store)
   if (!session) return problem(401, 'signed-out', 'Sign in first')
 
   const membership = session.memberships.find(

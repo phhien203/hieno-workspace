@@ -16,4 +16,10 @@ export const INSPECTION_ROUTES: Routes = [
     loadComponent: () =>
       import('./inspection-page').then((m) => m.InspectionPage),
   },
+  {
+    path: ':inspectionId/report',
+    title: 'Inspection report',
+    loadComponent: () =>
+      import('./inspection-report').then((m) => m.InspectionReport),
+  },
 ]

@@ -15,6 +15,7 @@
     "@fontsource/inter": "catalog:",
     "@hieno/angular": "workspace:^",
     "@property/api-contract": "workspace:^",
+    "@property/branding": "workspace:^",
     "@property/buildings": "workspace:^",
     "@property/inspection-pages": "workspace:^",
     "@property/mock-api": "workspace:^",

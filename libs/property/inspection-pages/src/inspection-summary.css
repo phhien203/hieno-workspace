@@ -58,3 +58,38 @@ img {
   max-block-size: 20rem;
   max-inline-size: 100%;
 }
+
+@media print {
+  /* Browsers cut a grid in the wrong place at the end of a page, so this has none. */
+  :host,
+  li {
+    display: block;
+  }
+
+  /* They also leave out backgrounds, and the text on them is white. */
+  :host {
+    max-inline-size: none;
+    print-color-adjust: exact;
+  }
+
+  section {
+    margin-block-start: var(--hn-spacing-l);
+  }
+
+  h2 {
+    break-after: avoid;
+  }
+
+  li {
+    break-inside: avoid;
+  }
+
+  .note,
+  .photos {
+    margin-block-start: var(--hn-spacing-2-xs);
+  }
+
+  img {
+    max-block-size: 7cm;
+  }
+}

@@ -65,11 +65,15 @@ export function toSummary(
   userId: string | null,
 ): InspectionSummary {
   const { id, buildingId, inspectorId, answers } = inspection
+  const building = buildings.find((each) => each.id === buildingId)
   return {
     id,
     building: {
       id: buildingId,
-      name: buildings.find((each) => each.id === buildingId)?.name ?? '',
+      name: building?.name ?? '',
+      address: building
+        ? `${building.street}, ${building.postalCode} ${building.city}`
+        : '',
     },
     status: inspection.submittedAt ? 'submitted' : 'draft',
     editable: canEdit(inspection, userId),

@@ -17,6 +17,7 @@ const BUILDING = {
   city: 'Helsinki',
 }
 const UPDATE = { ...BUILDING, version: 1 }
+const BRAND = { version: 1, color: '#7a1f5c', logo: null }
 const ANSWER = {
   result: 'pass',
   note: '',
@@ -91,6 +92,7 @@ describe('requests about a company', () => {
     ['POST', '/inspections/h-1-first/photos', {}],
     ['POST', '/inspections/h-1-first/submission', { version: 1 }],
     ['GET', '/photos/p'],
+    ['PUT', '/brand', BRAND],
   ]
 
   it.each(REQUESTS)('need a session: %s %s', async (method, path, body) => {
@@ -319,4 +321,71 @@ describe('inspections', () => {
     await send('PUT', path, { ...ANSWER, version: 2, saveId: 'b' })
     expect(await status('northside')).toBe(404)
   })
+})
+
+describe('the brand', () => {
+  const PATH = '/tenants/northside/brand'
+  const brands = async () => {
+    const { memberships }: Session = await (
+      await send('GET', '/session')
+    ).json()
+    return memberships.map(({ tenant }) => tenant.brand)
+  }
+
+  it('changes for one company, with the steps of its colour', async () => {
+    await signIn('aino')
+    const [before, harbour] = await brands()
+    const published = await send('PUT', PATH, BRAND)
+
+    expect(published.status).toBe(200)
+    const [after, other] = await brands()
+    expect(after).toMatchObject({
+      color: '#7a1f5c',
+      logoUrl: before.logoUrl,
+      version: 2,
+    })
+    expect(after.colorLight).not.toBe(before.colorLight)
+    expect(other).toEqual(harbour)
+  })
+
+  it.each([
+    ['a colour that people cannot read', { color: '#ffd400' }],
+    ['something else than a colour', { color: 'red; display: none' }],
+    [
+      'a logo that is not a PNG',
+      { logo: 'data:image/svg+xml;base64,PHN2Zz4=' },
+    ],
+    ['a logo from another place', { logo: 'https://example.com/a.png' }],
+  ])('refuses %s', async (_, change) => {
+    await signIn('aino')
+    const response = await send('PUT', PATH, { ...BRAND, ...change })
+    expect(response.status).toBe(422)
+  })
+
+  it('refuses an old version, and people without the permission', async () => {
+    await signIn('aino')
+    await send('PUT', PATH, BRAND)
+    expect((await send('PUT', PATH, BRAND)).status).toBe(409)
+
+    await signIn('mikko')
+    const response = await send('PUT', PATH, { ...BRAND, version: 2 })
+    expect(response.status).toBe(403)
+  })
+})
+
+it('puts the demo data back', async () => {
+  await signIn('aino')
+  await send('PUT', '/tenants/northside/buildings/n-1', UPDATE)
+  await send('PUT', '/tenants/northside/brand', BRAND)
+  sessionStorage.setItem('property-mock-photo/northside/p', 'AAAA')
+
+  expect((await send('DELETE', '/demo-data')).status).toBe(204)
+
+  expect((await send('GET', '/session')).status).toBe(401)
+  expect(sessionStorage.getItem('property-mock-photo/northside/p')).toBeNull()
+  await signIn('aino')
+  const building = await send('GET', '/tenants/northside/buildings/n-1')
+  expect(await building.json()).toMatchObject({ version: 1 })
+  const { memberships }: Session = await (await send('GET', '/session')).json()
+  expect(memberships[0].tenant.brand.version).toBe(1)
 })

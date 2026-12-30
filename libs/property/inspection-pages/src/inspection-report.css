@@ -1,0 +1,92 @@
+:host,
+article {
+  display: grid;
+  gap: var(--hn-spacing-l);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+:host {
+  max-inline-size: 44rem;
+}
+
+p {
+  margin: 0;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--hn-spacing-s);
+}
+
+header {
+  border-block-end: var(--hn-accent-width) solid var(--hn-color-action);
+  display: grid;
+  gap: var(--hn-spacing-3-xs);
+  padding-block-end: var(--hn-spacing-m);
+}
+
+.company {
+  align-items: center;
+  color: var(--hn-color-action);
+  display: flex;
+  font-weight: var(--hn-heading-font-weight);
+  gap: var(--hn-spacing-xs);
+  margin-block-end: var(--hn-spacing-m);
+}
+
+.company img {
+  object-fit: contain;
+}
+
+.building {
+  font-weight: var(--hn-font-weight-medium);
+}
+
+.faults {
+  background-color: var(--hn-color-action-subtle);
+  padding: var(--hn-spacing-m);
+}
+
+ol {
+  display: grid;
+  gap: var(--hn-spacing-s);
+  margin: var(--hn-spacing-s) 0 0;
+  padding-inline-start: 1.5em;
+}
+
+.note {
+  font-weight: var(--hn-font-weight-medium);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+@media print {
+  /* Browsers cut a grid in the wrong place at the end of a page. */
+  :host,
+  article,
+  ol {
+    display: block;
+  }
+
+  .faults {
+    margin-block: var(--hn-spacing-l);
+  }
+
+  li + li {
+    margin-block-start: var(--hn-spacing-s);
+  }
+
+  :host {
+    max-inline-size: none;
+    print-color-adjust: exact;
+  }
+
+  .actions {
+    display: none;
+  }
+
+  li {
+    break-inside: avoid;
+  }
+}

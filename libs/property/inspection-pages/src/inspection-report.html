@@ -1,0 +1,81 @@
+@if (result.hasValue() && result.value().submittedAt) { @let inspection =
+result.value();
+<div class="actions">
+  <button hnButton type="button" (click)="print()">Print or save as PDF</button>
+  <a
+    hnButton
+    variant="secondary"
+    [routerLink]="current.link('inspections', inspection.id)"
+    >Back to the inspection</a
+  >
+</div>
+
+<article aria-labelledby="report-heading">
+  <header>
+    <div class="company">
+      <img alt="" height="48" width="48" [src]="brand().logoUrl" />
+      {{ current.tenant.name }}
+    </div>
+    <h1 hnHeading id="report-heading" size="l">Inspection report</h1>
+    <p class="building">{{ inspection.building.name }}</p>
+    <p>{{ inspection.building.address }}</p>
+  </header>
+
+  <section class="faults" aria-labelledby="report-faults">
+    <h2 hnHeading id="report-faults" size="m">
+      {{ faults().length === 0 ? 'No faults' : faults().length === 1 ? '1 fault'
+      : faults().length + ' faults' }}
+    </h2>
+    @if (faults().length > 0) {
+    <ol>
+      @for (fault of faults(); track fault.itemId) {
+      <li>
+        <div class="note">{{ fault.note }}</div>
+        <div class="question">Expected: {{ fault.question }}</div>
+      </li>
+      }
+    </ol>
+    } @else {
+    <p>
+      Everything that applies to this building was in order on {{
+      inspection.submittedAt | date: 'd MMMM y' }}.
+    </p>
+    }
+  </section>
+
+  <property-inspection-summary [inspection]="inspection" />
+</article>
+} @else {
+<h1 hnHeading size="l">Inspection report</h1>
+@if (result.hasValue()) {
+<div hnEmpty border>
+  <h2 hnEmptyHeading>The report is not ready</h2>
+  <p>It is here when the inspection is submitted.</p>
+  <div hnEmptyActions>
+    <a hnButton [routerLink]="current.link('inspections', result.value().id)"
+      >Go to the inspection</a
+    >
+  </div>
+</div>
+} @else if (result.statusCode() === 404) {
+<div hnEmpty border>
+  <h2 hnEmptyHeading>We cannot find this inspection</h2>
+  <p>The address may be wrong.</p>
+  <div hnEmptyActions>
+    <a hnButton [routerLink]="current.link('inspections')"
+      >Show all inspections</a
+    >
+  </div>
+</div>
+} @else if (result.error()) {
+<div role="alert">
+  <hn-notification label="We could not load the report" variant="error">
+    <p>Check your connection, and try again.</p>
+    <button hnButton size="small" type="button" (click)="result.reload()">
+      Try again
+    </button>
+  </hn-notification>
+</div>
+} @else {
+<hn-loading-spinner />
+} }

@@ -1,6 +1,6 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http'
 import { Service, computed, inject, signal } from '@angular/core'
-import type { Membership, Session } from '@property/api-contract'
+import type { Brand, Membership, Session } from '@property/api-contract'
 import { firstValueFrom } from 'rxjs'
 
 export const SESSION_URL = '/api/session'
@@ -45,6 +45,21 @@ export class SessionStore {
   /** Forgets the session, when the backend has already ended it. */
   clear() {
     this.session.set(null)
+  }
+
+  /** Shows a brand that somebody just published. */
+  setBrand(tenant: string, brand: Brand) {
+    this.session.update(
+      (session) =>
+        session && {
+          ...session,
+          memberships: session.memberships.map((each) =>
+            each.tenant.slug === tenant
+              ? { ...each, tenant: { ...each.tenant, brand } }
+              : each,
+          ),
+        },
+    )
   }
 
   membershipOf(tenant: string | null | undefined): Membership | undefined {

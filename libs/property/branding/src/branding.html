@@ -1,0 +1,118 @@
+<div>
+  <h1 hnHeading size="l">Branding</h1>
+  <p hnText>
+    Everybody at {{ current.tenant.name }} sees this brand, and it is on your
+    inspection reports.
+  </p>
+</div>
+
+<div role="status">
+  @if (isPublished() && !hasChanges()) {
+  <hn-notification label="Your brand is published" variant="success" />
+  }
+</div>
+<div role="alert">
+  @if (problem(); as text) {
+  <hn-notification label="We could not publish the brand" variant="error">
+    {{ text }}
+  </hn-notification>
+  }
+</div>
+
+<form novalidate (submit)="publish($event)">
+  <div class="color">
+    <hn-field>
+      <label hnLabel>Colour</label>
+      <input
+        hnInput
+        autocomplete="off"
+        spellcheck="false"
+        [formField]="fields.color"
+      />
+      <hn-field-error />
+    </hn-field>
+    <input
+      class="picker"
+      aria-label="Pick a colour"
+      type="color"
+      [value]="color()"
+      (input)="pick($event)"
+    />
+  </div>
+
+  <div role="status">
+    @if (advice(); as advice) {
+    <hn-notification label="This colour is hard to read" variant="alert">
+      <p>
+        Its contrast is {{ advice.contrast }}, and text needs {{ minContrast }}.
+        {{ advice.nearest }} is the nearest colour that works.
+      </p>
+      <button
+        hnButton
+        size="small"
+        type="button"
+        variant="secondary"
+        (click)="setColor(advice.nearest)"
+      >
+        Use {{ advice.nearest }}
+      </button>
+    </hn-notification>
+    }
+  </div>
+
+  <div>
+    <h2 hnHeading size="s">Shades</h2>
+    <ul class="steps">
+      @for (step of steps(); track step.name) {
+      <li>
+        <span class="step" [style.background-color]="step.color"></span>
+        <span>{{ step.name }}</span>
+        <code>{{ step.color }}</code>
+      </li>
+      }
+    </ul>
+  </div>
+
+  <div class="logo">
+    <img alt="Logo" height="64" width="64" [src]="brand().logoUrl" />
+    <hn-field>
+      <label hnLabel>New logo</label>
+      <hn-file-input>
+        <input
+          hnFile
+          accept="image/png,image/jpeg,image/webp"
+          type="file"
+          [value]="files()"
+          (valueChange)="chooseLogo($event)"
+        />
+      </hn-file-input>
+      <hn-helper-text
+        >A square PNG, JPEG or WebP. We make it small.</hn-helper-text
+      >
+    </hn-field>
+  </div>
+  <p class="logo-problem" role="status">{{ logoProblem() }}</p>
+
+  <div class="actions">
+    <button
+      hnButton
+      type="submit"
+      [attr.aria-disabled]="fields().submitting() ? 'true' : null"
+    >
+      {{ fields().submitting() ? 'Publishing…' : 'Publish' }}
+    </button>
+    @if (hasChanges()) {
+    <button hnButton type="button" variant="secondary" (click)="undo()">
+      Undo changes
+    </button>
+    }
+  </div>
+</form>
+
+<section aria-labelledby="preview-heading">
+  <h2 hnHeading id="preview-heading" size="m">Preview</h2>
+  <p hnText>
+    This is the list of buildings with your changes. Only you see it.
+  </p>
+  <property-brand-preview-frame [brand]="brand()" />
+</section>

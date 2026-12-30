@@ -42,6 +42,7 @@ function member(
       slug,
       name: `${slug} Ltd`,
       brand: {
+        version: 1,
         logoUrl: `/${slug}.svg`,
         color,
         colorDark: color,
@@ -178,6 +179,19 @@ describe('another company', () => {
     await harness.navigateByUrl('/t/north/page?page=2')
 
     expect(harness.routeDebugElement?.componentInstance).toBe(before)
+  })
+
+  it('shows a new brand at once', async () => {
+    await signIn()
+    const { harness } = await open('/t/north/page')
+    const session = TestBed.inject(SessionStore)
+    const brand = session.membershipOf('north')?.tenant.brand
+    if (!brand) throw new Error('No brand')
+
+    session.setBrand('north', { ...brand, color: '#333333' })
+    await harness.fixture.whenStable()
+
+    expect(brandColor()).toBe('#333333')
   })
 
   it('takes its brand away with its pages', async () => {

@@ -1,0 +1,31 @@
+{
+  "name": "@property/branding",
+  "version": "0.0.0",
+  "description": "The page where a company changes its brand",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "@angular/cdk": "catalog:",
+    "@angular/common": "catalog:",
+    "@angular/core": "catalog:",
+    "@angular/forms": "catalog:",
+    "@angular/router": "catalog:",
+    "@hieno/angular": "workspace:^",
+    "@property/api-contract": "workspace:^",
+    "@property/brand-colors": "workspace:^",
+    "@property/tenancy": "workspace:^",
+    "rxjs": "catalog:"
+  },
+  "devDependencies": {
+    "@angular/compiler": "catalog:",
+    "@angular/compiler-cli": "catalog:",
+    "@angular/platform-browser": "catalog:",
+    "typescript": "catalog:"
+  }
+}

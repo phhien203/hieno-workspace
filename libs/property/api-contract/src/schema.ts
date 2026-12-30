@@ -21,6 +21,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/demo-data": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Put the demo data back and sign out. A real backend does not have this. */
+        delete: operations["resetDemo"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/session": {
         parameters: {
             query?: never;
@@ -224,6 +241,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/tenants/{tenant}/brand": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The slug of the company. The answer is 403 when the person is not a member, also when the company does not exist. */
+                tenant: components["parameters"]["Tenant"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Show another brand to everybody in the company */
+        put: operations["publishBrand"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -244,12 +281,20 @@ export interface components {
         };
         /** @description The parts of the design system that a company can replace */
         Brand: {
+            version: components["schemas"]["Version"];
             logoUrl: string;
             /** @example #0b5c4a */
             color: string;
             colorDark: string;
             colorMediumLight: string;
             colorLight: string;
+        };
+        BrandUpdate: {
+            version: components["schemas"]["Version"];
+            /** @description The answer is 422 when people cannot read it on the backgrounds of the app */
+            color: string;
+            /** @description A PNG as a data URL, or null to keep the logo */
+            logo: string | null;
         };
         /** @description A maintenance company */
         Tenant: {
@@ -264,7 +309,7 @@ export interface components {
          */
         Role: "admin" | "inspector";
         /** @enum {string} */
-        Permission: "building.read" | "building.create" | "building.update" | "inspection.read" | "inspection.perform";
+        Permission: "building.read" | "building.create" | "building.update" | "inspection.read" | "inspection.perform" | "brand.update";
         Membership: {
             tenant: components["schemas"]["Tenant"];
             role: components["schemas"]["Role"];
@@ -341,6 +386,7 @@ export interface components {
             building: {
                 id: string;
                 name: string;
+                address: string;
             };
             status: components["schemas"]["InspectionStatus"];
             /** @description Whether the person who asks can change it */
@@ -450,6 +496,24 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["DemoUser"][];
                 };
+            };
+        };
+    };
+    resetDemo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Everything is as at the start */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -819,6 +883,37 @@ export interface operations {
             401: components["responses"]["Problem"];
             403: components["responses"]["Problem"];
             404: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
+            422: components["responses"]["Problem"];
+        };
+    };
+    publishBrand: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The slug of the company. The answer is 403 when the person is not a member, also when the company does not exist. */
+                tenant: components["parameters"]["Tenant"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BrandUpdate"];
+            };
+        };
+        responses: {
+            /** @description The brand, with the steps that belong to the colour */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Brand"];
+                };
+            };
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
             409: components["responses"]["Problem"];
             422: components["responses"]["Problem"];
         };

@@ -19,6 +19,12 @@ paths:
               schema:
                 type: array
                 items: { $ref: '#/components/schemas/DemoUser' }
+  /api/demo-data:
+    delete:
+      operationId: resetDemo
+      summary: Put the demo data back and sign out. A real backend does not have this.
+      responses:
+        '204': { description: Everything is as at the start }
   /api/session:
     get:
       operationId: getSession
@@ -283,6 +289,27 @@ paths:
         '404': { $ref: '#/components/responses/Problem' }
         '409': { $ref: '#/components/responses/Problem' }
         '422': { $ref: '#/components/responses/Problem' }
+  /api/tenants/{tenant}/brand:
+    parameters:
+      - $ref: '#/components/parameters/Tenant'
+    put:
+      operationId: publishBrand
+      summary: Show another brand to everybody in the company
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BrandUpdate' }
+      responses:
+        '200':
+          description: The brand, with the steps that belong to the colour
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Brand' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
 components:
   parameters:
     Tenant:
@@ -351,13 +378,28 @@ components:
     Brand:
       type: object
       description: The parts of the design system that a company can replace
-      required: [logoUrl, color, colorDark, colorMediumLight, colorLight]
+      required:
+        [version, logoUrl, color, colorDark, colorMediumLight, colorLight]
       properties:
+        version: { $ref: '#/components/schemas/Version' }
         logoUrl: { type: string }
         color: { type: string, examples: ['#0b5c4a'] }
         colorDark: { type: string }
         colorMediumLight: { type: string }
         colorLight: { type: string }
+    BrandUpdate:
+      type: object
+      required: [version, color, logo]
+      properties:
+        version: { $ref: '#/components/schemas/Version' }
+        color:
+          type: string
+          pattern: '^#[0-9a-f]{6}$'
+          description: The answer is 422 when people cannot read it on the backgrounds of the app
+        logo:
+          type: [string, 'null']
+          maxLength: 200000
+          description: A PNG as a data URL, or null to keep the logo
     Tenant:
       type: object
       description: A maintenance company
@@ -378,6 +420,7 @@ components:
         - building.update
         - inspection.read
         - inspection.perform
+        - brand.update
     Membership:
       type: object
       required: [tenant, role, permissions]
@@ -516,10 +559,11 @@ components:
         id: { type: string }
         building:
           type: object
-          required: [id, name]
+          required: [id, name, address]
           properties:
             id: { type: string }
             name: { type: string }
+            address: { type: string }
         status: { $ref: '#/components/schemas/InspectionStatus' }
         editable:
           type: boolean

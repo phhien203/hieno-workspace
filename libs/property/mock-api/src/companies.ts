@@ -1,3 +1,4 @@
+import { brandSteps } from '@property/brand-colors'
 import type { DemoUser, Permission, Role, Tenant } from '@property/api-contract'
 
 export const TENANTS: readonly Tenant[] = [
@@ -5,22 +6,18 @@ export const TENANTS: readonly Tenant[] = [
     slug: 'northside',
     name: 'Northside Care',
     brand: {
+      version: 1,
       logoUrl: '/demo-logos/northside.svg',
-      color: '#0b5c4a',
-      colorDark: '#07382d',
-      colorMediumLight: '#b5dbd0',
-      colorLight: '#e6f3ef',
+      ...brandSteps('#0b5c4a'),
     },
   },
   {
     slug: 'harbour',
     name: 'Harbour Property Services',
     brand: {
+      version: 1,
       logoUrl: '/demo-logos/harbour.svg',
-      color: '#a63c00',
-      colorDark: '#5e2200',
-      colorMediumLight: '#f6cfb5',
-      colorLight: '#fdf0e8',
+      ...brandSteps('#a63c00'),
     },
   },
 ]
@@ -32,6 +29,7 @@ export const PERMISSIONS: Record<Role, readonly Permission[]> = {
     'building.update',
     'inspection.read',
     'inspection.perform',
+    'brand.update',
   ],
   inspector: ['building.read', 'inspection.read', 'inspection.perform'],
 }

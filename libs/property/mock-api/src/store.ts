@@ -1,4 +1,4 @@
-import type { Building } from '@property/api-contract'
+import type { Brand, Building, Tenant } from '@property/api-contract'
 import { seedBuildings } from './seed-buildings'
 import { seedInspections } from './seed-inspections'
 import type { StoredInspection } from './stored-inspection'
@@ -8,14 +8,22 @@ interface State {
   /** By the slug of the company, like the inspections. */
   buildings: Record<string, Building[]>
   inspections: Record<string, StoredInspection[]>
+  /** Only the brands that somebody published. */
+  brands: Record<string, Brand>
 }
 
 // Change the number when the shape of the state changes.
-const KEY = 'property-mock-state-2'
+const KEY = 'property-mock-state-3'
+const PHOTO_PREFIX = 'property-mock-photo/'
 
 function seed(): State {
   const buildings = seedBuildings()
-  return { userId: null, buildings, inspections: seedInspections(buildings) }
+  return {
+    userId: null,
+    buildings,
+    inspections: seedInspections(buildings),
+    brands: {},
+  }
 }
 
 /**
@@ -23,7 +31,7 @@ function seed(): State {
  * and a new tab starts again.
  */
 export class MockStore {
-  private readonly state: State
+  private state: State
 
   constructor(private readonly storage: Storage) {
     const text = storage.getItem(KEY)
@@ -36,6 +44,15 @@ export class MockStore {
 
   set userId(userId: string | null) {
     this.state.userId = userId
+    this.save()
+  }
+
+  brandOf({ slug, brand }: Tenant): Brand {
+    return this.state.brands[slug] ?? brand
+  }
+
+  saveBrand(tenant: string, brand: Brand) {
+    this.state.brands[tenant] = brand
     this.save()
   }
 
@@ -74,13 +91,22 @@ export class MockStore {
     this.storage.removeItem(photoKey(tenant, id))
   }
 
+  /** Puts everything back to how the demo starts. */
+  reset() {
+    Object.keys(this.storage)
+      .filter((key) => key.startsWith(PHOTO_PREFIX))
+      .forEach((key) => this.storage.removeItem(key))
+    this.state = seed()
+    this.save()
+  }
+
   private save() {
     this.storage.setItem(KEY, JSON.stringify(this.state))
   }
 }
 
 const photoKey = (tenant: string, id: string) =>
-  `property-mock-photo/${tenant}/${id}`
+  `${PHOTO_PREFIX}${tenant}/${id}`
 
 function replace<T extends { readonly id: string }>(
   all: readonly T[],

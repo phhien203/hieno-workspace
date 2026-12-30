@@ -47,3 +47,7 @@ li {
   flex-wrap: wrap;
   gap: var(--hn-spacing-s);
 }
+
+.reset {
+  justify-self: start;
+}

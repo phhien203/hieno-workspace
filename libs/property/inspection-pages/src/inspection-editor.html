@@ -17,11 +17,7 @@
 
   <div role="alert">
     @switch (saveState()) { @case ('failed') {
-    <hn-notification
-      label="We could not save your answers"
-      size="small"
-      variant="error"
-    >
+    <hn-notification label="We could not save your answers" variant="error">
       <p>Keep this page open. We try again by ourselves.</p>
       <button hnButton size="small" type="button" (click)="saveNow()">
         Try now
@@ -30,7 +26,6 @@
     } @case ('conflict') {
     <hn-notification
       label="This inspection changed somewhere else"
-      size="small"
       variant="error"
     >
       <p>
@@ -44,7 +39,6 @@
     } @case ('refused') {
     <hn-notification
       label="You can no longer change this inspection"
-      size="small"
       variant="error"
     >
       <p>Your last change is not saved.</p>

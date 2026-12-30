@@ -62,6 +62,11 @@ import { InspectionsApi } from './inspections-api'
             (submitted)="show($event)"
           />
         } @else {
+          @if (inspection.submittedAt) {
+            <a hnButton class="report" routerLink="report" variant="secondary"
+              >Open the report</a
+            >
+          }
           <property-inspection-summary [inspection]="inspection" />
         }
       }
@@ -99,6 +104,10 @@ import { InspectionsApi } from './inspections-api'
       display: grid;
       gap: var(--hn-spacing-m);
       grid-template-columns: minmax(0, 1fr);
+    }
+
+    .report {
+      justify-self: start;
     }
   `,
 })

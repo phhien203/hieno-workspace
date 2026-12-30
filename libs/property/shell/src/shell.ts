@@ -13,15 +13,31 @@ import {
   lucideChevronsRight,
   lucideClipboardCheck,
   lucideLogOut,
+  lucidePalette,
 } from '@ng-icons/lucide'
+import type { Permission } from '@property/api-contract'
 import { CurrentTenant, SessionStore, TenantBrand } from '@property/tenancy'
 import { SidebarState } from './sidebar-state'
 import { TenantSwitcher } from './tenant-switcher'
 
+interface Page {
+  readonly path: string
+  readonly name: string
+  readonly icon: string
+  /** Only people with this permission see it. */
+  readonly permission?: Permission
+}
+
 const ROLE_NAMES = { admin: 'Admin', inspector: 'Inspector' }
-const PAGES = [
+const PAGES: readonly Page[] = [
   { path: 'buildings', name: 'Buildings', icon: 'lucideBuilding2' },
   { path: 'inspections', name: 'Inspections', icon: 'lucideClipboardCheck' },
+  {
+    path: 'branding',
+    name: 'Branding',
+    icon: 'lucidePalette',
+    permission: 'brand.update',
+  },
 ]
 
 /**
@@ -49,6 +65,7 @@ const PAGES = [
       lucideChevronsRight,
       lucideClipboardCheck,
       lucideLogOut,
+      lucidePalette,
     }),
   ],
   templateUrl: './shell.html',
@@ -63,10 +80,12 @@ export class Shell {
   // Signing out empties the session a moment before this page goes away.
   protected readonly userName = this.session.user()?.name ?? ''
   protected readonly roleName = ROLE_NAMES[this.current.role]
-  protected readonly pages = PAGES
+  protected readonly pages = PAGES.filter(
+    ({ permission }) => !permission || this.current.can(permission),
+  )
 
   constructor() {
-    // It has no methods. It only has to exist.
+    // It shows the brand for as long as it exists.
     inject(TenantBrand)
   }
 }

@@ -1,6 +1,6 @@
 import { inject } from '@angular/core'
 import type { Routes } from '@angular/router'
-import { SessionStore, memberGuard } from '@property/tenancy'
+import { SessionStore, memberGuard, permissionGuard } from '@property/tenancy'
 import { NoAccess } from './pages/no-access'
 import { SignIn } from './pages/sign-in'
 
@@ -37,6 +37,13 @@ export const routes: Routes = [
         path: 'inspections',
         loadChildren: () =>
           import('@property/inspection-pages').then((m) => m.INSPECTION_ROUTES),
+      },
+      {
+        path: 'branding',
+        title: 'Branding',
+        canActivate: [permissionGuard('brand.update')],
+        loadComponent: () =>
+          import('@property/branding').then((m) => m.Branding),
       },
     ],
   },
