@@ -1,0 +1,93 @@
+/*
+ * Contract:
+ *   .hn-progress       a <progress>
+ *     :indeterminate   without a value
+ *
+ * Apps can set --hn-progress-color and --hn-progress-background. The edge has the colour of the
+ * bar, so that people see how much is left on every background. The names that start with --_
+ * are private.
+ */
+@layer hieno {
+  .hn-progress {
+    --_color: var(--hn-progress-color, var(--hn-color-action));
+
+    appearance: none;
+    background-color: var(--hn-progress-background, transparent);
+    block-size: var(--hn-progress-height);
+    border: var(--hn-divider-width) solid var(--_color);
+    border-radius: 0;
+    box-sizing: border-box;
+    display: block;
+    inline-size: 100%;
+    overflow: hidden;
+  }
+
+  /* Chrome and Safari draw the rest and the bar with elements of their own. */
+  .hn-progress::-webkit-progress-inner-element {
+    appearance: none;
+  }
+
+  .hn-progress::-webkit-progress-bar {
+    background-color: transparent;
+  }
+
+  .hn-progress::-webkit-progress-value {
+    background-color: var(--_color);
+  }
+
+  /* Firefox draws only the bar. */
+  .hn-progress::-moz-progress-bar {
+    background-color: var(--_color);
+  }
+
+  .hn-progress:indeterminate {
+    animation: hn-progress-move 2s linear infinite;
+    background-image: linear-gradient(var(--_color), var(--_color));
+    background-position-x: 0;
+    background-repeat: no-repeat;
+    background-size: 25% 100%;
+  }
+
+  .hn-progress:indeterminate:dir(rtl) {
+    animation-direction: reverse;
+  }
+
+  .hn-progress:indeterminate::-moz-progress-bar {
+    background-color: transparent;
+  }
+
+  /* A part of the bar that fades slowly instead of moving. */
+  @media (prefers-reduced-motion: reduce) {
+    .hn-progress:indeterminate {
+      animation: hn-progress-fade 3s ease-in-out infinite;
+      background-size: 100% 100%;
+    }
+  }
+
+  /* Forced colours remove gradients, and with them the bar that moves. */
+  @media (forced-colors: active) {
+    .hn-progress {
+      --_color: CanvasText;
+
+      background-color: Canvas;
+      forced-color-adjust: none;
+    }
+  }
+
+  /* From before the start to after the end. A position of 100% keeps the bar inside. */
+  @keyframes hn-progress-move {
+    from {
+      background-position-x: -33.3%;
+    }
+
+    to {
+      background-position-x: 133.3%;
+    }
+  }
+
+  @keyframes hn-progress-fade {
+    50% {
+      opacity: 0.4;
+    }
+  }
+}

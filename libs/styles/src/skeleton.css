@@ -1,0 +1,58 @@
+/*
+ * Contract:
+ *   .hn-skeleton     hidden from screen readers
+ *     [data-shape]   text: as high as a line, with the size of the text around it
+ *                    rectangle: an area
+ *                    circle: an avatar
+ *
+ * Apps can set --hn-skeleton-background, and the size with inline-size and block-size.
+ */
+@layer hieno {
+  .hn-skeleton {
+    animation: hn-skeleton-fade 2s ease-in-out infinite;
+    background-color: var(
+      --hn-skeleton-background,
+      var(--hn-color-neutral-surface)
+    );
+    box-sizing: border-box;
+    display: block;
+    flex-shrink: 0;
+    max-inline-size: 100%;
+  }
+
+  /* As high as a line of text. The bar is as high as the letters, without the padding. */
+  .hn-skeleton[data-shape='text'] {
+    background-clip: content-box;
+    block-size: calc(var(--hn-body-line-height) * 1em);
+    padding-block: calc((var(--hn-body-line-height) * 1em - 1em) / 2);
+  }
+
+  .hn-skeleton[data-shape='rectangle'] {
+    block-size: var(--hn-skeleton-block-height);
+  }
+
+  .hn-skeleton[data-shape='circle'] {
+    block-size: var(--hn-avatar-size);
+    border-radius: 50%;
+    inline-size: var(--hn-avatar-size);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hn-skeleton {
+      animation: none;
+    }
+  }
+
+  /* Forced colours remove the background, which would hide the shape. */
+  @media (forced-colors: active) {
+    .hn-skeleton {
+      border: var(--hn-divider-width) solid GrayText;
+    }
+  }
+
+  @keyframes hn-skeleton-fade {
+    50% {
+      opacity: 0.4;
+    }
+  }
+}

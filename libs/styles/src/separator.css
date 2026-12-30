@@ -1,0 +1,28 @@
+/*
+ * Contract:
+ *   .hn-separator          an <hr> or another empty element
+ *     [data-orientation]   horizontal, vertical: in a row, as high as the row
+ *
+ * Apps can set --hn-separator-color. The line is a border, which forced colours keep.
+ */
+@layer hieno {
+  .hn-separator {
+    block-size: 0;
+    border: 0 solid var(--hn-separator-color, var(--hn-color-divider));
+    border-block-start-width: var(--hn-divider-width);
+    box-sizing: border-box;
+    display: block;
+    flex-shrink: 0;
+    inline-size: 100%;
+    margin: 0;
+  }
+
+  .hn-separator[data-orientation='vertical'] {
+    align-self: stretch;
+    block-size: auto;
+    border-block-start-width: 0;
+    border-inline-start-width: var(--hn-divider-width);
+    inline-size: 0;
+    min-block-size: 1em;
+  }
+}

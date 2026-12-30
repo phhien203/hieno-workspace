@@ -62,6 +62,7 @@
       .hn-linkbox:not([data-transparent]),
       .hn-notification,
       .hn-accordion[data-card],
+      .hn-code-block,
       .hn-table-fit > table > tbody,
       .hn-table-fit > table > tfoot
     ) {

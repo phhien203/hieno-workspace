@@ -1,0 +1,92 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './code-block.stories'
+
+<Meta of={Stories} />
+
+# Code Block
+
+A code block shows one or more lines of code, with a button that copies them.
+
+```ts
+import { HnCodeBlock } from '@hieno/angular/code-block'
+```
+
+<Canvas of={Stories.Default} />
+
+For code in a sentence, use a `<code>` in [`hnProse`](?path=/docs/components-typography--docs).
+
+## API
+
+<Controls of={Stories.Default} />
+
+`label` says what the code is, such as the name of a file, a language or "Terminal".
+
+## Copying
+
+<Canvas of={Stories.Copying} />
+
+Browsers have a clipboard only on pages with HTTPS and on `localhost`. When copying fails, a text says so, and people can still select the code.
+
+<Canvas of={Stories.Failed} />
+
+## Long lines
+
+Long lines scroll, so that people see the structure of the code. Use `wrap` for commands and other text without a structure.
+
+<Canvas of={Stories.Scrolling} />
+<Canvas of={Stories.Wrapping} />
+
+## Highlighted code
+
+Hieno does not colour code. Give the result of your own highlighter as content, and the plain text as `code`:
+
+<Canvas of={Stories.Highlighted} />
+
+Angular removes line breaks from a template. For HTML from a highlighter, use `<span [innerHTML]="html"></span>` as the content.
+
+## Replace the built-in texts
+
+| Text       | Built-in English                                                                     |
+| ---------- | ------------------------------------------------------------------------------------ |
+| `copy`     | Copy                                                                                 |
+| `copyName` | Copy example.ts. The name of the button for screen readers. It has to contain `copy` |
+| `copied`   | Copied                                                                               |
+| `failed`   | Could not copy                                                                       |
+
+Replace them for one component with `texts`, or for the whole app with `hnProvideCodeBlockTexts`. `copyName` is a function of the label and of `copy`.
+
+<Canvas of={Stories.OwnTexts} />
+
+If people can change the language while the app runs, pass a function that reads a signal.
+
+## Right to left
+
+<Canvas of={Stories.RightToLeft} />
+
+## Accessibility
+
+- **Keyboard:** `Tab` moves focus to the button, and then to the code when it scrolls. The arrow keys scroll it. `Enter` and `Space` press the button.
+- **Name:** the button has the label in its name, so that people know which code it copies.
+- **Result:** a live region says whether the code was copied.
+- **Translation:** the code has `translate="no"`, so that the browser does not change it.
+- **Colours of a highlighter:** they need enough contrast on the background of the block.
+- **Motion:** there are no transitions or animations.
+- **Forced colours:** the block keeps its edge, and the icon uses a system colour.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+Set these custom properties on a code block or on any element around it:
+
+| Custom property                | Changes       |
+| ------------------------------ | ------------- |
+| `--hn-code-block-background`   | Background    |
+| `--hn-code-block-border-color` | Edge and line |
+| `--hn-code-block-color`        | Text          |
+
+The token `--hn-code-font-family` sets the typeface. The default is the monospaced typeface of the system. Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+## Design
+
+Code Block is a Hieno Original. It has the square corners and the muted background of the Foundation, and a small supplementary [Button](?path=/docs/components-button--docs).

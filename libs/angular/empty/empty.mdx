@@ -1,0 +1,59 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './empty.stories'
+
+<Meta of={Stories} />
+
+# Empty
+
+An empty state explains why there is nothing to see, such as a search without results or a list that people have not filled yet.
+
+```ts
+import {
+  HnEmpty,
+  HnEmptyActions,
+  HnEmptyHeading,
+  HnEmptyIcon,
+} from '@hieno/angular/empty'
+```
+
+<Canvas of={Stories.Default} />
+
+When something went wrong, use a [Notification](?path=/docs/components-notification--docs). People should not think that a list is empty when it could not load.
+
+## API
+
+<Controls of={Stories.Default} />
+
+| Directive        | Purpose                                          |
+| ---------------- | ------------------------------------------------ |
+| `hnEmptyIcon`    | A decorative icon. Screen readers skip it        |
+| `hnEmptyHeading` | The heading. Choose the level that fits the page |
+| `hnEmptyActions` | Holds the buttons or links at the end            |
+
+Put them, and your own `<p>`, directly inside `hnEmpty`. Only the heading is needed. Say what people can do, not only that there is nothing.
+
+## Edge
+
+<Canvas of={Stories.Border} />
+
+## Long texts and right to left
+
+<Canvas of={Stories.LongTexts} />
+<Canvas of={Stories.RightToLeft} />
+
+## Accessibility
+
+- **Announcement:** when a search ends without results, people who do not see the page hear nothing. Change the text of an element with `role="status"` that is already on the page, or move focus to the heading.
+- **Heading:** it makes the empty state easy to find. The icon says nothing to screen readers, so the text has to be clear alone.
+- **Motion:** there are no transitions or animations.
+- **Forced colours:** the edge and the icon use system colours.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+Set `--hn-empty-border-color` on an empty state or on any element around it to change its edge. Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+## Design
+
+Empty is a Hieno Original. The heading and the spacing are those of a [Card](?path=/docs/components-card--docs). The line is dashed, because the area is waiting for content.

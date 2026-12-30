@@ -5,11 +5,24 @@ import {
 } from '@storybook/angular-vite'
 import { expect, within } from 'storybook/test'
 import { HnAccordion } from '@hieno/angular/accordion'
+import { HnAvatar } from '@hieno/angular/avatar'
 import { HnButton } from '@hieno/angular/button'
 import { HnCard, HnCardHeading } from '@hieno/angular/card'
+import { HnCodeBlock } from '@hieno/angular/code-block'
+import { HnEmpty, HnEmptyActions, HnEmptyHeading } from '@hieno/angular/empty'
 import { HnHighlight, HnHighlightText } from '@hieno/angular/highlight'
+import {
+  HnItem,
+  HnItemGroup,
+  HnItemHeading,
+  HnItemText,
+} from '@hieno/angular/item'
+import { HnKbd } from '@hieno/angular/kbd'
 import { HnLoadingSpinner } from '@hieno/angular/loading-spinner'
 import { HnNotification } from '@hieno/angular/notification'
+import { HnProgress } from '@hieno/angular/progress'
+import { HnSeparator } from '@hieno/angular/separator'
+import { HnSkeleton } from '@hieno/angular/skeleton'
 import { HnStatusLabel } from '@hieno/angular/status-label'
 import {
   HnTable,
@@ -18,6 +31,7 @@ import {
 } from '@hieno/angular/table'
 import { HnTag } from '@hieno/angular/tag'
 import { HnTooltip } from '@hieno/angular/tooltip'
+import { HnHeading, HnText } from '@hieno/angular/typography'
 import { HnSection, type HnSectionVariant } from './section'
 
 const VARIANTS: HnSectionVariant[] = [
@@ -161,6 +175,66 @@ export const OnPrimary: Story = {
     await expect(canvas.getByRole('link', { name: 'all hours' })).toHaveStyle({
       color: 'rgb(91, 42, 134)',
     })
+  },
+}
+
+/** The display components stay readable too. */
+export const DisplayOnPrimary: Story = {
+  decorators: [
+    moduleMetadata({
+      imports: [
+        HnAvatar,
+        HnCodeBlock,
+        HnEmpty,
+        HnEmptyActions,
+        HnEmptyHeading,
+        HnItem,
+        HnItemGroup,
+        HnItemHeading,
+        HnItemText,
+        HnKbd,
+        HnProgress,
+        HnSeparator,
+        HnSkeleton,
+        HnHeading,
+        HnText,
+      ],
+    }),
+  ],
+  render: () => ({
+    template: `<div hnSection variant="primary">
+  <div style="display: grid; gap: 1rem">
+    <h2 hnHeading>Your library</h2>
+    <p hnText muted>Press <kbd hnKbd>Esc</kbd> to close it. <hn-avatar name="Ada Lovelace" /></p>
+    <progress hnProgress aria-label="Loading" value="40"></progress>
+    <hr hnSeparator>
+    <hn-skeleton />
+    <ul hnItemGroup aria-label="Services">
+      <li><a hnItem href="#rooms"><span hnItemHeading>Book a room</span> <span hnItemText>For groups</span></a></li>
+      <li><a hnItem href="#tools"><span hnItemHeading>Borrow tools</span> <span hnItemText>For everyone</span></a></li>
+    </ul>
+    <hn-code-block label="Terminal" code="pnpm install" />
+    <div hnEmpty border>
+      <h3 hnEmptyHeading>No loans</h3>
+      <div hnEmptyActions><button hnButton type="button">Find a book</button></div>
+    </div>
+  </div>
+</div>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const white = { color: 'rgb(255, 255, 255)' }
+    await expect(
+      canvas.getByRole('heading', { name: 'Your library' }),
+    ).toHaveStyle(white)
+    await expect(canvas.getByText('For groups')).toHaveStyle(white)
+    await expect(canvas.getByRole('progressbar')).toHaveStyle({
+      borderTopColor: 'rgb(255, 255, 255)',
+    })
+    // The code block has its own background, so its button has the usual colour.
+    await expect(
+      canvas.getByRole('button', { name: 'Copy Terminal' }),
+    ).toHaveStyle({ color: 'rgb(91, 42, 134)' })
   },
 }
 

@@ -1,0 +1,61 @@
+/*
+ * Contract:
+ *   .hn-button-group       holds .hn-button elements, see button.css
+ *     [data-orientation]   horizontal, vertical
+ *
+ * Buttons with an edge share it. The others have a thin line of the page between them. The
+ * names that start with --_ are private.
+ */
+@layer hieno {
+  .hn-button-group {
+    --_overlap: calc(
+      -1 * (var(--hn-control-border-width) + var(--hn-divider-width))
+    );
+
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: var(--hn-divider-width);
+    /* The z-index of the buttons counts only inside the group. */
+    isolation: isolate;
+    max-inline-size: 100%;
+    vertical-align: top;
+  }
+
+  .hn-button-group[data-orientation='vertical'] {
+    align-items: stretch;
+    flex-direction: column;
+    flex-wrap: nowrap;
+  }
+
+  .hn-button-group > .hn-button {
+    position: relative;
+  }
+
+  .hn-button-group > .hn-button[data-variant='secondary'] {
+    margin-block-end: var(--_overlap);
+  }
+
+  .hn-button-group:not([data-orientation='vertical'])
+    > .hn-button[data-variant='secondary'] {
+    margin-inline-end: var(--_overlap);
+  }
+
+  /* The last button has nothing to share its edges with. */
+  .hn-button-group > .hn-button[data-variant='secondary']:last-child {
+    margin-inline-end: 0;
+  }
+
+  .hn-button-group:has(> .hn-button[data-variant='secondary']) {
+    padding-block-end: calc(-1 * var(--_overlap));
+  }
+
+  /* A disabled button must not cover the edge of the one next to it. */
+  .hn-button-group > .hn-button:not(:disabled, [aria-disabled='true']) {
+    z-index: 1;
+  }
+
+  /* The whole focus indicator is visible on top of the other buttons. */
+  .hn-button-group > .hn-button:is(:focus-visible, :active) {
+    z-index: 2;
+  }
+}

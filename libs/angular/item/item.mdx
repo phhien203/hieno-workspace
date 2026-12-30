@@ -1,0 +1,86 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './item.stories'
+
+<Meta of={Stories} />
+
+# Item
+
+An item shows one thing in a row, such as a file, a member or a service, with an image and buttons.
+
+```ts
+import {
+  HnItem,
+  HnItemActions,
+  HnItemGroup,
+  HnItemHeading,
+  HnItemMedia,
+  HnItemText,
+} from '@hieno/angular/item'
+```
+
+<Canvas of={Stories.Default} />
+
+When people compare values, use a [Table](?path=/docs/components-table--docs). For more content about one subject, use a [Card](?path=/docs/components-card--docs).
+
+## API
+
+<Controls of={Stories.Default} />
+
+| Directive       | Purpose                                                                      |
+| --------------- | ---------------------------------------------------------------------------- |
+| `hnItemGroup`   | A `<ul>` or `<ol>` with a line between the items                             |
+| `hnItemMedia`   | An icon, [Avatar](?path=/docs/components-avatar--docs) or image at the start |
+| `hnItemHeading` | The name of the item, on a heading or a `<span>`                             |
+| `hnItemText`    | Less important text                                                          |
+| `hnItemActions` | Holds the buttons or links at the end                                        |
+
+Put `hnItemMedia` and `hnItemActions` directly inside `hnItem`. Everything else is in the middle. When one of them is inside `@if` with other elements, add `ngProjectAs="[hnItemMedia]"` or `ngProjectAs="[hnItemActions]"` to an `<ng-container>` around it.
+
+## Lists
+
+<Canvas of={Stories.Group} />
+
+## Links
+
+<Canvas of={Stories.Links} />
+
+Do not put buttons or other links in an item that is a link. For a larger link with an image, use a [Linkbox](?path=/docs/components-linkbox--docs).
+
+## States
+
+<Canvas of={Stories.Hover} />
+<Canvas of={Stories.Focus} />
+
+## Long texts and right to left
+
+<Canvas of={Stories.LongTexts} />
+<Canvas of={Stories.RightToLeft} />
+
+## Accessibility
+
+- **Keyboard:** `Tab` moves focus to a link or to the buttons, and `Enter` follows a link.
+- **List:** put several items in an `hnItemGroup`, so that people hear how many there are. It has `role="list"`, because Safari otherwise does not say that it is a list.
+- **Names of buttons:** "Delete" says nothing alone when every item has it. Use an `aria-label` such as "Delete Application.pdf", which starts with the visible text.
+- **Links:** screen readers say all the text of an item as the name of the link, so keep it short. Use `<span>` instead of a heading and `<p>` there.
+- **Icons:** set `aria-hidden="true"` on media that only repeats the text.
+- **Order:** the buttons come after the text, also for screen readers.
+- **Motion:** there are no transitions or animations.
+- **Forced colours:** an item that is a link has an edge under the pointer.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+Set these custom properties on an item or on any element around it:
+
+| Custom property              | Changes                                |
+| ---------------------------- | -------------------------------------- |
+| `--hn-item-background`       | Background                             |
+| `--hn-item-background-hover` | Background of a link under the pointer |
+| `--hn-item-border-color`     | Edge, and the lines in a group         |
+
+Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+## Design
+
+Item is a Hieno Original. It has the text sizes and the spacing of the Foundation, the lines of a [Separator](?path=/docs/components-separator--docs), and the underline of a [Link](?path=/docs/components-link--docs).

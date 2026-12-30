@@ -1,0 +1,135 @@
+/*
+ * Contract:
+ *   .hn-item-group     a <ul> or <ol>; its <li> are items, or hold one
+ *   .hn-item           a row, on any element; an <a href> is a link as a whole
+ *     [data-border]    has a visible edge
+ *   .hn-item-media     optional, directly inside it: an icon, avatar or image
+ *   .hn-item-content   directly inside it, holds the parts below
+ *   .hn-item-heading   the name
+ *   .hn-item-text      less important text
+ *   .hn-item-actions   optional, directly inside it, holds buttons or links
+ *
+ * Apps can set --hn-item-background, --hn-item-background-hover and --hn-item-border-color.
+ */
+@layer hieno {
+  .hn-item {
+    align-items: center;
+    background-color: var(--hn-item-background, transparent);
+    box-sizing: border-box;
+    color: var(--hn-surface-color, var(--hn-color-text));
+    display: flex;
+    flex-wrap: wrap;
+    font-family: var(--hn-body-font-family);
+    font-size: var(--hn-body-font-size);
+    gap: var(--hn-spacing-stack-gap);
+    line-height: var(--hn-body-line-height);
+    padding: var(--hn-item-padding);
+    text-decoration: none;
+  }
+
+  .hn-item[data-border] {
+    border: var(--hn-divider-width) solid
+      var(
+        --hn-item-border-color,
+        var(--hn-surface-color, var(--hn-color-border))
+      );
+  }
+
+  a.hn-item[href]:hover {
+    background-color: var(
+      --hn-item-background-hover,
+      var(--hn-surface-hover, var(--hn-color-surface-muted))
+    );
+  }
+
+  /* Inside the item, because the next one starts at its edge. */
+  a.hn-item:focus-visible {
+    outline: var(--hn-focus-width) solid var(--hn-color-focus);
+    outline-offset: calc(-1 * var(--hn-focus-width));
+  }
+
+  .hn-item-group {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .hn-item-group > li + li {
+    border-block-start: var(--hn-divider-width) solid
+      var(--hn-item-border-color, var(--hn-color-divider));
+  }
+
+  .hn-item-media {
+    flex-shrink: 0;
+  }
+
+  /* An avatar has its own size. */
+  .hn-item-media:not(.hn-avatar, img) {
+    display: block;
+    font-size: var(--hn-control-icon-size);
+    line-height: 1;
+  }
+
+  .hn-item-media:is(svg) {
+    block-size: 1em;
+    inline-size: 1em;
+  }
+
+  .hn-item-content {
+    flex: 1 1 var(--hn-item-content-width);
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .hn-item-content > * {
+    margin-block: 0;
+  }
+
+  /* Also on a <span>, so that they are separate words in the name of a link. */
+  .hn-item-heading,
+  .hn-item-text {
+    display: block;
+  }
+
+  .hn-item-heading {
+    font-size: var(--hn-body-font-size);
+    font-weight: var(--hn-heading-font-weight);
+    line-height: var(--hn-body-line-height);
+  }
+
+  /* The line shows that the item is a link. */
+  a.hn-item[href] .hn-item-heading {
+    color: var(--hn-color-link);
+    text-decoration: underline;
+    text-decoration-thickness: var(--hn-link-underline-width);
+    text-underline-offset: 0.15em;
+  }
+
+  a.hn-item[href]:hover .hn-item-heading {
+    text-decoration-thickness: var(--hn-link-underline-width-hover);
+  }
+
+  .hn-item-text {
+    color: var(--hn-surface-color, var(--hn-color-text-muted));
+    font-size: var(--hn-body-font-size-small);
+  }
+
+  .hn-item-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--hn-spacing-inline-gap);
+  }
+
+  /* Forced colours remove the background, so the edge shows the pointer. */
+  @media (forced-colors: active) {
+    a.hn-item[href]:hover {
+      outline: var(--hn-divider-width) solid Highlight;
+      outline-offset: calc(-1 * var(--hn-divider-width));
+    }
+
+    a.hn-item[href]:focus-visible {
+      outline: var(--hn-focus-width) solid Highlight;
+      outline-offset: calc(-1 * var(--hn-focus-width));
+    }
+  }
+}

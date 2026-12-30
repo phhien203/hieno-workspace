@@ -1,0 +1,79 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './native-select.stories'
+
+<Meta of={Stories} />
+
+# Native Select
+
+A native select lets people choose one option from the list of their browser. It is a real `<select>` in a field, and works like [Text Input](?path=/docs/components-text-input--docs).
+
+```ts
+import {
+  HnField,
+  HnFieldError,
+  HnHelperText,
+  HnLabel,
+} from '@hieno/angular/field'
+import {
+  HnNativeSelect,
+  HnNativeSelectControl,
+} from '@hieno/angular/native-select'
+```
+
+<Canvas of={Stories.Default} />
+
+| Use                                                       | When                                                                   |
+| --------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Native Select                                             | The options are short texts. Phones show a list that is easy to use    |
+| [Select](?path=/docs/components-select--docs)             | People filter the options, or choose several                           |
+| [Radio Button](?path=/docs/components-radio-button--docs) | There are fewer than about five options, so people can see all of them |
+
+## API
+
+`hnNativeSelectControl` has the same inputs as `hnInput`: `id`, `aria-describedby`, `aria-invalid` and `aria-required`. `hn-native-select` has no inputs, and draws the icon.
+
+Native attributes, such as `name` and `autocomplete`, go directly on the `<select>`. Do not use `multiple` or `size`, which show another control.
+
+<Canvas of={Stories.Groups} />
+
+## Forms
+
+<Canvas of={Stories.Invalid} />
+<Canvas of={Stories.ReactiveForms} />
+
+Start with an empty option when people have to choose themselves. [Text Input](?path=/docs/components-text-input--docs) explains error messages and how to replace the built-in texts.
+
+With server rendering, Angular does not write the choice into the HTML. Until the page is interactive, people see the first option. When that matters, also set `selected` on the right `<option>`.
+
+## States
+
+<Canvas of={Stories.Hover} />
+<Canvas of={Stories.Focus} />
+<Canvas of={Stories.Disabled} />
+<Canvas of={Stories.Success} />
+
+HTML has no read-only `<select>`. Show the choice as text, or use [Select](?path=/docs/components-select--docs), which has that state.
+
+## Long texts and right to left
+
+<Canvas of={Stories.LongTexts} />
+<Canvas of={Stories.RightToLeft} />
+
+## Accessibility
+
+- **Keyboard:** `Tab` moves focus to the select. `Space` opens the list, the arrow keys move in it, and a letter goes to the next option that starts with it. Some keys differ between systems.
+- **Label:** always use a visible label. An empty option such as "Choose a language" is not a label.
+- **Changes:** do not send a form or open a page when people choose something. The arrow keys change the choice on some systems.
+- **Target size:** the select is at least 56 pixels high.
+- **Errors, required state and motion:** the same as for [Text Input](?path=/docs/components-text-input--docs).
+- **Forced colours:** the edge and the icon use system colours.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+A native select uses the custom properties of [Text Input](?path=/docs/components-text-input--docs): `--hn-input-background`, `--hn-input-color`, `--hn-input-border-color` and `--hn-input-border-color-hover`. The browser decides how the open list looks. Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+## Design
+
+Native Select is a Hieno Original. HDS has only a list of its own. The closed control looks the same as [Select](?path=/docs/components-select--docs).

@@ -1,0 +1,37 @@
+/*
+ * Contract:
+ *   .hn-aspect-ratio   holds one element, such as an <img>, <picture>, <video> or <iframe>
+ *     [data-fit]       cover, contain
+ *
+ * The component sets --hn-aspect-ratio.
+ */
+@layer hieno {
+  .hn-aspect-ratio {
+    aspect-ratio: var(--hn-aspect-ratio, 16 / 9);
+    display: block;
+    inline-size: 100%;
+    /* The ratio also counts when the content is higher. */
+    min-block-size: 0;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .hn-aspect-ratio > *,
+  .hn-aspect-ratio > picture > img {
+    block-size: 100%;
+    border: 0;
+    box-sizing: border-box;
+    display: block;
+    inline-size: 100%;
+    inset: 0;
+    margin: 0;
+    max-inline-size: none;
+    object-fit: cover;
+    position: absolute;
+  }
+
+  .hn-aspect-ratio[data-fit='contain'] > *,
+  .hn-aspect-ratio[data-fit='contain'] > picture > img {
+    object-fit: contain;
+  }
+}

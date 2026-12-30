@@ -1,0 +1,158 @@
+/*
+ * Contract:
+ *   .hn-heading      a heading; <h1> to <h5> have the sizes xl to xs
+ *     [data-size]    xl, l, m, s, xs: another size than that of the element
+ *   .hn-text         a text
+ *     [data-size]    small, medium, large
+ *     [data-muted]   less important
+ *   .hn-prose        holds a longer text. It styles the native elements without a class
+ *
+ * Headings and texts have no margins. Apps can set --hn-heading-color and --hn-text-color,
+ * which also change .hn-prose. The names that start with --_ are private.
+ */
+@layer hieno {
+  .hn-heading,
+  .hn-prose :where(h1, h2, h3, h4, h5, h6):not([class]) {
+    --_size: var(--hn-heading-font-size-xs);
+
+    color: var(
+      --hn-heading-color,
+      var(--hn-surface-color, var(--hn-color-text))
+    );
+    font-family: var(--hn-heading-font-family);
+    font-size: var(--_size);
+    font-weight: var(--hn-heading-font-weight);
+    line-height: var(--hn-heading-line-height);
+    margin: 0;
+    overflow-wrap: break-word;
+  }
+
+  h1.hn-heading,
+  .hn-heading[data-size='xl'],
+  .hn-prose h1:not([class]) {
+    --_size: var(--hn-heading-font-size-xl);
+  }
+
+  h2.hn-heading,
+  .hn-heading[data-size='l'],
+  .hn-prose h2:not([class]) {
+    --_size: var(--hn-heading-font-size-l);
+  }
+
+  h3.hn-heading,
+  .hn-heading[data-size='m'],
+  .hn-prose h3:not([class]) {
+    --_size: var(--hn-heading-font-size-m);
+  }
+
+  h4.hn-heading,
+  .hn-heading[data-size='s'],
+  .hn-prose h4:not([class]) {
+    --_size: var(--hn-heading-font-size-s);
+  }
+
+  .hn-heading[data-size='xs'] {
+    --_size: var(--hn-heading-font-size-xs);
+  }
+
+  .hn-text,
+  .hn-prose {
+    color: var(--hn-text-color, var(--hn-surface-color, var(--hn-color-text)));
+    font-family: var(--hn-body-font-family);
+    font-size: var(--hn-body-font-size);
+    line-height: var(--hn-body-line-height);
+    overflow-wrap: break-word;
+  }
+
+  .hn-text {
+    font-weight: var(--hn-body-font-weight);
+    margin: 0;
+  }
+
+  .hn-text[data-size='small'] {
+    font-size: var(--hn-body-font-size-small);
+  }
+
+  .hn-text[data-size='large'] {
+    font-size: var(--hn-body-font-size-large);
+  }
+
+  .hn-text[data-muted] {
+    color: var(
+      --hn-text-color,
+      var(--hn-surface-color, var(--hn-color-text-muted))
+    );
+  }
+
+  .hn-prose {
+    max-inline-size: var(--hn-prose-width);
+  }
+
+  .hn-prose > * {
+    margin-block: 0;
+  }
+
+  .hn-prose > * + * {
+    margin-block-start: var(--hn-spacing-stack-gap);
+  }
+
+  /* More space above a heading than below it, because it belongs to what follows. */
+  .hn-prose > * + :is(h1, h2, h3, h4, h5, h6):not([class]) {
+    margin-block-start: var(--hn-spacing-block-gap);
+  }
+
+  .hn-prose :where(ul, ol):not([class]) {
+    padding-inline-start: var(--hn-spacing-block-gap);
+  }
+
+  .hn-prose :where(li):not([class]) + li,
+  .hn-prose li > :where(ul, ol):not([class]) {
+    margin-block-start: var(--hn-spacing-inline-gap);
+  }
+
+  .hn-prose :where(a):not([class]) {
+    color: var(--hn-color-link);
+    text-decoration-thickness: var(--hn-link-underline-width);
+    text-underline-offset: 0.15em;
+  }
+
+  .hn-prose :where(a):not([class]):hover {
+    text-decoration-thickness: var(--hn-link-underline-width-hover);
+  }
+
+  .hn-prose :where(a):not([class]):focus-visible {
+    outline: var(--hn-focus-width) solid var(--hn-color-focus);
+    outline-offset: 0;
+  }
+
+  .hn-prose :where(blockquote):not([class]) {
+    border-inline-start: var(--hn-accent-width) solid var(--hn-color-action);
+    margin-inline: 0;
+    padding-inline-start: var(--hn-spacing-stack-gap);
+  }
+
+  .hn-prose :where(blockquote):not([class]) > :first-child {
+    margin-block-start: 0;
+  }
+
+  .hn-prose :where(blockquote):not([class]) > :last-child {
+    margin-block-end: 0;
+  }
+
+  .hn-prose :where(hr):not([class]) {
+    border: 0;
+    border-block-start: var(--hn-divider-width) solid var(--hn-color-divider);
+    inline-size: 100%;
+  }
+
+  /* An edge, because forced colours remove the background. */
+  .hn-prose :where(code):not([class], pre *, .hn-code-block *) {
+    background-color: var(--hn-color-surface-muted);
+    border: var(--hn-divider-width) solid var(--hn-color-divider);
+    color: var(--hn-color-text);
+    font-family: var(--hn-code-font-family);
+    font-size: 0.875em;
+    overflow-wrap: anywhere;
+    padding-inline: var(--hn-field-gap);
+  }
+}

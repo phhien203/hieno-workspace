@@ -1,0 +1,77 @@
+/*
+ * Contract:
+ *   .hn-avatar            with role="img" and a name
+ *     [data-size]         small, medium, large
+ *   .hn-avatar-fallback   inside it, initials or an icon
+ *   .hn-avatar-image      optional, an <img> on top of the fallback. The component hides the
+ *                         one that people should not see
+ *
+ * Apps can set --hn-avatar-background and --hn-avatar-color. The names that start with --_
+ * are private.
+ */
+@layer hieno {
+  .hn-avatar {
+    --_font-size: var(--hn-control-font-size);
+    --_icon-size: var(--hn-control-icon-size);
+    --_size: var(--hn-avatar-size);
+
+    background-color: var(
+      --hn-avatar-background,
+      var(--hn-color-action-subtle)
+    );
+    block-size: var(--_size);
+    border-radius: 50%;
+    box-sizing: border-box;
+    color: var(--hn-avatar-color, var(--hn-color-action));
+    display: inline-block;
+    flex-shrink: 0;
+    font-family: var(--hn-control-font-family);
+    font-size: var(--_font-size);
+    font-weight: var(--hn-control-font-weight);
+    inline-size: var(--_size);
+    line-height: 1;
+    overflow: hidden;
+    position: relative;
+    user-select: none;
+    vertical-align: middle;
+  }
+
+  .hn-avatar[data-size='small'] {
+    --_font-size: var(--hn-body-font-size-small);
+    --_icon-size: var(--hn-spacing-stack-gap);
+    --_size: var(--hn-avatar-small-size);
+  }
+
+  .hn-avatar[data-size='large'] {
+    --_font-size: var(--hn-heading-font-size-m);
+    --_icon-size: var(--hn-avatar-small-size);
+    --_size: var(--hn-avatar-large-size);
+  }
+
+  .hn-avatar-fallback {
+    align-items: center;
+    block-size: 100%;
+    display: flex;
+    justify-content: center;
+  }
+
+  .hn-avatar-fallback > * {
+    font-size: var(--_icon-size);
+  }
+
+  .hn-avatar-fallback > :is(svg, img) {
+    block-size: 1em;
+    inline-size: 1em;
+  }
+
+  .hn-avatar-image {
+    object-fit: cover;
+  }
+
+  /* Forced colours remove the background, which would hide the shape. */
+  @media (forced-colors: active) {
+    .hn-avatar {
+      border: var(--hn-divider-width) solid CanvasText;
+    }
+  }
+}

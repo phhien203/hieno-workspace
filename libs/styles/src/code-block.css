@@ -1,0 +1,93 @@
+/*
+ * Contract:
+ *   .hn-code-block             holds the parts below
+ *     [data-wrap]              long lines wrap
+ *   .hn-code-block-header      holds the label, the status and an .hn-button
+ *   .hn-code-block-label       what the code is
+ *   .hn-code-block-status      a live region, always present
+ *   .hn-code-block-copy-icon   inside the .hn-button-icon, see button.css
+ *   .hn-code-block-scroll      a <pre>, with [tabindex="0"] when the code does not fit
+ *   .hn-code-block-code        the <code> inside it
+ *
+ * Apps can set --hn-code-block-background, --hn-code-block-border-color and
+ * --hn-code-block-color. The names that start with --_ are private. The icon is Lucide copy.
+ */
+@layer hieno {
+  .hn-code-block {
+    background-color: var(
+      --hn-code-block-background,
+      var(--hn-color-surface-muted)
+    );
+    border: var(--hn-divider-width) solid
+      var(--hn-code-block-border-color, var(--hn-color-divider));
+    box-sizing: border-box;
+    color: var(--hn-code-block-color, var(--hn-color-text));
+    display: block;
+  }
+
+  .hn-code-block-header {
+    align-items: center;
+    border-block-end: var(--hn-divider-width) solid
+      var(--hn-code-block-border-color, var(--hn-color-divider));
+    column-gap: var(--hn-spacing-inline-gap);
+    display: flex;
+    flex-wrap: wrap;
+    font-family: var(--hn-body-font-family);
+    font-size: var(--hn-body-font-size-small);
+    line-height: var(--hn-body-line-height);
+    padding-inline-start: var(--hn-code-padding);
+  }
+
+  .hn-code-block-label {
+    flex: 1;
+    font-weight: var(--hn-control-font-weight);
+    overflow-wrap: anywhere;
+  }
+
+  .hn-code-block-copy-icon {
+    --_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='14' height='14' x='8' y='8' rx='2' ry='2'/%3E%3Cpath d='M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2'/%3E%3C/svg%3E");
+
+    background-color: currentcolor;
+    block-size: 1em;
+    inline-size: 1em;
+    mask: var(--_icon) center / contain no-repeat;
+  }
+
+  .hn-code-block-scroll {
+    font-family: var(--hn-code-font-family);
+    font-size: var(--hn-code-font-size);
+    line-height: var(--hn-body-line-height);
+    margin: 0;
+    overflow-x: auto;
+    tab-size: 2;
+  }
+
+  /* Inside the block, so that its header does not cover it. */
+  .hn-code-block-scroll:focus-visible {
+    outline: var(--hn-focus-width) solid var(--hn-color-focus);
+    outline-offset: calc(-1 * var(--hn-focus-width));
+  }
+
+  /* As wide as the longest line, so that a change of its width is noticed. */
+  .hn-code-block-code {
+    box-sizing: border-box;
+    display: block;
+    font: inherit;
+    inline-size: fit-content;
+    min-inline-size: 100%;
+    padding: var(--hn-code-padding);
+  }
+
+  .hn-code-block[data-wrap] .hn-code-block-code {
+    inline-size: auto;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+
+  /* Forced colours replace the background of the icon, which would hide it. */
+  @media (forced-colors: active) {
+    .hn-code-block-copy-icon {
+      background-color: ButtonText;
+    }
+  }
+}

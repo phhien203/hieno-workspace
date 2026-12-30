@@ -1,0 +1,50 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './kbd.stories'
+
+<Meta of={Stories} />
+
+# Kbd
+
+`hnKbd` shows a key that people press on the keyboard. It is a real `<kbd>`, and has no inputs.
+
+```ts
+import { HnKbd } from '@hieno/angular/kbd'
+```
+
+<Canvas of={Stories.Default} />
+
+## Several keys
+
+<Canvas of={Stories.Combination} />
+<Canvas of={Stories.Names} />
+
+## Right to left
+
+<Canvas of={Stories.RightToLeft} />
+
+## Accessibility
+
+- **Names:** write the name of a key, such as "Command" or "Shift". Many screen readers skip symbols such as ⌘ and ⇧, or say something else.
+- **Meaning:** most screen readers read a `<kbd>` as ordinary text, so the sentence has to say that people press it.
+- **Not a button:** the component only informs. It does not listen to the keyboard.
+- **Shortcuts:** WCAG asks that people can turn off or change a shortcut that is only a letter, number or symbol.
+- **Motion:** there are no transitions or animations.
+- **Forced colours:** the edge stays visible.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+Set these custom properties on a key or on any element around it:
+
+| Custom property         | Changes    |
+| ----------------------- | ---------- |
+| `--hn-kbd-background`   | Background |
+| `--hn-kbd-border-color` | Edge       |
+| `--hn-kbd-color`        | Text       |
+
+Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+## Design
+
+Kbd is a Hieno Original. It has the square corners and the edge of a control, with a thicker line below, so that it looks like a key and not like an input.

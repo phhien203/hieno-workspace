@@ -37,6 +37,7 @@ const PAIRS = [
   ['on-action', 'action', TEXT],
   ['on-action', 'action-hover', TEXT],
   ['action', 'surface', TEXT],
+  ['action', 'surface-muted', TEXT],
   ['action', 'action-subtle', TEXT],
   ['action-hover', 'surface', TEXT],
   ['error', 'surface', TEXT],

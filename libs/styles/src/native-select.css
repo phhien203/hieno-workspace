@@ -1,0 +1,56 @@
+/*
+ * Contract:
+ *   .hn-native-select   holds a <select class="hn-input">, see input.css, and draws the icon
+ *
+ * Apps can set the custom properties of .hn-input. The names that start with --_ are
+ * private. The icon is Lucide chevron-down.
+ */
+@layer hieno {
+  .hn-native-select {
+    --_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+
+    display: block;
+    position: relative;
+  }
+
+  .hn-native-select > .hn-input {
+    cursor: pointer;
+    padding-inline-end: calc(
+      var(--hn-field-padding-inline) + var(--hn-control-icon-size) +
+        var(--hn-spacing-inline-gap)
+    );
+    text-overflow: ellipsis;
+  }
+
+  .hn-native-select > .hn-input:disabled {
+    cursor: not-allowed;
+  }
+
+  /* A press on the icon goes to the select below it. */
+  .hn-native-select::after {
+    background-color: var(--hn-input-color, var(--hn-color-text));
+    block-size: var(--hn-control-icon-size);
+    content: '';
+    inline-size: var(--hn-control-icon-size);
+    inset-block-start: calc(50% - var(--hn-control-icon-size) / 2);
+    inset-inline-end: var(--hn-field-padding-inline);
+    mask: var(--_icon) center / contain no-repeat;
+    pointer-events: none;
+    position: absolute;
+  }
+
+  .hn-native-select:has(> .hn-input:disabled)::after {
+    background-color: var(--hn-color-text-disabled);
+  }
+
+  /* Forced colours replace the background of the icon, which would hide it. */
+  @media (forced-colors: active) {
+    .hn-native-select::after {
+      background-color: ButtonText;
+    }
+
+    .hn-native-select:has(> .hn-input:disabled)::after {
+      background-color: GrayText;
+    }
+  }
+}

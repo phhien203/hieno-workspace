@@ -1,0 +1,73 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './typography.stories'
+
+<Meta of={Stories} />
+
+# Typography
+
+Typography gives headings and texts outside other components the sizes of Hieno. Use `hnHeading` and `hnText` on single elements, and `hnProse` around a longer text.
+
+```ts
+import { HnHeading, HnProse, HnText } from '@hieno/angular/typography'
+```
+
+<Canvas of={Stories.Headings} />
+
+## API
+
+| Directive   | Input   | Type                       | Default             | Purpose                                            |
+| ----------- | ------- | -------------------------- | ------------------- | -------------------------------------------------- |
+| `hnHeading` | `size`  | `xl`, `l`, `m`, `s`, `xs`  | That of the element | Another size than that of the element              |
+| `hnText`    | `size`  | `small`, `medium`, `large` | `medium`            | `large` for an introduction, `small` for a caption |
+| `hnText`    | `muted` | `boolean`                  | `false`             | Less important than the text around it             |
+
+`hnProse` has no inputs.
+
+## Headings
+
+`<h1>` has the size `xl`, `<h2>` has `l`, and so on until `<h5>` with `xs`. Choose the element for its level, and change the size when the design needs it.
+
+<Canvas of={Stories.HeadingSizes} />
+
+## Texts
+
+<Canvas of={Stories.Texts} />
+
+`hnHeading` and `hnText` have no margins. Make the space with the `gap` of the element around them.
+
+## Longer texts
+
+`hnProse` is for text that you do not write in a template, such as an article from a CMS. It styles headings, paragraphs, lists, links, quotes, lines and code in a sentence, and limits the length of a line. It does not change elements that have a class, so other components work inside it.
+
+<Canvas of={Stories.Prose} />
+
+## Long texts and right to left
+
+<Canvas of={Stories.LongTexts} />
+<Canvas of={Stories.RightToLeft} />
+
+## Accessibility
+
+- **Levels:** people move through a page by its headings. Do not skip a level because another size looks better. Use `size` for that.
+- **Not a heading:** `hnHeading` on a `<p>` only looks like a heading. Screen readers do not say that it is one.
+- **Size of the text:** every size is in `rem`, so the text follows the setting of the browser.
+- **Muted text:** it has enough contrast on `surface` and `surface-muted`, but not on every background of your own.
+- **Motion:** there are no transitions or animations.
+- **Forced colours:** links use the system colour, and code in a sentence keeps its edge.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+Set these custom properties on a heading or text, or on any element around it:
+
+| Custom property      | Changes                         |
+| -------------------- | ------------------------------- |
+| `--hn-heading-color` | Headings, also inside `hnProse` |
+| `--hn-text-color`    | Texts, also inside `hnProse`    |
+
+The token `--hn-prose-width` sets the longest line of `hnProse`. Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+## Design
+
+Typography is a Hieno Original. The sizes, weights and line heights are those of the Foundation.

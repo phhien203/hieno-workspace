@@ -1,0 +1,29 @@
+/*
+ * Contract:
+ *   .hn-kbd   a <kbd> with the name of one key
+ *
+ * Apps can set --hn-kbd-background, --hn-kbd-border-color and --hn-kbd-color.
+ */
+@layer hieno {
+  .hn-kbd {
+    align-items: center;
+    background-color: var(--hn-kbd-background, var(--hn-color-surface));
+    border: var(--hn-divider-width) solid
+      var(--hn-kbd-border-color, var(--hn-color-border));
+    /* A thicker lower edge looks like the side of a key. */
+    border-block-end-width: var(--hn-focus-width);
+    box-sizing: border-box;
+    color: var(--hn-kbd-color, var(--hn-color-text));
+    display: inline-flex;
+    font-family: var(--hn-control-font-family);
+    font-size: var(--hn-body-font-size-small);
+    font-weight: var(--hn-control-font-weight);
+    justify-content: center;
+    line-height: 1;
+    min-block-size: var(--hn-kbd-min-size);
+    min-inline-size: var(--hn-kbd-min-size);
+    padding-inline: var(--hn-kbd-padding-inline);
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+}
