@@ -120,6 +120,7 @@
     "@storybook/addon-vitest": "catalog:",
     "@storybook/angular-vite": "catalog:",
     "@types/node": "catalog:",
+    "@vercel/analytics": "catalog:",
     "@vitest/browser-playwright": "catalog:",
     "jsdom": "catalog:",
     "playwright": "catalog:",

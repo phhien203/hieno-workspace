@@ -4,7 +4,7 @@ Hieno is an Angular design system. It takes its spacing, sizing, interaction sta
 
 **Hieno is an unofficial project. It is not affiliated with, or endorsed by, the City of Helsinki.**
 
-The plan has 78 components: 41 based on HDS and 37 Hieno Originals. Work is at an early stage. The Status page in Storybook shows the progress of each component.
+The plan has 78 components: 41 based on HDS and 37 Hieno Originals. Work is at an early stage. The Status page in [Storybook](https://hieno-angular-design-system.vercel.app) shows the progress of each component.
 
 | Package          | Contents                                                           |
 | ---------------- | ------------------------------------------------------------------ |
@@ -34,18 +34,24 @@ AI, working from those decisions, wrote the code, styles, tests, Storybook pages
 
 ## Deploy Storybook to Vercel
 
-Import the repository in Vercel and use these settings:
+Storybook is at **https://hieno-angular-design-system.vercel.app**. The Vercel project `hieno-angular-design-system` is connected to this repository: a push to `main` deploys to production, and a push to another branch makes a preview. Vercel does not wait for CI.
 
-| Setting          | Value                            |
-| ---------------- | -------------------------------- |
-| Framework preset | Other                            |
-| Root directory   | The repository root              |
-| Install command  | `pnpm install --frozen-lockfile` |
-| Build command    | `pnpm build-storybook`           |
-| Output directory | `libs/angular/dist-storybook`    |
-| Node.js version  | 24.x                             |
+`vercel.json` contains the install command, build command and output directory. The project setting for Node.js is 24.x.
 
-The build command also builds the packages that Storybook needs. The repository pins its pnpm version in `package.json`. If Vercel uses another version and the install fails, set the environment variable `ENABLE_EXPERIMENTAL_COREPACK` to `1`.
+To deploy by hand, run these from the repository root. The first two are needed once per computer:
+
+```sh
+npx vercel@latest login
+npx vercel@latest link --project hieno-angular-design-system
+npx vercel@latest          # preview
+npx vercel@latest --prod   # production
+```
+
+`vercel link` writes a token to `.env.local`. Git ignores this file.
+
+### Analytics
+
+The published Storybook uses [Vercel Web Analytics](https://vercel.com/docs/analytics) to count page views. The code is in `libs/angular/.storybook/manager.ts`. It reports each story as `/story/<id>` and each docs page as `/docs/<id>`, because Storybook changes only the query of the URL, which Vercel does not count. `storybook dev` reports nothing, and the `@hieno/*` packages contain no analytics.
 
 ## Development
 
