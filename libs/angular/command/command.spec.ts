@@ -24,12 +24,16 @@ import {
         <hn-command-item keywords="profile" (chosen)="chosen.set('settings')"
           >Käyttäjän settings</hn-command-item
         >
+        @for (name of late(); track name) {
+          <hn-command-item>{{ name }}</hn-command-item>
+        }
       </hn-command-group>
     </hn-command>
   `,
 })
 class Host {
   readonly chosen = signal('')
+  readonly late = signal<readonly string[]>([])
 }
 
 async function setup() {
@@ -39,7 +43,8 @@ async function setup() {
   document.body.append(host)
   const input = host.querySelector('input') as HTMLInputElement
   const options = [...host.querySelectorAll<HTMLElement>('[role=option]')]
-  for (const option of options) option.scrollIntoView = () => undefined
+  // The test environment has no layout.
+  Element.prototype.scrollIntoView = () => undefined
   const isVisible = (element: Element) => !element.hasAttribute('data-hidden')
   return {
     app: fixture.componentInstance,
@@ -75,6 +80,24 @@ async function setup() {
 }
 
 describe('HnCommand', () => {
+  it('finds commands that appear or change during the search', async () => {
+    const { app, status, type, wait } = await setup()
+    await type('al')
+    expect(status()).toBe('No results')
+    app.late.set(['Alpha', 'Beta', 'Alpine'])
+    await wait()
+    expect(status()).toBe('2 results')
+    app.late.set(['Beta'])
+    await wait()
+    expect(status()).toBe('No results')
+  })
+
+  it('does not send a form around it when nothing matches', async () => {
+    const { press, type } = await setup()
+    await type('xyz')
+    expect((await press('Enter')).defaultPrevented).toBe(true)
+  })
+
   it('is a search box that controls a list with groups', async () => {
     const { active, input, options } = await setup()
     expect(input.getAttribute('role')).toBe('combobox')

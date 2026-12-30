@@ -1,4 +1,5 @@
 import {
+  CDK_MENU,
   CdkMenu,
   CdkMenuItem,
   CdkMenuTrigger,
@@ -49,6 +50,16 @@ function onTriggered(change: () => void) {
 export class HnMenuFor implements HnMenuOrigin {
   /** @internal */
   readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement
+
+  constructor() {
+    const trigger = inject(CdkMenuTrigger)
+    const parent = inject(CDK_MENU, { optional: true })
+    // The pointer has already opened a submenu when people press its item. The CDK would
+    // close it again.
+    if (parent?.orientation === 'vertical') {
+      trigger.toggle = () => trigger.open()
+    }
+  }
 
   /** @internal */
   menuName() {
@@ -162,24 +173,14 @@ export class HnMenuGroup {
   readonly label = input.required<string>()
 }
 
-/** Items of which one is always chosen. */
+/** Items of which one is always chosen. The label is what people choose, such as "Sort by". */
 @Component({
   selector: '[hnMenuRadioGroup]',
   template: `<div class="hn-menu-group-label" [id]="id">{{ label() }}</div>
     <ng-content />`,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: {
-    class: 'hn-menu-group',
-    role: 'group',
-    '[attr.aria-labelledby]': 'id',
-  },
 })
-export class HnMenuRadioGroup {
-  protected readonly id = `hn-menu-group-${nextId++}`
-
-  /** What people choose, such as "Sort by". */
-  readonly label = input.required<string>()
-
+export class HnMenuRadioGroup extends HnMenuGroup {
   /** The value of the chosen item. Use `[(value)]` to follow it. */
   readonly value = model.required<string>()
 }

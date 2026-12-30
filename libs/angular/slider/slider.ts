@@ -27,7 +27,7 @@ import { HnFieldControl } from '@hieno/angular/field'
   ],
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  hostDirectives: [{ directive: HnFieldControl, inputs: ['aria-required'] }],
+  hostDirectives: [HnFieldControl],
   host: { class: 'hn-slider', '(input)': 'showPosition()' },
 })
 export class HnSlider {

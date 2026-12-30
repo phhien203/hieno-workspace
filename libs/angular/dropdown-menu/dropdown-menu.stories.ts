@@ -76,6 +76,8 @@ export const Default: Story = {
   play: async ({ canvasElement }) => {
     const button = within(canvasElement).getByRole('button')
     await userEvent.tab()
+    await expect(button).toHaveFocus()
+    await expect(button).toHaveStyle({ outlineStyle: 'solid' })
     await userEvent.keyboard('{Enter}')
     const menu = await screen.findByRole('menu', { name: 'Actions' })
     const item = (name: string) => within(menu).getByRole('menuitem', { name })
@@ -124,7 +126,9 @@ export const Items: Story = {
 </ng-template>`,
   }),
   play: async ({ canvasElement }) => {
-    await userEvent.click(within(canvasElement).getByRole('button'))
+    await userEvent.tab()
+    await expect(within(canvasElement).getByRole('button')).toHaveFocus()
+    await userEvent.keyboard('{Enter}')
     const share = await screen.findByRole('menuitem', { name: 'Share' })
     await userEvent.keyboard('{ArrowUp}')
     await expect(share).toHaveFocus()
@@ -225,7 +229,9 @@ export const RightToLeft: Story = {
 </ng-template>`,
   }),
   play: async ({ canvasElement }) => {
-    await userEvent.click(within(canvasElement).getByRole('button'))
+    await userEvent.tab()
+    await expect(within(canvasElement).getByRole('button')).toHaveFocus()
+    await userEvent.keyboard('{Enter}')
     const share = await screen.findByRole('menuitem', { name: 'مشاركة' })
     await userEvent.keyboard('{ArrowLeft}')
     const email = await screen.findByRole('menuitem', { name: 'بريد' })

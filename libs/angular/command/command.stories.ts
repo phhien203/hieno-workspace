@@ -58,9 +58,12 @@ export const Default: Story = {
         ?.textContent
     await userEvent.tab()
     await expect(input).toHaveFocus()
+    await expect(input).toHaveStyle({ outlineStyle: 'solid' })
     await expect(active()).toContain('Renew loans')
     await userEvent.keyboard('{ArrowDown}')
     await expect(active()).toContain('Settings')
+    await userEvent.keyboard('{ArrowUp}')
+    await expect(active()).toContain('Renew loans')
 
     await userEvent.keyboard('log')
     await waitFor(() => expect(canvas.getAllByRole('option')).toHaveLength(1))

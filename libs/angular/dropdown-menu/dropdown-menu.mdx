@@ -37,6 +37,8 @@ The menu is in an `<ng-template>`, and `[hnMenuFor]` on a button opens it.
 | `hnMenuRadioGroup`   | `<div>`           | `label`, `value`      | Items of which one is chosen                                     |
 | `hnMenuItemRadio`    | `<button>`        | Its value, `disabled` | One of these items                                               |
 
+`label`, `value` and the value of an `hnMenuItemRadio` are required texts. `checked` and `disabled` are `false` by default. Use `[(checked)]` and `[(value)]` to follow what people choose.
+
 An `<hr>` between items draws a line. Add `hnIconStart` to an icon in an `hnMenuItem`, and put a shortcut in a [Kbd](?path=/docs/components-kbd--docs) at the end. The menu only shows the shortcut; your app has to listen to the keys.
 
 <Canvas of={Stories.Items} />

@@ -45,8 +45,11 @@ export const Default: Story = {
   play: async ({ canvasElement }) => {
     const input = within(canvasElement).getByRole('textbox', { name: 'Code' })
     await expect(input).toHaveAttribute('autocomplete', 'one-time-code')
+    const boxes = getComputedStyle(input).backgroundImage
     await userEvent.tab()
     await expect(input).toHaveFocus()
+    // The boxes show the focus, instead of an outline.
+    await expect(getComputedStyle(input).backgroundImage).not.toBe(boxes)
     await userEvent.paste('123 45')
     await expect(input).toHaveValue('12345')
     await userEvent.keyboard('a67')
@@ -91,6 +94,22 @@ export const Disabled: Story = {
   }),
   play: async ({ canvasElement }) => {
     await expect(within(canvasElement).getByRole('textbox')).toBeDisabled()
+  },
+}
+
+/** People can read and copy the code, but not change it. */
+export const ReadOnly: Story = {
+  render: () => ({
+    template: `<hn-field><label hnLabel>Code</label><input hnInputOtp readonly value="482913" /></hn-field>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const input = within(canvasElement).getByRole('textbox')
+    await userEvent.tab()
+    await expect(input).toHaveFocus()
+    await expect(input).toHaveStyle({ outlineStyle: 'solid' })
+    await userEvent.keyboard('{Backspace}')
+    await expect(input).toHaveValue('482913')
+    input.blur()
   },
 }
 

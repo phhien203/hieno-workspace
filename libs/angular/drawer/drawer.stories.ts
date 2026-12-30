@@ -43,6 +43,8 @@ export const Default: Story = {
   play: async ({ canvasElement }) => {
     const opener = within(canvasElement).getByRole('button')
     await userEvent.tab()
+    await expect(opener).toHaveFocus()
+    await expect(opener).toHaveStyle({ outlineStyle: 'solid' })
     await userEvent.keyboard('{Enter}')
     const dialog = await screen.findByRole('dialog')
     await expect(dialog).toHaveAccessibleName('Opening hours')

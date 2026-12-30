@@ -93,6 +93,10 @@ test('menus work with a real keyboard and pointer', async ({ page }) => {
   await page.keyboard.press('Escape')
   await button.click()
   await page.getByRole('menuitem', { name: 'Share' }).hover()
+  await expect(page.getByRole('menuitem', { name: 'Email' })).toBeVisible()
+  // The submenu is open already, and a press does not close it.
+  await page.getByRole('menuitem', { name: 'Share' }).click()
+  await expect(page.getByRole('menuitem', { name: 'Email' })).toBeVisible()
   await page.getByRole('menuitem', { name: 'Email' }).click()
   await expect(page.getByRole('menu')).toHaveCount(0)
 })
@@ -184,12 +188,45 @@ test('a code goes into its boxes with a real keyboard', async ({ page }) => {
   await expect(input).toHaveValue('912345')
 })
 
-test('the browser finds a text in a closed collapsible', async ({ page }) => {
+test('the search of the browser can look in a closed collapsible', async ({
+  page,
+}) => {
   await openStory(page, 'components-collapsible--default')
   await expect(page.locator('.hn-collapsible')).toHaveAttribute(
     'hidden',
     'until-found',
   )
+})
+
+test('a touch on a link does not open its hover card', async ({ browser }) => {
+  const page = await browser.newPage({ hasTouch: true })
+  await openStory(page, 'components-hover-card--default')
+  await page.getByRole('link').tap()
+  await page.waitForTimeout(800)
+  await expect(page.locator('.hn-hover-card')).toHaveCount(0)
+  await page.close()
+})
+
+test('hidden content stays hidden in browsers without until-found', async ({
+  page,
+}) => {
+  await openStory(page, 'components-collapsible--default')
+  const content = page.locator('.hn-collapsible')
+  await content.evaluate((element) => element.setAttribute('hidden', ''))
+  await expect(content).toHaveCSS('display', 'none')
+})
+
+test('a new search shows the first command', async ({ page }) => {
+  await openStory(page, 'components-command--default')
+  const list = page.getByRole('listbox')
+  await list.evaluate((element) => {
+    element.style.maxBlockSize = '120px'
+  })
+  await page.getByRole('combobox').focus()
+  await page.keyboard.press('ArrowUp')
+  expect(await list.evaluate((element) => element.scrollTop)).toBeGreaterThan(0)
+  await page.keyboard.type('e')
+  await expect.poll(() => list.evaluate((e) => e.scrollTop)).toBe(0)
 })
 
 test('no interactive component is wider than a small screen', async ({
@@ -256,6 +293,16 @@ test('forced colours keep what the interactive components show', async ({
   await expect(page.getByRole('textbox')).toHaveCSS(
     'forced-color-adjust',
     'none',
+  )
+
+  // A disabled code keeps a box that its text can be read on.
+  await openStory(page, 'components-input-otp--filled')
+  const filled = await style(page.getByRole('textbox'), 'background-image')
+  await openStory(page, 'components-input-otp--disabled')
+  const field = /rgb\(255, 255, 255\)|rgb\(0, 0, 0\)/
+  expect(filled).toMatch(field)
+  expect(await style(page.getByRole('textbox'), 'background-image')).toMatch(
+    field,
   )
 
   for (const [story, selector, pseudo] of [

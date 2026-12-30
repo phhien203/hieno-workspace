@@ -64,6 +64,7 @@ export const RightToLeft: Story = {
   }),
   play: async ({ canvasElement }) => {
     const area = await within(canvasElement).findByRole('region')
+    await waitFor(() => expect(area).toHaveAttribute('tabindex', '0'))
     await expect(area.scrollWidth).toBeGreaterThan(area.clientWidth)
   },
 }
@@ -80,4 +81,8 @@ export const Focus: Story = {
   </hn-scroll-area>
 </div>`,
   }),
+  play: async ({ canvasElement }) => {
+    const area = await within(canvasElement).findByRole('region')
+    await waitFor(() => expect(area).toHaveAttribute('tabindex', '0'))
+  },
 }

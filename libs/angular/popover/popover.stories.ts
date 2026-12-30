@@ -46,6 +46,8 @@ export const Default: Story = {
   play: async ({ canvasElement }) => {
     const button = within(canvasElement).getByRole('button')
     await userEvent.tab()
+    await expect(button).toHaveFocus()
+    await expect(button).toHaveStyle({ outlineStyle: 'solid' })
     await userEvent.keyboard('{Enter}')
     const panel = await popover()
     await expect(button).toHaveAttribute('aria-expanded', 'true')
@@ -65,7 +67,7 @@ export const Default: Story = {
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
     await expect(button).toHaveFocus()
 
-    await userEvent.keyboard('{Enter}')
+    await userEvent.keyboard(' ')
     await popover()
     await userEvent.keyboard('{Escape}')
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())

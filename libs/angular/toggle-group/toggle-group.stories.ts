@@ -43,6 +43,7 @@ export const Default: Story = {
 
     await userEvent.tab()
     await expect(day).toHaveFocus()
+    await expect(day).toHaveStyle({ outlineStyle: 'solid' })
     await userEvent.keyboard(' ')
     await expect(day).toHaveAttribute('aria-pressed', 'true')
     await expect(month).toHaveAttribute('aria-pressed', 'false')

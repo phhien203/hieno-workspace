@@ -4,6 +4,7 @@
  *     --hn-input-otp-length   the number of characters. The implementation sets it
  *     [dir="ltr"]             a code has the same direction in every language
  *     :disabled               a disabled input
+ *     [readonly]              a code that can be read and copied, not changed
  *     [aria-invalid]          "true" while the error is visible
  *
  * Apps can set --hn-input-background, --hn-input-border-color,
@@ -58,7 +59,7 @@
     inline-size: calc(var(--_boxes) + var(--_room));
     letter-spacing: calc(var(--_step) - 1ch);
     margin: 0;
-    margin-inline-end: calc(-1 * var(--_room));
+    margin-inline-end: calc(-1 * (var(--_room) + var(--_gap)));
     max-inline-size: none;
     padding: 0;
     padding-inline-start: calc((var(--_box) - 1ch) / 2);
@@ -92,6 +93,20 @@
     -webkit-text-fill-color: currentcolor;
   }
 
+  /* Without boxes, the code looks like text, as in .hn-input. */
+  .hn-input-otp[readonly]:not(:disabled) {
+    background: transparent;
+    inline-size: calc(var(--_length) * 1ch);
+    letter-spacing: normal;
+    margin-inline-end: 0;
+    padding-inline-start: 0;
+  }
+
+  .hn-input-otp[readonly]:focus-visible {
+    outline: var(--hn-focus-width) solid var(--hn-color-focus);
+    outline-offset: var(--hn-focus-offset);
+  }
+
   /* Forced colours would remove the boxes. */
   @media (forced-colors: active) {
     .hn-input-otp,
@@ -103,12 +118,17 @@
       forced-color-adjust: none;
     }
 
+    .hn-input-otp[aria-invalid='true'] {
+      --_edge: FieldText;
+    }
+
     .hn-input-otp:focus-visible {
       --_edge: Highlight;
     }
 
     .hn-input-otp:disabled {
       --_edge: GrayText;
+      --_fill: Field;
 
       color: GrayText;
     }

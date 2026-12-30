@@ -3,7 +3,7 @@ import {
   type StoryObj,
   moduleMetadata,
 } from '@storybook/angular-vite'
-import { expect, userEvent, within } from 'storybook/test'
+import { expect, userEvent, waitFor, within } from 'storybook/test'
 import { HnResizable, HnResizableEnd, HnResizableStart } from './resizable'
 
 const meta: Meta<HnResizable> = {
@@ -42,6 +42,8 @@ export const Default: Story = {
     await expect(handle).toHaveStyle({ outlineStyle: 'solid' })
     await userEvent.keyboard('{ArrowRight}')
     await expect(handle).toHaveAttribute('aria-valuenow', '45')
+    await userEvent.keyboard('{ArrowLeft}')
+    await expect(handle).toHaveAttribute('aria-valuenow', '40')
     await userEvent.keyboard('{End}')
     await expect(handle).toHaveAttribute('aria-valuenow', '70')
     await userEvent.keyboard('{Home}')
@@ -72,6 +74,8 @@ export const Vertical: Story = {
     await userEvent.tab()
     await userEvent.keyboard('{ArrowDown}')
     await expect(handle).toHaveAttribute('aria-valuenow', '55')
+    await userEvent.keyboard('{ArrowUp}')
+    await expect(handle).toHaveAttribute('aria-valuenow', '50')
     handle.blur()
   },
 }
@@ -97,7 +101,7 @@ export const Focus: Story = {
 /** A panel scrolls when its content does not fit. */
 export const LongTexts: Story = {
   render: () => ({
-    template: `<hn-resizable label="Width of the list" [size]="30" style="block-size: 8rem; font-family: var(--hn-body-font-family); inline-size: 20rem">
+    template: `<hn-resizable label="Width of the list" [size]="30" style="block-size: 5rem; font-family: var(--hn-body-font-family); inline-size: 20rem">
   <div hnResizableStart>Donaudampfschifffahrtsgesellschaft</div>
   <div hnResizableEnd>You are responsible for everything that you borrow with your card. Tell the library at once when you lose the card. We then send you a new one.</div>
 </hn-resizable>`,
@@ -105,6 +109,11 @@ export const LongTexts: Story = {
   play: async ({ canvasElement }) => {
     const root = canvasElement.querySelector('hn-resizable') as HTMLElement
     await expect(root.scrollWidth).toBe(root.clientWidth)
+    await waitFor(() =>
+      expect(
+        root.querySelector('[tabindex="0"].hn-resizable-panel'),
+      ).toBeTruthy(),
+    )
   },
 }
 

@@ -71,7 +71,20 @@ export const Default: Story = {
     await expect(item('Table')).toHaveFocus()
     await userEvent.keyboard('{Enter}')
     await expect(screen.queryByRole('menu')).toBeNull()
-    item('Table').blur()
+
+    await userEvent.keyboard('{ArrowLeft}')
+    await expect(item('Edit')).toHaveFocus()
+    for (const [key, name] of [
+      [' ', 'New'],
+      ['{ArrowUp}', 'Print'],
+    ] as const) {
+      item('File').focus()
+      await userEvent.keyboard(key)
+      await expect(await screen.findByRole('menuitem', { name })).toHaveFocus()
+      await userEvent.keyboard('{Escape}')
+      await waitFor(() => expect(screen.queryByRole('menu')).toBeNull())
+    }
+    item('File').blur()
   },
 }
 

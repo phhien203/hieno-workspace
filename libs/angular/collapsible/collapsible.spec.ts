@@ -43,6 +43,17 @@ it('shows and hides the content with its button', async () => {
   expect(content.getAttribute('hidden')).toBe('until-found')
 })
 
+it('keeps the id of the app', async () => {
+  TestBed.overrideTemplate(
+    Host,
+    `<button type="button" [hnCollapsibleFor]="more">More</button>
+    <div hnCollapsible id="details" #more="hnCollapsible">Details</div>`,
+  )
+  const { button, content } = await setup()
+  expect(content.id).toBe('details')
+  expect(button.getAttribute('aria-controls')).toBe('details')
+})
+
 it('opens when the browser finds a text in it', async () => {
   const { app, content } = await setup()
   content.dispatchEvent(new Event('beforematch'))

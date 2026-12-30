@@ -119,7 +119,7 @@ export class HnDialog {
   /** @internal A sheet and a drawer are dialogs in another place. */
   readonly panelClass = input('')
   /** @internal */
-  readonly panelSide = input<string>()
+  readonly panelSide = input<'start' | 'end'>()
   /** @internal */
   readonly closesOutside = input(false)
 

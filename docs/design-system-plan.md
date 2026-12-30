@@ -35,7 +35,7 @@ Status: plan agreed. Implementation is in progress. Vocabulary is in [GLOSSARY.m
 
 - Angular 22 in the existing Nx and pnpm workspace.
 - Packages: `@hieno/tokens`, `@hieno/styles`, `@hieno/angular` (one entry point per component). React and Lit may follow later.
-- Behaviour from Spartan Brain; appearance in plain CSS, without Tailwind.
+- Behaviour from Spartan Brain, and the Angular CDK for menus; appearance in plain CSS, without Tailwind.
 - Brain stays out of the public API, and its version is pinned exactly.
 - Tokens have one JSON source. Style Dictionary generates the CSS and the Storybook data.
 - Consumers override styles at three levels: tokens, then per-component custom properties, then ordinary classes. All library CSS is in `@layer hieno`, so consumer classes win without `!important`. Token and custom property names are public API.

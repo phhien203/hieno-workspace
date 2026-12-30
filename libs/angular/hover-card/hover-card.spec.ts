@@ -8,6 +8,7 @@ import { HnHoverCard, HnHoverCardFor } from './index'
   template: `
     <div dir="rtl" lang="ar">
       <a href="#top" [hnHoverCardFor]="card">Oulu</a>
+      <a href="#more" [hnHoverCardFor]="card">Turku</a>
       <hn-hover-card #card>A city in Finland</hn-hover-card>
     </div>
   `,
@@ -21,7 +22,10 @@ async function setup() {
   const host = fixture.nativeElement as HTMLElement
   document.body.append(host)
   fixture.detectChanges()
-  const link = host.querySelector('a') as HTMLAnchorElement
+  const [link, other] = [...host.querySelectorAll('a')] as [
+    HTMLAnchorElement,
+    HTMLAnchorElement,
+  ]
   const pass = async (time: number) => {
     await vi.advanceTimersByTimeAsync(time)
     fixture.detectChanges()
@@ -30,6 +34,7 @@ async function setup() {
   }
   return {
     link,
+    other,
     pass,
     move: async (
       target: HTMLElement | null,
@@ -79,10 +84,37 @@ describe('HnHoverCard', () => {
 
   it('opens with keyboard focus, and closes when focus leaves', async () => {
     const { link, pass } = await setup()
-    link.dispatchEvent(new Event('focus'))
+    link.focus()
     await pass(600)
     expect(card()).toBeTruthy()
-    link.dispatchEvent(new Event('blur'))
+    link.blur()
+    await pass(600)
+    expect(card()).toBeNull()
+  })
+
+  it('closes at one link before it opens at another', async () => {
+    const { link, move, other, pass } = await setup()
+    await move(link, 'pointerenter')
+    const first = card()
+    link.dispatchEvent(new Event('pointerleave'))
+    other.dispatchEvent(new Event('pointerenter'))
+    await pass(500)
+    await pass(100)
+    expect(card()).toBeNull()
+    expect(link.hasAttribute('aria-describedby')).toBe(false)
+    await pass(100)
+    expect(card()).toBeTruthy()
+    expect(card()).not.toBe(first)
+    expect(other.getAttribute('aria-describedby')).toBe(card()?.id)
+  })
+
+  it('does not open after Escape', async () => {
+    const { link, pass } = await setup()
+    link.focus()
+    await pass(200)
+    link.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+    )
     await pass(600)
     expect(card()).toBeNull()
   })

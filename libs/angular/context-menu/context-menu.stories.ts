@@ -54,6 +54,7 @@ export const Default: Story = {
     const button = within(canvasElement).getByRole('button')
     await userEvent.tab()
     await expect(button).toHaveFocus()
+    await expect(button).toHaveStyle({ outlineStyle: 'solid' })
     // The browser sends this event after Shift and F10 too.
     await fireEvent.contextMenu(button, { clientX: 100, clientY: 60 })
     const menu = await screen.findByRole('menu', { name: 'Application.pdf' })

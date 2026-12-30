@@ -18,6 +18,9 @@ const OPEN_DELAY = 500
 /** How long people have to move the pointer to the card, in milliseconds. */
 const CLOSE_DELAY = 300
 
+/** How long the card is closed while it moves to another link, in milliseconds. */
+const MOVE_DELAY = 150
+
 let nextId = 0
 
 /**
@@ -64,7 +67,10 @@ let nextId = 0
   ],
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'hn-hover-card-host' },
+  host: {
+    class: 'hn-hover-card-host',
+    '(document:keydown.escape)': 'onEscape()',
+  },
 })
 export class HnHoverCard {
   private readonly host =
@@ -89,9 +95,16 @@ export class HnHoverCard {
     clearTimeout(this.timer)
     if (this.open() && origin === this.origin()) return
 
-    this.timer = setTimeout(() => {
+    const open = () => {
       this.origin.set(origin)
       this.open.set(true)
+    }
+    this.timer = setTimeout(() => {
+      if (!this.open()) return open()
+
+      // Brain places the card only when it opens, so it closes at the other link first.
+      this.open.set(false)
+      this.timer = setTimeout(open, MOVE_DELAY)
     }, OPEN_DELAY)
   }
 
@@ -99,6 +112,11 @@ export class HnHoverCard {
   hide() {
     clearTimeout(this.timer)
     this.timer = setTimeout(() => this.open.set(false), CLOSE_DELAY)
+  }
+
+  // Brain closes an open card. This stops one that is about to open.
+  protected onEscape() {
+    if (!this.open()) clearTimeout(this.timer)
   }
 }
 
@@ -108,7 +126,7 @@ export class HnHoverCard {
   host: {
     '[attr.aria-describedby]': 'isOpen() ? card().id : null',
     '(blur)': 'card().hide()',
-    '(focus)': 'card().show(link)',
+    '(focus)': 'onFocus()',
     '(pointerenter)': 'onPointerEnter($event)',
     '(pointerleave)': 'card().hide()',
   },
@@ -122,6 +140,11 @@ export class HnHoverCardFor {
 
   protected isOpen() {
     return this.card().open() && this.card().origin() === this.link
+  }
+
+  // A touch gives focus too, but the browser does not show it.
+  protected onFocus() {
+    if (this.link.matches(':focus-visible')) this.card().show(this.link)
   }
 
   // A touch opens the link.

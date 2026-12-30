@@ -2,10 +2,11 @@
  * Contract:
  *   .hn-collapsible   the content, with [hidden="until-found"] while people do not see it
  *
- * The browser hides the content in a way that lets it find its text.
+ * It has to be a block, such as a <div>. The browser hides the content in a way that lets it find its text.
  */
 @layer hieno {
-  .hn-collapsible {
+  /* Older browsers hide the content with display: none, which has to win. */
+  .hn-collapsible:not([hidden]) {
     display: block;
   }
 

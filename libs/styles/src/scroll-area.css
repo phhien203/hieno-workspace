@@ -11,7 +11,10 @@
     border-block: var(--hn-divider-width) solid transparent;
     box-sizing: border-box;
     display: block;
-    max-block-size: var(--hn-scroll-area-max-size, var(--hn-scroll-area-size));
+    max-block-size: var(
+      --hn-scroll-area-max-size,
+      var(--hn-scroll-area-default-max-size)
+    );
     overflow: auto;
     overscroll-behavior: contain;
     scrollbar-color: var(

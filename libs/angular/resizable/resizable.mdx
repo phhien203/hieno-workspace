@@ -28,7 +28,7 @@ Use it in an app where people work for a long time, such as next to a list of me
 | `min`, `max`  | Input | `number`                 | `10`, `90`   | The limits of `size`                               |
 | `orientation` | Input | `horizontal`, `vertical` | `horizontal` | Whether the panels are next to or below each other |
 
-`hnResizableStart` and `hnResizableEnd` hold the panels. For three panels, put another `hn-resizable` in one of them. Save `size` if people should find it again on their next visit.
+`hnResizableStart` and `hnResizableEnd` hold the panels. Give a vertical one a height, such as `style="block-size: 20rem"`, because its panels share that height. For three panels, put another `hn-resizable` in one of them. Save `size` if people should find it again on their next visit.
 
 <Canvas of={Stories.Vertical} />
 

@@ -40,6 +40,7 @@ export const Default: Story = {
 
     await userEvent.tab()
     await expect(button).toHaveFocus()
+    await expect(button).toHaveStyle({ outlineStyle: 'solid' })
     await userEvent.keyboard('{Enter}')
     await expect(button).toHaveAttribute('aria-expanded', 'true')
     await expect(button).toHaveTextContent('Show fewer')

@@ -31,14 +31,14 @@ let nextId = 0
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'hn-collapsible',
-    '[id]': 'id',
+    '[id]': 'id()',
     '[attr.hidden]': 'open() ? null : "until-found"',
     '(beforematch)': 'open.set(true)',
   },
 })
 export class HnCollapsible {
-  /** @internal */
-  readonly id = `hn-collapsible-${nextId++}`
+  /** The id of the content. Without it, the content gets one of its own. */
+  readonly id = input(`hn-collapsible-${nextId++}`)
 
   /** Whether people see the content. Use `[(open)]` to follow it. */
   readonly open = model(false)
@@ -48,7 +48,7 @@ export class HnCollapsible {
 @Directive({
   selector: 'button[hnCollapsibleFor]',
   host: {
-    '[attr.aria-controls]': 'content().id',
+    '[attr.aria-controls]': 'content().id()',
     '[attr.aria-expanded]': 'content().open()',
     '(click)': 'content().open.set(!content().open())',
   },

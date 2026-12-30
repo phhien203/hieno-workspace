@@ -69,7 +69,7 @@ A panel next to its button. People can go on with the page while it is open.
 _Avoid_: Dropdown, non-modal dialog
 
 **Menu**:
-A list of things that people can do. A list of pages is a navigation, never a menu, except in the name Navigation Menu.
+A list of things that people can do. A list of pages is a navigation, never a menu, except in the name Navigation Menu. A **Dropdown Menu** is the menu of a button.
 _Avoid_: Dropdown, options
 
 **Selection Group**:

@@ -37,6 +37,7 @@ export const Default: Story = {
     const link = within(canvasElement).getByRole('link')
     await userEvent.tab()
     await expect(link).toHaveFocus()
+    await expect(link).toHaveStyle({ outlineStyle: 'solid' })
     await waitFor(() => expect(card()).toBeVisible())
     await expect(link).toHaveAccessibleDescription(/Every Tuesday at 17/)
     await userEvent.keyboard('{Escape}')

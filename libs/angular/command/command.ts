@@ -2,7 +2,10 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  Injector,
   ViewEncapsulation,
+  afterEveryRender,
+  afterNextRender,
   booleanAttribute,
   computed,
   contentChildren,
@@ -12,6 +15,7 @@ import {
   linkedSignal,
   output,
   signal,
+  viewChild,
 } from '@angular/core'
 import { HN_COMMAND_TEXTS, type HnCommandTexts } from './command-texts'
 
@@ -52,6 +56,7 @@ const simplify = (text: string) =>
       {{ search().trim() ? allTexts().results(matches().length) : '' }}
     </p>
     <div
+      #list
       class="hn-option-list"
       role="listbox"
       [attr.aria-label]="label()"
@@ -81,6 +86,8 @@ const simplify = (text: string) =>
 })
 export class HnCommand {
   private readonly sharedTexts = inject(HN_COMMAND_TEXTS)
+  private readonly injector = inject(Injector)
+  private readonly list = viewChild.required<ElementRef<HTMLElement>>('list')
   protected readonly listId = `hn-command-${nextId++}`
 
   /** The name of the search box and the list, such as "Commands". */
@@ -105,7 +112,7 @@ export class HnCommand {
   readonly matches = computed(() => {
     const words = simplify(this.search()).split(/\s+/).filter(Boolean)
     return this.items().filter((item) => {
-      const text = simplify(item.text())
+      const text = simplify(`${item.text()} ${item.keywords()}`)
       return words.every((word) => text.includes(word))
     })
   })
@@ -120,20 +127,37 @@ export class HnCommand {
 
   /** @internal */
   choose(item: HnCommandItem) {
-    this.search.set('')
+    this.searchFor('')
     item.chosen.emit()
   }
 
   protected onInput({ target }: Event) {
-    this.search.set((target as HTMLInputElement).value)
+    this.searchFor((target as HTMLInputElement).value)
+  }
+
+  /** Another search makes the first command active, so the list goes back to it. */
+  private searchFor(text: string) {
+    this.search.set(text)
+    afterNextRender(
+      {
+        write: () => {
+          this.list().nativeElement.scrollTop = 0
+          this.active()?.reveal()
+        },
+      },
+      { injector: this.injector },
+    )
   }
 
   protected onKeyDown(event: KeyboardEvent) {
+    if (event.isComposing) return
+
+    // Without a match, Enter would send a form around it.
+    if (event.key === 'Enter') event.preventDefault()
     const active = this.active()
-    if (!active || event.isComposing) return
+    if (!active) return
 
     if (event.key === 'Enter') {
-      event.preventDefault()
       this.choose(active)
     } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault()
@@ -187,9 +211,11 @@ export class HnCommandItem {
     this.command.matches().includes(this),
   )
 
-  /** @internal */
-  text() {
-    return `${this.host.textContent} ${this.keywords()}`
+  /** @internal What people read. The app can change it at any time, and does not tell anyone. */
+  readonly text = signal('')
+
+  constructor() {
+    afterEveryRender({ read: () => this.text.set(this.host.textContent) })
   }
 
   /** @internal */

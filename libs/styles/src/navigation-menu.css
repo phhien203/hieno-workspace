@@ -64,7 +64,7 @@
 
   /* A line, not only a colour. */
   .hn-navigation-menu-link[aria-current] {
-    box-shadow: inset 0 calc(-1 * var(--hn-tabs-small-indicator-width))
+    box-shadow: inset 0 calc(-1 * var(--hn-navigation-menu-indicator-width))
       var(--_indicator);
   }
 
@@ -146,7 +146,8 @@
     }
 
     .hn-navigation-menu-link[aria-current] {
-      border-block-end: var(--hn-tabs-small-indicator-width) solid Highlight;
+      border-block-end: var(--hn-navigation-menu-indicator-width) solid
+        Highlight;
     }
 
     .hn-navigation-menu-link[aria-expanded]::after {
