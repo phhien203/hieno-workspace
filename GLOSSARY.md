@@ -59,3 +59,19 @@ _Avoid_: Radio group, checkbox group
 **Fieldset**:
 Fields of any kind that belong together under one legend, such as the parts of an address. It has no error of its own.
 _Avoid_: Form group, section
+
+**Stepper**:
+The steps of a form that people go through, with a state for each step.
+_Avoid_: Wizard, progress bar
+
+**Step by Step**:
+A list that explains a process. People read it and do nothing in it.
+_Avoid_: Stepper, timeline
+
+**Cookie Group**:
+Everything that a site stores for one purpose, whatever the kind of storage. People accept or refuse it as a whole.
+_Avoid_: Cookie category
+
+**Consent Record**:
+The proof of a choice about cookies: when people chose, where, and what they accepted and refused.
+_Avoid_: Consent log
