@@ -1,0 +1,68 @@
+<form novalidate (submit)="send($event)">
+  <hn-field>
+    <label hnLabel>Name</label>
+    <input hnInput autocomplete="off" type="text" [formField]="building.name" />
+    <hn-field-error />
+  </hn-field>
+
+  <hn-field>
+    <label hnLabel>Type</label>
+    <hn-native-select>
+      <select hnNativeSelectControl [formField]="building.kind">
+        <option value="">Choose a type</option>
+        @for (kind of kinds; track kind[0]) {
+        <option [value]="kind[0]">{{ kind[1] }}</option>
+        }
+      </select>
+    </hn-native-select>
+    <hn-field-error />
+  </hn-field>
+
+  <hn-field>
+    <label hnLabel>Street address</label>
+    <input
+      hnInput
+      autocomplete="off"
+      type="text"
+      [formField]="building.street"
+    />
+    <hn-field-error />
+  </hn-field>
+
+  <hn-field>
+    <label hnLabel>Postal code</label>
+    <input
+      hnInput
+      autocomplete="off"
+      inputmode="numeric"
+      type="text"
+      [formField]="building.postalCode"
+    />
+    <hn-field-error />
+  </hn-field>
+
+  <hn-field>
+    <label hnLabel>City</label>
+    <input hnInput autocomplete="off" type="text" [formField]="building.city" />
+    <hn-field-error />
+  </hn-field>
+
+  <div role="alert">
+    @if (problem(); as text) {
+    <hn-notification label="We could not save the building" variant="error">
+      {{ text }}
+    </hn-notification>
+    }
+  </div>
+
+  <div class="actions">
+    <button
+      hnButton
+      type="submit"
+      [attr.aria-disabled]="building().submitting() ? 'true' : null"
+    >
+      {{ building().submitting() ? 'Saving…' : 'Save building' }}
+    </button>
+    <a hnButton variant="secondary" [routerLink]="back()">Cancel</a>
+  </div>
+</form>

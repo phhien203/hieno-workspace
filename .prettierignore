@@ -9,3 +9,5 @@ test-output
 pnpm-lock.yaml
 # Third-party agent skills, kept as published
 /.agents/skills
+# Made from openapi.yaml, and checked to be the same
+/libs/property/api-contract/src/schema.ts

@@ -1,0 +1,36 @@
+{
+  "name": "@property/inspections",
+  "version": "0.0.0",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@angular/cdk": "catalog:",
+    "@angular/common": "catalog:",
+    "@angular/compiler": "catalog:",
+    "@angular/core": "catalog:",
+    "@angular/forms": "catalog:",
+    "@angular/platform-browser": "catalog:",
+    "@angular/router": "catalog:",
+    "@fontsource/inter": "catalog:",
+    "@hieno/angular": "workspace:^",
+    "@property/api-contract": "workspace:^",
+    "@property/buildings": "workspace:^",
+    "@property/mock-api": "workspace:^",
+    "@property/shell": "workspace:^",
+    "@property/tenancy": "workspace:^",
+    "msw": "catalog:",
+    "rxjs": "catalog:",
+    "tslib": "catalog:"
+  },
+  "devDependencies": {
+    "@angular/build": "catalog:",
+    "@angular/cli": "catalog:",
+    "@angular/compiler-cli": "catalog:",
+    "@axe-core/playwright": "catalog:",
+    "@playwright/test": "catalog:",
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:"
+  }
+}

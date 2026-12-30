@@ -1,0 +1,143 @@
+# Property Inspections plan
+
+Status: Milestone 1 is built and waits for the owner's review. Milestone 2 is next.
+
+This file records what we discussed and decided, so work can go on in a later session. Update it when a decision changes or a milestone ends. The reasons behind the tenancy design are in [ADR 0017](../adr/0017-one-component-tree-for-each-company.md).
+
+## Goal
+
+A multi-tenant SaaS platform that shows the owner's experience, built with the Hieno Design System. It is a showcase first: reviewers have to see in a few minutes that tenancy, permissions, white labelling and data-heavy screens are done well.
+
+**The product:** property maintenance companies inspect buildings, record faults, follow the repairs and share reports with building owners.
+
+**Why this one:** it needs dynamic questionnaires, permissions, plans and large tables, which match the owner's experience. It uses many components of the design system. Tenancy is more than a column, because one person can have different roles in several companies, and a building owner can work with several companies. A project manager or CRM is easier to explain, but also easier to forget.
+
+**What it stays away from:** supply-chain quality. No suppliers, factories, purchase orders, product sampling or compliance scores. The centre is building → inspection → fault → repair job → owner report. Nothing comes from a former employer: no code, screens, templates or documents. Before selling it, the owner checks old contracts for non-compete, confidentiality and IP clauses.
+
+## Words
+
+| Word       | Meaning                                                                                      |
+| ---------- | -------------------------------------------------------------------------------------------- |
+| Company    | A maintenance company, which is the tenant. The code says `tenant`, and the screen "company" |
+| Membership | One person in one company, with a role and permissions                                       |
+| Role       | A name to show, such as Admin. Code never checks it                                          |
+| Permission | What code checks, such as `building.create`                                                  |
+| Building   | What a company looks after                                                                   |
+| Inspection | One visit to a building with a checklist (Milestone 2)                                       |
+| Fault      | A problem that an inspection found (Milestone 2)                                             |
+| Brand      | The logo and colours of a company, on top of the design system                               |
+
+## Decisions
+
+### Names
+
+- Folders say what people do in the app. They do not contain a product name, so a new brand does not rename projects.
+- `apps/property-inspections`: the Angular app for admins and inspectors. `apps/staff` was too vague.
+- Later: `apps/property-owner-portal` (React), `apps/property-inspections-bff` and `apps/property-api`.
+- There is no product name yet. Kunto, Finnish for "condition", was the favourite. Nobody has checked names, domains or trademarks.
+
+### Frontend first
+
+- MSW answers the API in the browser until there is a backend. It checks the session, membership and permission of each request, so the app handles real refusals.
+- MSW proves nothing about isolation. Only the real backend can.
+- The contract is OpenAPI, in `libs/property/api-contract`. The types come from it, and `typecheck` fails when they differ.
+- The app calls `/api/...` on its own origin and reads `GET /api/session`. It never sees a token, so a BFF with a session cookie fits without changes.
+- The company is in the URL: `/t/:tenant/...`. Links and several tabs work.
+
+### Layout
+
+A sidebar as high as the window, with the company and its switcher at the top, the pages in the middle and the person at the bottom. A button on its edge makes it small. This arrangement follows the owner's `dracula` repository. The code and styles are new.
+
+### Projects
+
+| Project                      | Tag                | Contents                                            |
+| ---------------------------- | ------------------ | --------------------------------------------------- |
+| `apps/property-inspections`  | `type:app`         | Routes, sign-in and error pages, browser tests      |
+| `libs/property/shell`        | `type:feature`     | The layout                                          |
+| `libs/property/buildings`    | `type:feature`     | The pages about buildings                           |
+| `libs/property/tenancy`      | `type:data-access` | Session, current company, guards, brand, page title |
+| `libs/property/mock-api`     | `type:mock`        | The mock backend, with its data                     |
+| `libs/property/api-contract` | `type:contract`    | OpenAPI and its types                               |
+
+ESLint enforces the direction: app → feature → data-access → contract. Features do not know each other. Only the app knows the mock backend. The design system knows none of these.
+
+The libraries have no build of their own. The app compiles their source.
+
+The app uses the Angular CLI from its own folder, like `apps/ssr`, because pnpm installs packages there and not in the root. `prebundle` is off in `angular.json`: with it, the dev server cannot find the packages that the libraries use, and takes our TypeScript source for finished packages.
+
+### White labelling
+
+- A company replaces the logo and four Primitive Tokens: `--hn-color-brand` and its `-dark`, `-medium-light` and `-light` steps. The Role Tokens follow.
+- The tokens are set on the root element, because the Role Tokens get their value there. A preview therefore has to be in an iframe.
+- Companies cannot change error and success colours, spacing or layout, or add CSS. This protects accessibility and keeps support small.
+- A test checks the contrast of every demo brand.
+- It shows in the shell now. Later: branding settings with a live preview, the inspection report, the sign-in page and the owner portal.
+
+## Milestones
+
+### 1. Companies and buildings — built, waits for review
+
+- [x] App, libraries, contract and MSW with demo data
+- [x] Demo sign-in without a password
+- [x] Two companies with their own brand, and a switcher
+- [x] Buildings: search, sort, pages, add and edit
+- [x] Actions that follow permissions
+- [x] Loading, empty, error, no-access and not-found states
+- [x] Browser tests, with axe on every page
+
+### 2. Inspections — next
+
+- [ ] Start an inspection from a building, with one ready-made checklist
+- [ ] Answer pass, fail or not applicable, with a note and a photo
+- [ ] Save a draft and go on later
+- [ ] A failed answer makes a fault
+- [ ] Submit, then read a summary
+
+### 3. Ready to show
+
+- [ ] Branding settings: choose one colour, make the four steps, check contrast, preview, publish
+- [ ] An inspection report to print, with the brand
+- [ ] A button that resets the demo data
+- [ ] Public deployment and a short case study, with what we left out and why
+
+### After the MVP
+
+1. Checklist builder, which is the strongest feature to show
+2. Repair jobs
+3. BFF, Keycloak (OIDC), plain Node.js and PostgreSQL with row-level security, starting with buildings, and tests that try to cross companies on every endpoint
+4. React owner portal, with single sign-on between it and the Angular app. It can use `@hieno/tokens` and `@hieno/styles`, but not the Angular components
+5. Docker and k3s
+6. Plans with limits and features, and Stripe in test mode
+7. Audit log
+
+Not planned: microservices, a database for each company, a mobile app and AI features.
+
+## Known gaps
+
+- Two people who edit the same building overwrite each other. The contract needs a version for each building.
+- The form does not warn about unsaved changes, also when people switch company.
+- The demo data is in the session storage, so each tab has its own.
+- The app has no deployment. Its host has to answer unknown paths with `index.html`.
+- The screen texts are only in English.
+
+## Run it
+
+```sh
+pnpm nx serve @property/inspections              # http://localhost:4320
+pnpm nx e2e @property/inspections
+pnpm nx run @property/api-contract:generate      # after a change in openapi.yaml
+```
+
+| Person         | Northside Care | Harbour Property Services |
+| -------------- | -------------- | ------------------------- |
+| Aino Virtanen  | Admin          | Inspector                 |
+| Mikko Laine    | Inspector      | —                         |
+| Sofia Lindberg | —              | Admin                     |
+
+To see slow answers and errors, run one of these in the console:
+
+```js
+sessionStorage.setItem('property-mock-settings', '{"delay":2000}')
+sessionStorage.setItem('property-mock-settings', '{"fail":"/buildings"}')
+sessionStorage.removeItem('property-mock-settings')
+```

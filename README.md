@@ -18,6 +18,14 @@ The packages are not published to npm yet.
 - [Glossary](GLOSSARY.md)
 - [Decisions](docs/adr)
 
+## Property Inspections
+
+`apps/property-inspections` is a multi-tenant SaaS app built with the design system. Property maintenance companies use it to inspect buildings. It runs in the browser with a mock backend. The [plan](docs/property-inspections/plan.md) has the decisions, the progress and how to run it.
+
+```sh
+pnpm nx serve @property/inspections   # http://localhost:4320
+```
+
 ## Typeface
 
 The default typeface is Inter. The library does not include it: an app loads Inter itself, or the text uses the system font. To use another typeface, override `--hn-font-family-sans`.
@@ -65,7 +73,7 @@ Use Node.js 24 and pnpm, then run `pnpm install`.
 | `pnpm test-storybook`              | Run story tests in Chromium                                       |
 | `pnpm test-visual`                 | Run browser tests, and compare every story with its baseline      |
 | `pnpm update-visual`               | Update the baselines on this computer; see below                  |
-| `pnpm e2e`                         | Test the SSR app against the built packages                       |
+| `pnpm e2e`                         | Test the apps in a browser                                        |
 | `pnpm build`                       | Build every project                                               |
 | `pnpm build-storybook`             | Build Storybook into `libs/angular/dist-storybook`                |
 | `pnpm nx storybook @hieno/angular` | Start Storybook                                                   |

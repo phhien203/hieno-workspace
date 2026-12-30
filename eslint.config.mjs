@@ -34,6 +34,32 @@ export default [
               sourceTag: '*',
               onlyDependOnLibsWithTags: ['*'],
             },
+            // The design system knows nothing about the apps that use it.
+            {
+              sourceTag: 'scope:design-system',
+              onlyDependOnLibsWithTags: ['scope:design-system'],
+            },
+            // In the property platform, features do not know each other or the mock backend.
+            {
+              sourceTag: 'type:contract',
+              onlyDependOnLibsWithTags: [],
+            },
+            {
+              sourceTag: 'type:mock',
+              onlyDependOnLibsWithTags: ['type:contract'],
+            },
+            {
+              sourceTag: 'type:data-access',
+              onlyDependOnLibsWithTags: ['type:contract'],
+            },
+            {
+              sourceTag: 'type:feature',
+              onlyDependOnLibsWithTags: [
+                'type:data-access',
+                'type:contract',
+                'scope:design-system',
+              ],
+            },
           ],
         },
       ],

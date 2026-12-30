@@ -24,6 +24,9 @@
     "vitest": "catalog:"
   },
   "nx": {
+    "tags": [
+      "scope:design-system"
+    ],
     "targets": {
       "test": {
         "cache": true,

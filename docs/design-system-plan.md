@@ -74,6 +74,7 @@ Status: plan agreed. Implementation is in progress. Vocabulary is in [GLOSSARY.m
 
 ## Later
 
-- Showcase flow and app, dark mode, React and Lit packages.
+- [Property Inspections](property-inspections/plan.md), the showcase app, has started.
+- Dark mode, React and Lit packages.
 - Before publishing: versioning, changelog and deprecation policy.
 - Before becoming a product: a trademark search for "Hieno".

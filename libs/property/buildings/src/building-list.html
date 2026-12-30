@@ -1,0 +1,111 @@
+<div class="top">
+  <h1 hnHeading id="buildings-heading" size="l">Buildings</h1>
+  @if (canCreate) {
+  <a hnButton routerLink="new"
+    ><ng-icon hnIconStart name="lucidePlus" />Add building</a
+  >
+  }
+</div>
+
+@if (saved) {
+<hn-notification dismissible label="Building saved" variant="success">
+  {{ saved }} is in the list.
+</hn-notification>
+}
+
+<hn-field class="search">
+  <label hnLabel>Search by name or address</label>
+  <hn-search-input (searched)="applySearch()">
+    <input hnInput type="search" [value]="typed()" (input)="type($event)" />
+  </hn-search-input>
+</hn-field>
+
+<p class="status" role="status">{{ status() }}</p>
+
+@if (result.error()) {
+<div role="alert">
+  <hn-notification label="We could not load the buildings" variant="error">
+    <p>Check your connection, and try again.</p>
+    <button hnButton size="small" type="button" (click)="result.reload()">
+      Try again
+    </button>
+  </hn-notification>
+</div>
+} @else if (shown(); as list) { @if (list.total > 0) {
+<hn-table
+  aria-label="Buildings"
+  [attr.aria-busy]="result.isLoading()"
+  [sort]="tableSort()"
+  (sortChange)="sortBy($event)"
+>
+  <table aria-labelledby="buildings-heading">
+    <thead>
+      <tr>
+        <th hnTableSortHeader="name">Name</th>
+        <th>Type</th>
+        <th>Address</th>
+        <th hnTableSortHeader="city">City</th>
+        <th hnTableSortHeader="lastInspectedOn">Last inspected</th>
+        @if (canUpdate) {
+        <th>Actions</th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (building of list.items; track building.id) {
+      <tr>
+        <th scope="row">{{ building.name }}</th>
+        <td>{{ kindNames[building.kind] }}</td>
+        <td>{{ building.street }}</td>
+        <td>{{ building.postalCode }} {{ building.city }}</td>
+        <td>
+          {{ building.lastInspectedOn ? (building.lastInspectedOn | date: 'd MMM
+          y') : 'Never' }}
+        </td>
+        @if (canUpdate) {
+        <td>
+          <a
+            hnLink
+            [attr.aria-label]="'Edit ' + building.name"
+            [routerLink]="[building.id, 'edit']"
+            [visited]="false"
+            >Edit</a
+          >
+        </td>
+        }
+      </tr>
+      }
+    </tbody>
+  </table>
+</hn-table>
+@if (list.pageCount > 1) {
+<hn-pagination
+  aria-label="Pages of buildings"
+  [page]="list.page"
+  [pageCount]="list.pageCount"
+  [pageHref]="pageHref"
+  (pageChange)="openPage($event)"
+/>
+} } @else if (search()) {
+<div hnEmpty border>
+  <h2 hnEmptyHeading>No buildings found</h2>
+  <p>Nothing matches “{{ search() }}”. Check the spelling.</p>
+  <div hnEmptyActions>
+    <button hnButton type="button" variant="secondary" (click)="clearSearch()">
+      Show all buildings
+    </button>
+  </div>
+</div>
+} @else {
+<div hnEmpty border>
+  <ng-icon hnEmptyIcon name="lucideBuilding2" />
+  <h2 hnEmptyHeading>No buildings yet</h2>
+  <p>The buildings that your company looks after appear here.</p>
+</div>
+} } @else {
+<div class="skeletons" aria-hidden="true">
+  @for (row of [1, 2, 3, 4, 5]; track row) {
+  <hn-skeleton class="skeleton" shape="rectangle" />
+  }
+</div>
+}

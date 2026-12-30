@@ -1,0 +1,241 @@
+openapi: 3.1.0
+info:
+  title: Property platform API
+  version: 0.1.0
+  description: >-
+    The contract between the apps and the backend. MSW answers these requests now. A BFF and a
+    Node.js backend will answer them later, with the same paths. The browser only has a session
+    cookie, never a token.
+paths:
+  /api/demo-users:
+    get:
+      operationId: listDemoUsers
+      summary: The people who can sign in to the demo. A real backend does not have this.
+      responses:
+        '200':
+          description: The demo users
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/DemoUser' }
+  /api/session:
+    get:
+      operationId: getSession
+      summary: Who is signed in, and what they can do in each company
+      responses:
+        '200': { $ref: '#/components/responses/Session' }
+        '401': { $ref: '#/components/responses/Problem' }
+    post:
+      operationId: signIn
+      summary: Sign in as a demo user. The BFF and Keycloak replace this.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [userId]
+              properties:
+                userId: { type: string }
+      responses:
+        '200': { $ref: '#/components/responses/Session' }
+        '422': { $ref: '#/components/responses/Problem' }
+    delete:
+      operationId: signOut
+      responses:
+        '204': { description: Signed out }
+  /api/tenants/{tenant}/buildings:
+    parameters:
+      - $ref: '#/components/parameters/Tenant'
+    get:
+      operationId: listBuildings
+      parameters:
+        - name: search
+          in: query
+          description: Part of the name, address or city
+          schema: { type: string }
+        - name: sort
+          in: query
+          schema: { $ref: '#/components/schemas/BuildingSort' }
+        - name: order
+          in: query
+          schema: { $ref: '#/components/schemas/SortOrder' }
+        - name: page
+          in: query
+          description: The first page is 1. After the last page, the answer is the last page.
+          schema: { type: integer, minimum: 1 }
+      responses:
+        '200':
+          description: One page of buildings
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BuildingPage' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+    post:
+      operationId: createBuilding
+      requestBody: { $ref: '#/components/requestBodies/Building' }
+      responses:
+        '201': { $ref: '#/components/responses/Building' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /api/tenants/{tenant}/buildings/{buildingId}:
+    parameters:
+      - $ref: '#/components/parameters/Tenant'
+      - name: buildingId
+        in: path
+        required: true
+        schema: { type: string }
+    get:
+      operationId: getBuilding
+      responses:
+        '200': { $ref: '#/components/responses/Building' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+    put:
+      operationId: updateBuilding
+      requestBody: { $ref: '#/components/requestBodies/Building' }
+      responses:
+        '200': { $ref: '#/components/responses/Building' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+components:
+  parameters:
+    Tenant:
+      name: tenant
+      in: path
+      required: true
+      description: >-
+        The slug of the company. The answer is 403 when the person is not a member, also when the
+        company does not exist.
+      schema: { type: string }
+  requestBodies:
+    Building:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/BuildingInput' }
+  responses:
+    Session:
+      description: The session
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Session' }
+    Building:
+      description: The building
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Building' }
+    Problem:
+      description: Why it did not work
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Problem' }
+  schemas:
+    Problem:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          enum: [signed-out, forbidden, not-found, invalid, unavailable]
+        message: { type: string }
+    DemoUser:
+      type: object
+      required: [id, name, description]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        description: { type: string }
+    User:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: string }
+        name: { type: string }
+    Brand:
+      type: object
+      description: The parts of the design system that a company can replace
+      required: [logoUrl, color, colorDark, colorMediumLight, colorLight]
+      properties:
+        logoUrl: { type: string }
+        color: { type: string, examples: ['#0b5c4a'] }
+        colorDark: { type: string }
+        colorMediumLight: { type: string }
+        colorLight: { type: string }
+    Tenant:
+      type: object
+      description: A maintenance company
+      required: [slug, name, brand]
+      properties:
+        slug: { type: string, description: The company in URLs }
+        name: { type: string }
+        brand: { $ref: '#/components/schemas/Brand' }
+    Role:
+      type: string
+      description: Only a name to show. Check permissions, never roles.
+      enum: [admin, inspector]
+    Permission:
+      type: string
+      enum: [building.read, building.create, building.update]
+    Membership:
+      type: object
+      required: [tenant, role, permissions]
+      properties:
+        tenant: { $ref: '#/components/schemas/Tenant' }
+        role: { $ref: '#/components/schemas/Role' }
+        permissions:
+          type: array
+          items: { $ref: '#/components/schemas/Permission' }
+    Session:
+      type: object
+      required: [user, memberships]
+      properties:
+        user: { $ref: '#/components/schemas/User' }
+        memberships:
+          type: array
+          items: { $ref: '#/components/schemas/Membership' }
+    BuildingKind:
+      type: string
+      enum: [residential, office, retail, public]
+    BuildingInput:
+      type: object
+      required: [name, kind, street, postalCode, city]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 80 }
+        kind: { $ref: '#/components/schemas/BuildingKind' }
+        street: { type: string, minLength: 1, maxLength: 120 }
+        postalCode: { type: string, pattern: '^\d{5}$' }
+        city: { type: string, minLength: 1, maxLength: 80 }
+    Building:
+      allOf:
+        - $ref: '#/components/schemas/BuildingInput'
+        - type: object
+          required: [id, lastInspectedOn]
+          properties:
+            id: { type: string }
+            lastInspectedOn:
+              type: [string, 'null']
+              format: date
+              description: Null when nobody has inspected it
+    BuildingSort:
+      type: string
+      enum: [name, city, lastInspectedOn]
+    SortOrder:
+      type: string
+      enum: [ascending, descending]
+    BuildingPage:
+      type: object
+      required: [items, page, pageCount, total]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/Building' }
+        page: { type: integer }
+        pageCount: { type: integer }
+        total: { type: integer }

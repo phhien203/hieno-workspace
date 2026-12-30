@@ -1,0 +1,49 @@
+main {
+  color: var(--hn-color-text);
+  display: grid;
+  font-family: var(--hn-body-font-family);
+  gap: var(--hn-spacing-m);
+  line-height: var(--hn-body-line-height);
+  margin: 0 auto;
+  max-inline-size: 36rem;
+  padding: var(--hn-layout-spacing-l) var(--hn-spacing-s);
+}
+
+/* Focus goes here when the page changes. */
+main:focus {
+  outline: none;
+}
+
+p {
+  margin: 0;
+}
+
+ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+li {
+  align-items: center;
+  border-block-start: var(--hn-divider-width) solid var(--hn-color-divider);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--hn-spacing-s);
+  justify-content: space-between;
+  padding-block: var(--hn-spacing-s);
+}
+
+.name {
+  font-weight: var(--hn-heading-font-weight);
+}
+
+.description {
+  color: var(--hn-color-text-muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--hn-spacing-s);
+}

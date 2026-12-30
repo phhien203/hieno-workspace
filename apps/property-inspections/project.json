@@ -1,0 +1,41 @@
+{
+  "name": "@property/inspections",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "sourceRoot": "apps/property-inspections/src",
+  "tags": ["scope:property", "type:app"],
+  "targets": {
+    "build": {
+      "command": "ng build",
+      "options": {
+        "cwd": "{projectRoot}"
+      }
+    },
+    "serve": {
+      "command": "ng serve",
+      "continuous": true,
+      "dependsOn": ["^build"],
+      "options": {
+        "cwd": "{projectRoot}"
+      }
+    },
+    "typecheck": {
+      "command": "ngc -p tsconfig.json --noEmit && tsc -p tsconfig.e2e.json --noEmit",
+      "cache": true,
+      "dependsOn": ["^build"],
+      "inputs": ["default", "^production"],
+      "options": {
+        "cwd": "{projectRoot}"
+      }
+    },
+    "e2e": {
+      "command": "playwright test",
+      "cache": true,
+      "dependsOn": ["build"],
+      "inputs": ["default", "^production"],
+      "options": {
+        "cwd": "{projectRoot}"
+      }
+    }
+  }
+}

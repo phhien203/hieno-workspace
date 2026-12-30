@@ -103,5 +103,10 @@
   },
   "dependencies": {
     "@hieno/tokens": "workspace:^"
+  },
+  "nx": {
+    "tags": [
+      "scope:design-system"
+    ]
   }
 }

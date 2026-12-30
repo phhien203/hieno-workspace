@@ -1,0 +1,38 @@
+import { inject } from '@angular/core'
+import type { Routes } from '@angular/router'
+import { SessionStore, memberGuard } from '@property/tenancy'
+import { NoAccess } from './pages/no-access'
+import { SignIn } from './pages/sign-in'
+
+/** Opens the first company of the person. */
+function home(): string {
+  const session = inject(SessionStore)
+  if (!session.user()) return '/sign-in'
+
+  const [first] = session.memberships()
+  return first ? `/t/${first.tenant.slug}` : '/no-access'
+}
+
+export const routes: Routes = [
+  { path: '', pathMatch: 'full', redirectTo: home },
+  { path: 'sign-in', component: SignIn, title: 'Sign in' },
+  { path: 'no-access', component: NoAccess, title: 'No access' },
+  {
+    path: 't/:tenant',
+    canActivate: [memberGuard],
+    loadComponent: () => import('@property/shell').then((m) => m.Shell),
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'buildings' },
+      {
+        path: 'buildings',
+        loadChildren: () =>
+          import('@property/buildings').then((m) => m.BUILDING_ROUTES),
+      },
+    ],
+  },
+  {
+    path: '**',
+    loadComponent: () => import('./pages/not-found').then((m) => m.NotFound),
+    title: 'Page not found',
+  },
+]

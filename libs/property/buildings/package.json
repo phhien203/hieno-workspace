@@ -1,0 +1,32 @@
+{
+  "name": "@property/buildings",
+  "version": "0.0.0",
+  "description": "The pages about buildings",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "@angular/cdk": "catalog:",
+    "@angular/common": "catalog:",
+    "@angular/core": "catalog:",
+    "@angular/forms": "catalog:",
+    "@angular/router": "catalog:",
+    "@hieno/angular": "workspace:^",
+    "@ng-icons/core": "catalog:",
+    "@ng-icons/lucide": "catalog:",
+    "@property/api-contract": "workspace:^",
+    "@property/tenancy": "workspace:^",
+    "rxjs": "catalog:"
+  },
+  "devDependencies": {
+    "@angular/compiler": "catalog:",
+    "@angular/compiler-cli": "catalog:",
+    "@angular/platform-browser": "catalog:",
+    "typescript": "catalog:"
+  }
+}

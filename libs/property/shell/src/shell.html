@@ -1,0 +1,63 @@
+<a hnSkipLink href="#main">Skip to content</a>
+
+<header class="sidebar">
+  <property-tenant-switcher [collapsed]="sidebar.isCollapsed()" />
+
+  <hn-side-navigation class="pages" label="Pages">
+    <ul>
+      <li>
+        <a
+          hnSideNavigationLink
+          ariaCurrentWhenActive="page"
+          routerLinkActive
+          [attr.title]="sidebar.isCollapsed() ? 'Buildings' : null"
+          [routerLink]="current.link('buildings')"
+          ><ng-icon hnIconStart name="lucideBuilding2" />Buildings</a
+        >
+      </li>
+    </ul>
+  </hn-side-navigation>
+
+  <div class="person">
+    <hn-avatar class="avatar" size="small" [name]="userName" />
+    <div class="person-text">
+      <div class="person-name">{{ userName }}</div>
+      <div class="person-role">{{ roleName }}</div>
+    </div>
+    <button
+      class="icon-button"
+      aria-label="Sign out"
+      title="Sign out"
+      type="button"
+      (click)="signOut()"
+    >
+      <ng-icon aria-hidden="true" name="lucideLogOut" />
+    </button>
+  </div>
+
+  <button
+    class="icon-button collapse"
+    type="button"
+    [attr.aria-expanded]="!sidebar.isCollapsed()"
+    aria-label="Wide sidebar"
+    (click)="sidebar.toggle()"
+  >
+    <ng-icon
+      aria-hidden="true"
+      [name]="
+        sidebar.isCollapsed() ? 'lucideChevronsRight' : 'lucideChevronsLeft'
+      "
+    />
+  </button>
+</header>
+
+<main id="main" tabindex="-1">
+  <div role="alert">
+    @if (signOutFailed()) {
+    <hn-notification label="You are still signed in" variant="error">
+      We could not sign you out. Try again.
+    </hn-notification>
+    }
+  </div>
+  <router-outlet />
+</main>

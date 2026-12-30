@@ -1,0 +1,168 @@
+:host {
+  --sidebar-size: 16rem;
+
+  color: var(--hn-color-text);
+  display: block;
+  font-family: var(--hn-body-font-family);
+  line-height: var(--hn-body-line-height);
+  min-block-size: 100dvh;
+}
+
+.sidebar {
+  background-color: var(--hn-color-surface);
+  border-block-end: var(--hn-divider-width) solid var(--hn-color-divider);
+  position: relative;
+  z-index: 1;
+}
+
+.person {
+  align-items: center;
+  border-block-start: var(--hn-divider-width) solid var(--hn-color-divider);
+  display: flex;
+  gap: var(--hn-spacing-xs);
+  padding: var(--hn-spacing-xs) var(--hn-spacing-s);
+}
+
+.person-text {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.person-name {
+  font-weight: var(--hn-font-weight-medium);
+  overflow-wrap: anywhere;
+}
+
+.person-role {
+  color: var(--hn-color-text-muted);
+  font-size: var(--hn-body-font-size-small);
+}
+
+.icon-button {
+  align-items: center;
+  background-color: var(--hn-color-surface);
+  block-size: 2.75rem;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  flex-shrink: 0;
+  font-size: 1.25rem;
+  inline-size: 2.75rem;
+  justify-content: center;
+  padding: 0;
+}
+
+.icon-button:hover {
+  background-color: var(--hn-color-surface-muted);
+}
+
+.icon-button:focus-visible {
+  outline: var(--hn-focus-width) solid var(--hn-color-focus);
+}
+
+.collapse {
+  display: none;
+}
+
+main {
+  box-sizing: border-box;
+  min-inline-size: 0;
+  padding: var(--hn-spacing-m) var(--hn-spacing-s);
+}
+
+/* Focus goes here when the page changes. The whole page needs no outline. */
+main:focus {
+  outline: none;
+}
+
+/* The breakpoint of the side navigation. */
+@media (min-width: 768px) {
+  :host {
+    display: grid;
+    grid-template-columns: var(--sidebar-size) minmax(0, 1fr);
+  }
+
+  :host(.collapsed) {
+    --sidebar-size: 4rem;
+  }
+
+  .sidebar {
+    block-size: 100dvh;
+    border-block-end: 0;
+    border-inline-end: var(--hn-divider-width) solid var(--hn-color-divider);
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    inset-block-start: 0;
+    position: sticky;
+  }
+
+  .pages {
+    border-block-start: var(--hn-divider-width) solid var(--hn-color-divider);
+    flex: 1;
+    overflow-y: auto;
+    padding-block-start: var(--hn-spacing-2-xs);
+  }
+
+  .collapse {
+    block-size: 1.75rem;
+    border: var(--hn-divider-width) solid var(--hn-color-border);
+    border-radius: 50%;
+    display: inline-flex;
+    font-size: 1rem;
+    inline-size: 1.75rem;
+    inset-block-start: 4rem;
+    inset-inline-end: 0;
+    position: absolute;
+    transform: translate(50%, -50%);
+  }
+
+  :host(.collapsed) .person {
+    flex-direction: column;
+    padding-inline: 0;
+  }
+
+  :host(.collapsed) .person-text {
+    display: none;
+  }
+
+  /* The text of the links stays for screen readers. The design system owns these elements. */
+  :host(.collapsed)
+    .pages
+    ::ng-deep
+    .hn-side-navigation-link
+    > span:not(.hn-side-navigation-icon) {
+    block-size: 1px;
+    clip-path: inset(50%);
+    inline-size: 1px;
+    overflow: hidden;
+    position: absolute;
+    white-space: nowrap;
+  }
+
+  :host(.collapsed) .pages ::ng-deep .hn-side-navigation-link {
+    justify-content: center;
+    padding-inline: 0;
+  }
+
+  main {
+    padding: var(--hn-spacing-l);
+  }
+}
+
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  :host {
+    transition: grid-template-columns 0.2s;
+  }
+}
+
+@media print {
+  :host {
+    display: block;
+  }
+
+  .sidebar {
+    display: none;
+  }
+}

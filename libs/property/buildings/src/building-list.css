@@ -1,0 +1,33 @@
+:host {
+  display: grid;
+  gap: var(--hn-spacing-m);
+  grid-template-columns: minmax(0, 1fr);
+  max-inline-size: 75rem;
+}
+
+.top {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--hn-spacing-s);
+  justify-content: space-between;
+}
+
+.search {
+  max-inline-size: 28rem;
+}
+
+.status {
+  color: var(--hn-color-text-muted);
+  margin: 0;
+  min-block-size: 1lh;
+}
+
+.skeletons {
+  display: grid;
+  gap: var(--hn-spacing-2-xs);
+}
+
+.skeleton {
+  block-size: 3rem;
+}
