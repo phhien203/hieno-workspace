@@ -8,7 +8,8 @@
  *   .hn-tabs-tab              a <button role="tab">
  *     [aria-selected="true"]  the tab that is open
  *     :disabled               a tab that people cannot open
- *   .hn-tabs-panel            [hidden="until-found"] while its tab is not open
+ *   .hn-tabs-panel            [hidden="until-found"] while its tab is not open, and [hidden] if
+ *                             the tab is disabled
  *
  * Apps can set --hn-tabs-color, which is the colour of the tabs and of the line under the open
  * one. The names that start with --_ are private.
@@ -93,6 +94,11 @@
   .hn-tabs-panel {
     display: block;
     overflow-wrap: break-word;
+  }
+
+  /* The browser hides the others in a way that lets it find their text. */
+  .hn-tabs-panel[hidden=''] {
+    display: none;
   }
 
   .hn-tabs-panel:not([hidden]) {

@@ -82,6 +82,9 @@ export const Disabled: Story = {
       canvas.getByRole('tab', { name: 'Afternoon club' }),
     ).toHaveFocus()
     await expect(canvas.getByRole('tab', { name: 'School' })).toBeDisabled()
+    // `toBeVisible` looks only at the `hidden` attribute.
+    const closed = canvas.getByText('Lessons, meals and holidays.')
+    await expect(closed.checkVisibility()).toBe(false)
   },
 }
 

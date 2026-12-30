@@ -100,8 +100,10 @@
     font-weight: var(--hn-heading-font-weight);
     gap: var(--hn-spacing-stack-gap);
     line-height: var(--hn-heading-line-height);
+    /* The header is at the top of the page, which would cut off the focus outline. */
+    margin-block: var(--hn-focus-width);
     margin-inline-end: auto;
-    min-block-size: var(--hn-header-min-size);
+    min-block-size: calc(var(--hn-header-min-size) - 2 * var(--hn-focus-width));
     min-inline-size: 0;
     overflow-wrap: anywhere;
     text-decoration: none;
@@ -431,7 +433,9 @@
 
     .hn-header-logo {
       font-size: var(--hn-heading-font-size-m);
-      min-block-size: var(--hn-header-min-size-wide);
+      min-block-size: calc(
+        var(--hn-header-min-size-wide) - 2 * var(--hn-focus-width)
+      );
     }
 
     .hn-header-logo > :is(img, svg) {
