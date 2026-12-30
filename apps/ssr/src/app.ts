@@ -58,6 +58,28 @@ import { HnTag } from '@hieno/angular/tag'
 import { HnTextarea } from '@hieno/angular/textarea'
 import { HnTimeInput } from '@hieno/angular/time-input'
 import { HnTooltip } from '@hieno/angular/tooltip'
+import { HnAspectRatio } from '@hieno/angular/aspect-ratio'
+import { HnAvatar, HnAvatarImage } from '@hieno/angular/avatar'
+import { HnButtonGroup } from '@hieno/angular/button-group'
+import { HnCodeBlock } from '@hieno/angular/code-block'
+import { HnEmpty, HnEmptyHeading } from '@hieno/angular/empty'
+import {
+  HnItem,
+  HnItemActions,
+  HnItemGroup,
+  HnItemHeading,
+  HnItemMedia,
+  HnItemText,
+} from '@hieno/angular/item'
+import { HnKbd } from '@hieno/angular/kbd'
+import {
+  HnNativeSelect,
+  HnNativeSelectControl,
+} from '@hieno/angular/native-select'
+import { HnProgress } from '@hieno/angular/progress'
+import { HnSeparator } from '@hieno/angular/separator'
+import { HnSkeleton } from '@hieno/angular/skeleton'
+import { HnHeading, HnProse, HnText } from '@hieno/angular/typography'
 import { HnBreadcrumb } from '@hieno/angular/breadcrumb'
 import {
   HnCookieBanner,
@@ -104,11 +126,16 @@ import { HnTab, HnTabs } from '@hieno/angular/tabs'
   imports: [
     FormField,
     HnAccordion,
+    HnAspectRatio,
+    HnAvatar,
+    HnAvatarImage,
     HnBreadcrumb,
     HnButton,
+    HnButtonGroup,
     HnCard,
     HnCardHeading,
     HnCheckbox,
+    HnCodeBlock,
     HnColumns,
     HnContainer,
     HnCookieBanner,
@@ -117,6 +144,8 @@ import { HnTab, HnTabs } from '@hieno/angular/tabs'
     HnDatePicker,
     HnDialog,
     HnDialogActions,
+    HnEmpty,
+    HnEmptyHeading,
     HnField,
     HnFieldError,
     HnFieldset,
@@ -136,6 +165,7 @@ import { HnTab, HnTabs } from '@hieno/angular/tabs'
     HnHeaderMenuItem,
     HnHeaderNavigation,
     HnHeaderSubmenu,
+    HnHeading,
     HnHelperText,
     HnHero,
     HnHeroImage,
@@ -145,6 +175,13 @@ import { HnTab, HnTabs } from '@hieno/angular/tabs'
     HnHighlightText,
     HnImageWithCard,
     HnInput,
+    HnItem,
+    HnItemActions,
+    HnItemGroup,
+    HnItemHeading,
+    HnItemMedia,
+    HnItemText,
+    HnKbd,
     HnLabel,
     HnLegend,
     HnLink,
@@ -153,19 +190,25 @@ import { HnTab, HnTabs } from '@hieno/angular/tabs'
     HnLinkboxLink,
     HnLoadingSpinner,
     HnMultiSelect,
+    HnNativeSelect,
+    HnNativeSelectControl,
     HnNotification,
     HnNumberInput,
     HnPagination,
     HnPasswordInput,
     HnPhoneInput,
+    HnProgress,
+    HnProse,
     HnRadioButton,
     HnSearchInput,
     HnSection,
     HnSelect,
     HnSelectionGroup,
+    HnSeparator,
     HnSideNavigation,
     HnSideNavigationGroup,
     HnSideNavigationLink,
+    HnSkeleton,
     HnSkipLink,
     HnStatusLabel,
     HnStepByStep,
@@ -180,6 +223,7 @@ import { HnTab, HnTabs } from '@hieno/angular/tabs'
     HnTableSortHeader,
     HnTabs,
     HnTag,
+    HnText,
     HnTextarea,
     HnTimeInput,
     HnTooltip,
@@ -473,6 +517,63 @@ import { HnTab, HnTabs } from '@hieno/angular/tabs'
           <hn-cookie-settings />
         }
       </section>
+
+      <section aria-labelledby="display">
+        <h2 hnHeading id="display">Display</h2>
+        <p hnText muted>Press <kbd hnKbd>Esc</kbd> to close.</p>
+        <div hnProse><h3>Rules</h3></div>
+        <div style="inline-size: 160px">
+          <div hnAspectRatio><img alt="Lake" [src]="photo" /></div>
+        </div>
+        <hr hnSeparator />
+        <hn-skeleton />
+        <progress
+          hnProgress
+          aria-label="Sending"
+          [value]="progress()"
+        ></progress>
+        <ul hnItemGroup aria-label="Members">
+          <li hnItem>
+            <hn-avatar hnItemMedia name="Ada Lovelace">
+              <img hnAvatarImage src="data:image/png;base64,none" />
+            </hn-avatar>
+            <span hnItemHeading>Ada Lovelace</span>
+            <p hnItemText>Member since 2024</p>
+            <div hnItemActions>
+              <div hnButtonGroup aria-label="Ada Lovelace">
+                <button
+                  hnButton
+                  type="button"
+                  variant="secondary"
+                  (click)="progress.set(80)"
+                >
+                  Send more
+                </button>
+                <button
+                  hnButton
+                  type="button"
+                  variant="secondary"
+                  (click)="progress.set(null)"
+                >
+                  Send again
+                </button>
+              </div>
+            </div>
+          </li>
+        </ul>
+        <hn-code-block label="Terminal" code="pnpm install" />
+        <div hnEmpty><h3 hnEmptyHeading>No loans</h3></div>
+        <hn-field>
+          <label hnLabel>Delivery</label>
+          <hn-native-select>
+            <select hnNativeSelectControl [formField]="order.delivery">
+              <option value="post">By post</option>
+              <option value="pickup">At the library</option>
+            </select>
+          </hn-native-select>
+        </hn-field>
+        <p>Order: {{ order.delivery().value() }}</p>
+      </section>
     </main>
     <footer hnFooter>
       <p hnFooterTitle>Hieno</p>
@@ -529,6 +630,9 @@ export class App {
       place: '',
     }),
   )
+
+  protected readonly order = form(signal({ delivery: 'pickup' }))
+  protected readonly progress = signal<number | null>(40)
 
   protected readonly photo =
     'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2 1"/%3E'
