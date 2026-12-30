@@ -50,7 +50,7 @@ test('Button hydrates without errors and works without Zone.js', async ({
     document.addEventListener(
       'readystatechange',
       () => {
-        const element = document.querySelector('button')
+        const element = document.querySelector('main button')
         Object.assign(globalThis, { serverButton: element })
       },
       { once: true },
@@ -76,7 +76,7 @@ test.describe('an app can override', () => {
   test.beforeEach(({ page }) => page.goto('/'))
 
   test('a token for the whole app', async ({ page }) => {
-    await page.keyboard.press('Tab')
+    await button(page, /Pressed/).focus()
     await expect(button(page, /Pressed/)).toHaveCSS(
       'outline-color',
       'rgb(200, 100, 0)',

@@ -13,8 +13,8 @@ const stories = Object.entries(index.entries)
 
 for (const id of stories) {
   test(`${id} looks the same`, async ({ page }) => {
-    // A dialog is as high as the window at most, whatever the height of the page.
-    if (id.startsWith('components-dialog-')) {
+    // Dialogs and cookie banners depend on the height of the window, not of the page.
+    if (/^components-(cookie-consent|dialog)-/.test(id)) {
       await page.setViewportSize({ width: 900, height: 600 })
     }
     await openStory(page, id)

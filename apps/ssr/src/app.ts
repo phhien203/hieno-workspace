@@ -1,4 +1,9 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core'
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  signal,
+} from '@angular/core'
 import { FormField, email, form, required } from '@angular/forms/signals'
 import { HnAccordion } from '@hieno/angular/accordion'
 import { HnButton } from '@hieno/angular/button'
@@ -53,18 +58,61 @@ import { HnTag } from '@hieno/angular/tag'
 import { HnTextarea } from '@hieno/angular/textarea'
 import { HnTimeInput } from '@hieno/angular/time-input'
 import { HnTooltip } from '@hieno/angular/tooltip'
+import { HnBreadcrumb } from '@hieno/angular/breadcrumb'
+import {
+  HnCookieBanner,
+  HnCookieConsent,
+  HnCookieSettings,
+} from '@hieno/angular/cookie-consent'
+import {
+  HnFooter,
+  HnFooterBackToTop,
+  HnFooterBase,
+  HnFooterLink,
+  HnFooterLogo,
+  HnFooterNavigation,
+  HnFooterTitle,
+} from '@hieno/angular/footer'
+import {
+  HnHeader,
+  HnHeaderLink,
+  HnHeaderLogo,
+  HnHeaderMenu,
+  HnHeaderMenuItem,
+  HnHeaderNavigation,
+  HnHeaderSubmenu,
+  HnSkipLink,
+} from '@hieno/angular/header'
+import { HnLink } from '@hieno/angular/link'
+import {
+  HnLinkbox,
+  HnLinkboxHeading,
+  HnLinkboxLink,
+} from '@hieno/angular/linkbox'
+import { HnPagination } from '@hieno/angular/pagination'
+import {
+  HnSideNavigation,
+  HnSideNavigationGroup,
+  HnSideNavigationLink,
+} from '@hieno/angular/side-navigation'
+import { HnStepByStep, HnStepByStepHeading } from '@hieno/angular/step-by-step'
+import { HnStepper, type HnStep } from '@hieno/angular/stepper'
+import { HnTab, HnTabs } from '@hieno/angular/tabs'
 
 @Component({
   selector: 'app-root',
   imports: [
     FormField,
     HnAccordion,
+    HnBreadcrumb,
     HnButton,
     HnCard,
     HnCardHeading,
     HnCheckbox,
     HnColumns,
     HnContainer,
+    HnCookieBanner,
+    HnCookieSettings,
     HnDateInput,
     HnDatePicker,
     HnDialog,
@@ -74,6 +122,20 @@ import { HnTooltip } from '@hieno/angular/tooltip'
     HnFieldset,
     HnFile,
     HnFileInput,
+    HnFooter,
+    HnFooterBackToTop,
+    HnFooterBase,
+    HnFooterLink,
+    HnFooterLogo,
+    HnFooterNavigation,
+    HnFooterTitle,
+    HnHeader,
+    HnHeaderLink,
+    HnHeaderLogo,
+    HnHeaderMenu,
+    HnHeaderMenuItem,
+    HnHeaderNavigation,
+    HnHeaderSubmenu,
     HnHelperText,
     HnHero,
     HnHeroImage,
@@ -85,10 +147,15 @@ import { HnTooltip } from '@hieno/angular/tooltip'
     HnInput,
     HnLabel,
     HnLegend,
+    HnLink,
+    HnLinkbox,
+    HnLinkboxHeading,
+    HnLinkboxLink,
     HnLoadingSpinner,
     HnMultiSelect,
     HnNotification,
     HnNumberInput,
+    HnPagination,
     HnPasswordInput,
     HnPhoneInput,
     HnRadioButton,
@@ -96,13 +163,22 @@ import { HnTooltip } from '@hieno/angular/tooltip'
     HnSection,
     HnSelect,
     HnSelectionGroup,
+    HnSideNavigation,
+    HnSideNavigationGroup,
+    HnSideNavigationLink,
+    HnSkipLink,
     HnStatusLabel,
+    HnStepByStep,
+    HnStepByStepHeading,
+    HnStepper,
     HnSwitch,
+    HnTab,
     HnTable,
     HnTableCaption,
     HnTableSelect,
     HnTableSelectAll,
     HnTableSortHeader,
+    HnTabs,
     HnTag,
     HnTextarea,
     HnTimeInput,
@@ -110,12 +186,40 @@ import { HnTooltip } from '@hieno/angular/tooltip'
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
+    <hn-cookie-banner />
+    <a hnSkipLink href="#main-content">Skip to the content</a>
+    <header hnHeader>
+      <a hnHeaderLogo href="/"><img alt="" [src]="photo" />Hieno</a>
+      <hn-header-menu label="Account">
+        <ul>
+          <li><a hnHeaderMenuItem href="#top">Settings</a></li>
+        </ul>
+      </hn-header-menu>
+      <nav hnHeaderNavigation>
+        <ul>
+          <li><a hnHeaderLink href="#top" aria-current="page">Start</a></li>
+          <li>
+            <hn-header-submenu label="Services">
+              <ul>
+                <li><a hnHeaderLink href="#top">Rooms</a></li>
+              </ul>
+            </hn-header-submenu>
+          </li>
+        </ul>
+      </nav>
+    </header>
+    <nav hnBreadcrumb>
+      <ol>
+        <li><a href="#top">Front page</a></li>
+        <li><span aria-current="page">SSR check</span></li>
+      </ol>
+    </nav>
     <div hnHero layout="image-end" variant="primary">
       <img hnHeroImage alt="" [src]="photo" />
       <h1 hnHeroTitle>Hieno SSR check</h1>
       <p hnHeroText>Every component, rendered on the server.</p>
     </div>
-    <main hnContainer>
+    <main id="main-content" hnContainer>
       <button hnButton type="button" (click)="increase()">
         Pressed {{ count() }} times
       </button>
@@ -323,7 +427,65 @@ import { HnTooltip } from '@hieno/angular/tooltip'
         dismissible
         [(open)]="isDeleted"
       />
+
+      <section aria-label="Navigation">
+        <hn-side-navigation label="In this section">
+          <ul>
+            <li>
+              <hn-side-navigation-group label="Loans">
+                <ul>
+                  <li><a hnSideNavigationLink href="#top">Renew</a></li>
+                </ul>
+              </hn-side-navigation-group>
+            </li>
+          </ul>
+        </hn-side-navigation>
+        <p>
+          <a hnLink external href="https://example.com">City of Oulu</a>
+        </p>
+        <div hnLinkbox border>
+          <h2 hnLinkboxHeading>
+            <a hnLinkboxLink href="#top">Music lessons</a>
+          </h2>
+          <p>Learn an instrument.</p>
+        </div>
+        <ol hnStepByStep>
+          <li><h2 hnStepByStepHeading>Apply</h2></li>
+          <li><h2 hnStepByStepHeading>Wait</h2></li>
+        </ol>
+        <hn-stepper heading [steps]="steps" [(selected)]="step" />
+        <hn-tabs aria-label="Services">
+          <hn-tab key="daycare" label="Daycare">For small children</hn-tab>
+          <hn-tab key="school" label="School">For pupils</hn-tab>
+        </hn-tabs>
+        <hn-pagination [pageCount]="9" [pageHref]="pageHref" [(page)]="page" />
+        <p>
+          Statistics:
+          {{ consent.has('statistics') ? 'allowed' : 'not allowed' }}
+        </p>
+        <button hnButton type="button" (click)="consent.openBanner()">
+          Cookies
+        </button>
+        <button hnButton type="button" (click)="hasSettings.set(true)">
+          Cookie settings
+        </button>
+        @if (hasSettings()) {
+          <hn-cookie-settings />
+        }
+      </section>
     </main>
+    <footer hnFooter>
+      <p hnFooterTitle>Hieno</p>
+      <nav hnFooterNavigation>
+        <ul>
+          <li><a hnFooterLink href="#top">Contact</a></li>
+        </ul>
+      </nav>
+      <div hnFooterBase>
+        <img hnFooterLogo alt="Hieno" [src]="photo" />
+        <button hnFooterBackToTop type="button"></button>
+      </div>
+    </footer>
   `,
 })
 export class App {
@@ -374,6 +536,16 @@ export class App {
   protected readonly isLoading = signal(true)
   protected readonly isDialogOpen = signal(false)
   protected readonly isDeleted = signal(false)
+
+  protected readonly consent = inject(HnCookieConsent)
+  protected readonly hasSettings = signal(false)
+  protected readonly steps: HnStep[] = [
+    { label: 'Child', state: 'completed' },
+    { label: 'Daycare' },
+  ]
+  protected readonly step = signal(1)
+  protected readonly page = signal(1)
+  protected readonly pageHref = (page: number) => `/?page=${page}`
 
   protected remove() {
     this.isDialogOpen.set(false)
