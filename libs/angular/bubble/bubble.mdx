@@ -1,0 +1,80 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './bubble.stories'
+
+<Meta of={Stories} />
+
+# Bubble
+
+A bubble is the background of a short message, and is as wide as its text.
+
+```ts
+import {
+  HnBubble,
+  HnBubbleReaction,
+  HnBubbleReactions,
+} from '@hieno/angular/bubble'
+```
+
+<Canvas of={Stories.Default} />
+
+Use it in a [Message](?path=/docs/components-message--docs), which says who wrote the text. A long text, such as the answer of an assistant, is easier to read without a bubble.
+
+## API
+
+<Controls of={Stories.Default} />
+
+| Directive           | Purpose                                                                      |
+| ------------------- | ---------------------------------------------------------------------------- |
+| `hnBubbleReactions` | Holds the reactions, at the lower edge                                       |
+| `hnBubbleReaction`  | A `<button>` with one reaction. `[(pressed)]` says whether people pressed it |
+
+## Variants
+
+Use one variant for the messages of each side. Links and buttons inside follow the background.
+
+<Canvas of={Stories.Variants} />
+
+## Reactions
+
+<Canvas of={Stories.Reactions} />
+
+The app changes the number in the text of a reaction.
+
+## States
+
+<Canvas of={Stories.Hover} />
+<Canvas of={Stories.Focus} />
+
+## Long texts and right to left
+
+<Canvas of={Stories.LongTexts} />
+<Canvas of={Stories.RightToLeft} />
+
+## Accessibility
+
+- **Colour:** the variant does not say who wrote the message. The header of the message does.
+- **Keyboard:** `Tab` moves focus to every reaction. `Enter` and `Space` press it.
+- **Reactions:** give the group an `aria-label`, and write what a reaction means. For an emoji, put the meaning in the `aria-label` of the button, such as "Thanks, 3 people".
+- **State:** screen readers say whether a reaction is pressed. A thicker edge shows it without colour.
+- **Target size:** a reaction is at least 32 by 32 pixels.
+- **Forced colours:** every bubble has an edge, and a pressed reaction uses the system colour for something selected.
+- **Motion:** there are no transitions or animations.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+Set these custom properties on a bubble or on any element around it:
+
+| Custom property            | Changes                                               |
+| -------------------------- | ----------------------------------------------------- |
+| `--hn-bubble-background`   | Background                                            |
+| `--hn-bubble-color`        | Text                                                  |
+| `--hn-bubble-border-color` | Edge of a plain bubble                                |
+| `--hn-bubble-max-size`     | Largest width. It is never more than 85% of the space |
+
+Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+## Design
+
+Bubble is a Hieno Original. It has square corners and the backgrounds of a [Card](?path=/docs/components-card--docs). Reactions are round, as in a [Tag](?path=/docs/components-tag--docs).

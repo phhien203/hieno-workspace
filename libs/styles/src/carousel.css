@@ -1,0 +1,113 @@
+/*
+ * Contract:
+ *   .hn-carousel            holds the next two
+ *   .hn-carousel-controls   holds two .hn-button and the position
+ *   .hn-carousel-icon       inside an .hn-button-icon, see button.css
+ *     [data-direction]      previous, next
+ *   .hn-carousel-position   which slides people see
+ *   .hn-carousel-scroll     scrolls, and has [tabindex="0"] when the slides do not fit
+ *   .hn-carousel-slides     directly holds each .hn-carousel-slide
+ *
+ * Apps can set --hn-carousel-slide-size, which is the width of a slide, and --hn-carousel-color
+ * for the position. The names that start with --_ are private. The icons are Lucide
+ * chevron-left and chevron-right.
+ */
+@layer hieno {
+  .hn-carousel {
+    color: var(--hn-surface-color, var(--hn-color-text));
+    display: block;
+    font-family: var(--hn-body-font-family);
+    font-size: var(--hn-body-font-size);
+    line-height: var(--hn-body-line-height);
+  }
+
+  .hn-carousel-controls {
+    align-items: center;
+    column-gap: var(--hn-spacing-inline-gap);
+    display: flex;
+    margin-block-end: var(--hn-spacing-stack-gap);
+  }
+
+  /* Square, with only the icon. */
+  .hn-carousel-controls > .hn-button {
+    padding-inline: 0;
+  }
+
+  .hn-carousel-controls > .hn-button > .hn-button-icon:first-child {
+    margin-inline: 0;
+  }
+
+  .hn-carousel-controls > .hn-button > .hn-button-label {
+    display: none;
+  }
+
+  .hn-carousel-icon {
+    --_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E");
+
+    background-color: currentcolor;
+    block-size: 1em;
+    inline-size: 1em;
+    mask: var(--_icon) center / contain no-repeat;
+  }
+
+  .hn-carousel-icon[data-direction='previous'] {
+    --_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m15 18-6-6 6-6'/%3E%3C/svg%3E");
+  }
+
+  .hn-carousel-icon:dir(rtl) {
+    scale: -1 1;
+  }
+
+  .hn-carousel-position {
+    color: var(--hn-carousel-color, inherit);
+    margin: 0;
+  }
+
+  .hn-carousel-scroll {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-color: var(--hn-surface-color, var(--hn-color-border)) transparent;
+    scrollbar-width: thin;
+  }
+
+  .hn-carousel-scroll:focus-visible {
+    outline: var(--hn-focus-width) solid var(--hn-color-focus);
+    outline-offset: 0;
+  }
+
+  .hn-carousel-slides {
+    column-gap: var(--hn-carousel-gap);
+    display: flex;
+  }
+
+  .hn-carousel-slide {
+    box-sizing: border-box;
+    flex: 0 0 min(100%, var(--hn-carousel-slide-size, 100%));
+    min-inline-size: 0;
+    overflow-wrap: break-word;
+    scroll-snap-align: start;
+  }
+
+  .hn-carousel-slide > :first-child {
+    margin-block-start: 0;
+  }
+
+  .hn-carousel-slide > :last-child {
+    margin-block-end: 0;
+  }
+
+  @media (forced-colors: active) {
+    .hn-carousel-scroll {
+      scrollbar-color: auto;
+    }
+
+    .hn-carousel-icon {
+      background-color: ButtonText;
+    }
+
+    .hn-button[aria-disabled='true'] .hn-carousel-icon {
+      background-color: GrayText;
+    }
+  }
+}

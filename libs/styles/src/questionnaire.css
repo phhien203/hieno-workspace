@@ -1,0 +1,61 @@
+/*
+ * Contract:
+ *   .hn-questionnaire            holds the next one
+ *   .hn-questionnaire-form       a <form>
+ *   .hn-questionnaire-progress   holds the position and an .hn-progress
+ *   .hn-questionnaire-position   which question people see
+ *   .hn-question                 one question, which takes focus; [hidden] on all others
+ *   .hn-questionnaire-actions    holds the buttons
+ *
+ * Apps can set --hn-questionnaire-max-size, which is the largest width.
+ */
+@layer hieno {
+  .hn-questionnaire {
+    color: var(--hn-surface-color, var(--hn-color-text));
+    display: block;
+    font-family: var(--hn-body-font-family);
+    font-size: var(--hn-body-font-size);
+    line-height: var(--hn-body-line-height);
+    max-inline-size: var(
+      --hn-questionnaire-max-size,
+      var(--hn-questionnaire-width)
+    );
+  }
+
+  .hn-questionnaire-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    margin: 0;
+    row-gap: var(--hn-spacing-block-gap);
+  }
+
+  .hn-questionnaire-progress {
+    display: grid;
+    row-gap: var(--hn-field-gap);
+  }
+
+  .hn-questionnaire-position {
+    font-size: var(--hn-body-font-size-small);
+    margin: 0;
+  }
+
+  .hn-question:not([hidden]) {
+    display: block;
+  }
+
+  .hn-question:focus {
+    outline: var(--hn-focus-width) solid var(--hn-color-focus);
+    outline-offset: var(--hn-focus-offset);
+  }
+
+  .hn-questionnaire-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--hn-spacing-inline-gap);
+  }
+
+  /* The button that goes on is at the end, away from the one that goes back. */
+  .hn-questionnaire-actions > :last-child {
+    margin-inline-start: auto;
+  }
+}

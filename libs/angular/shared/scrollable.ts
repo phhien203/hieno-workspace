@@ -65,7 +65,8 @@ export class HnScrollable {
       box.left + box.width / 2 - (area.left + area.width / 2)
   }
 
-  protected update() {
+  /** Measures again. Needed when the content overflows, because its own size stays the same. */
+  update() {
     const { host } = this
     const hidden = host.scrollWidth - host.clientWidth
     // Negative from right to left, and not always a whole number.

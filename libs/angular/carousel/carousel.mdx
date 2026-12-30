@@ -1,0 +1,79 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './carousel.stories'
+
+<Meta of={Stories} />
+
+# Carousel
+
+A carousel shows slides in a row, which people scroll, swipe or go through with two buttons.
+
+```ts
+import { HnCarousel, HnCarouselSlide } from '@hieno/angular/carousel'
+```
+
+<Canvas of={Stories.Default} />
+
+Many people see only the first slide. Do not hide something important in the others. If there is space, show everything in [Columns](?path=/docs/components-columns--docs).
+
+## API
+
+<Controls of={Stories.Default} />
+
+Put every `hn-carousel-slide` directly inside `hn-carousel`. `@for` and `@if` around it are fine.
+
+## Several slides
+
+`--hn-carousel-slide-size` is the width of a slide. When a part of the next slide is visible, people know that there is more.
+
+<Canvas of={Stories.SeveralSlides} />
+
+## Another first slide
+
+<Canvas of={Stories.Selected} />
+
+## Focus
+
+<Canvas of={Stories.Focus} />
+
+## Right to left
+
+<Canvas of={Stories.RightToLeft} />
+
+## Replace the built-in texts
+
+| Text       | Built-in English                                 |
+| ---------- | ------------------------------------------------ |
+| `carousel` | carousel. What screen readers call the component |
+| `slide`    | slide. What screen readers call a slide          |
+| `previous` | Previous. The name of the button                 |
+| `next`     | Next. The name of the button                     |
+| `position` | 2 of 5, or 1 to 3 of 5                           |
+
+Replace them for one component with `texts`, or for the whole app with `hnProvideCarouselTexts`.
+
+## Accessibility
+
+- **Name:** `aria-label` is required. Do not write "carousel" in it, because screen readers say that already.
+- **Keyboard:** `Tab` moves focus to the buttons, to the slides, and to the links in them. The arrow keys scroll the slides.
+- **Buttons:** at the first and last slide, a button looks disabled but keeps focus. Screen readers say that it is not available.
+- **Position:** a live region says which slides people see.
+- **Other slides:** screen readers can read all of them, also those outside the visible part.
+- **Motion:** the slides never move by themselves, and the buttons move them at once.
+- **Forced colours:** the icons use system colours.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+Set these custom properties on a carousel or on any element around it:
+
+| Custom property            | Changes                                    |
+| -------------------------- | ------------------------------------------ |
+| `--hn-carousel-slide-size` | Width of a slide, such as `16rem` or `45%` |
+| `--hn-carousel-color`      | Text with the position                     |
+
+Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+## Design
+
+Carousel is a Hieno Original. It has the small secondary [Button](?path=/docs/components-button--docs) of the Foundation.

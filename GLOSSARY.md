@@ -88,6 +88,30 @@ _Avoid_: Wizard, progress bar
 A list that explains a process. People read it and do nothing in it.
 _Avoid_: Stepper, timeline
 
+**Questionnaire**:
+Questions that people answer one at a time. A **Stepper** only shows named steps, and the app shows what is in them.
+_Avoid_: Wizard, survey, quiz
+
+**Message**:
+What one person or assistant wrote in a conversation at one time, with who wrote it.
+_Avoid_: Chat item, comment, post
+
+**Bubble**:
+The background of a short **Message**. A message can be without one.
+_Avoid_: Message, balloon
+
+**Marker**:
+A short text between messages that nobody wrote, such as a day or "Ada joined".
+_Avoid_: System message, divider
+
+**Attachment**:
+A file that belongs to a **Message**.
+_Avoid_: Upload, file card
+
+**Trace**:
+The steps that an automatic process took, which people can open and check. People do nothing in it.
+_Avoid_: Stepper, log, chain of thought
+
 **Cookie Group**:
 Everything that a site stores for one purpose, whatever the kind of storage. People accept or refuse it as a whole.
 _Avoid_: Cookie category

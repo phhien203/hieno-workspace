@@ -1,0 +1,85 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './attachment.stories'
+
+<Meta of={Stories} />
+
+# Attachment
+
+An attachment shows a file that belongs to a message, and what people can do with it.
+
+```ts
+import {
+  HnAttachment,
+  HnAttachmentActions,
+  HnAttachmentGroup,
+  HnAttachmentMedia,
+  HnAttachmentName,
+  HnAttachmentText,
+} from '@hieno/angular/attachment'
+```
+
+<Canvas of={Stories.Default} />
+
+To let people choose files, use a [File Input](?path=/docs/components-file-input--docs), which lists them too. For other things in a row, use an [Item](?path=/docs/components-item--docs).
+
+## API
+
+<Controls of={Stories.Default} />
+
+| Directive             | Purpose                                                                                |
+| --------------------- | -------------------------------------------------------------------------------------- |
+| `hnAttachmentGroup`   | A `<ul>` with attachments next to each other                                           |
+| `hnAttachmentMedia`   | An image or icon in the place of the built-in icon                                     |
+| `hnAttachmentName`    | The name of the file. On an `<a>` or `<button>`, people can press the whole attachment |
+| `hnAttachmentText`    | Less important text, such as the size, or what went wrong                              |
+| `hnAttachmentActions` | Holds the buttons at the end                                                           |
+
+Put `hnAttachmentMedia` and `hnAttachmentActions` directly inside `hnAttachment`.
+
+## States
+
+The component does not upload anything. The app sets the state, and can show how much is done with a [Progress](?path=/docs/components-progress--docs).
+
+<Canvas of={Stories.States} />
+
+## Images
+
+<Canvas of={Stories.Images} />
+
+## Hover and focus
+
+<Canvas of={Stories.Hover} />
+<Canvas of={Stories.Focus} />
+
+## Long texts and right to left
+
+<Canvas of={Stories.LongTexts} />
+<Canvas of={Stories.RightToLeft} />
+
+## Accessibility
+
+- **State:** `state` changes only the icon and the edge. Say it in the text too, such as "Uploading, 40%" or "The file is larger than 10 MB".
+- **Changes:** to say when a file is ready or failed, write it in an element with `role="status"` that is always on the page.
+- **Keyboard:** `Tab` moves focus to the name when it is a link or button, and then to the buttons.
+- **Names of buttons:** "Remove" says nothing alone when every attachment has it. Use an `aria-label` such as "Remove Application.pdf", which starts with the visible text.
+- **Images:** use `alt=""` when the image only repeats the name.
+- **Forced colours:** the icon uses a system colour, and the edge shows the pointer.
+- **Motion:** there are no transitions or animations.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+Set these custom properties on an attachment or on any element around it:
+
+| Custom property                | Changes                     |
+| ------------------------------ | --------------------------- |
+| `--hn-attachment-background`   | Background                  |
+| `--hn-attachment-border-color` | Edge, except after an error |
+| `--hn-attachment-size`         | Width                       |
+
+Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+## Design
+
+Attachment is a Hieno Original. It has square corners, and the error colour of the Foundation. The whole attachment is a link in the same way as a [Linkbox](?path=/docs/components-linkbox--docs).

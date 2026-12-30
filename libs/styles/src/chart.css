@@ -1,0 +1,266 @@
+/*
+ * Contract:
+ *   .hn-chart                 holds a <figure class="hn-chart-figure"> and .hn-chart-table
+ *   .hn-chart-label           a <figcaption>
+ *   .hn-chart-legend          a <ul>; each .hn-chart-legend-item has an <svg class="hn-chart-key">
+ *   .hn-chart-body            holds .hn-chart-axis and .hn-chart-scroll
+ *   .hn-chart-tick            in the axis, a number next to a line
+ *   .hn-chart-scroll          scrolls when the categories do not fit
+ *   .hn-chart-fit             inside it, with --_categories; holds the drawing and the names
+ *   .hn-chart-drawing         an <svg>, mirrored from right to left, without text
+ *   .hn-chart-categories      holds each .hn-chart-category
+ *   .hn-chart-footer          holds .hn-chart-values and an .hn-button
+ *   .hn-chart-table           [hidden="until-found"] while people do not see it
+ *   [data-series]             1 to 6, sets the colour of a bar, line, point or key
+ *
+ * Apps can set --hn-chart-size, which is the height of the drawing, --hn-chart-background, and
+ * --hn-chart-color-1 to --hn-chart-color-6. The names that start with --_ are private. The icon
+ * is Lucide chevron-down.
+ */
+@layer hieno {
+  .hn-chart {
+    --_background: var(--hn-chart-background, var(--hn-color-surface));
+    --_gap: var(--hn-chart-marker-size);
+
+    background-color: var(--_background);
+    color: var(--hn-color-text);
+    display: block;
+    font-family: var(--hn-body-font-family);
+    font-size: var(--hn-body-font-size-small);
+    line-height: var(--hn-body-line-height);
+  }
+
+  .hn-chart-figure {
+    margin: 0;
+  }
+
+  .hn-chart-label {
+    font-size: var(--hn-body-font-size);
+    font-weight: var(--hn-heading-font-weight);
+    overflow-wrap: break-word;
+  }
+
+  .hn-chart-legend {
+    column-gap: var(--hn-spacing-stack-gap);
+    display: flex;
+    flex-wrap: wrap;
+    list-style: none;
+    margin: var(--hn-spacing-inline-gap) 0 0;
+    padding: 0;
+  }
+
+  .hn-chart-legend-item {
+    align-items: center;
+    column-gap: var(--hn-spacing-inline-gap);
+    display: flex;
+    overflow-wrap: anywhere;
+  }
+
+  .hn-chart-key {
+    block-size: var(--hn-spacing-stack-gap);
+    flex-shrink: 0;
+    inline-size: var(--hn-spacing-block-gap);
+    overflow: visible;
+  }
+
+  .hn-chart [data-series='1'] {
+    --_color: var(--hn-chart-color-1, var(--hn-color-data-1));
+  }
+
+  .hn-chart [data-series='2'] {
+    --_color: var(--hn-chart-color-2, var(--hn-color-data-2));
+  }
+
+  .hn-chart [data-series='3'] {
+    --_color: var(--hn-chart-color-3, var(--hn-color-data-3));
+  }
+
+  .hn-chart [data-series='4'] {
+    --_color: var(--hn-chart-color-4, var(--hn-color-data-4));
+  }
+
+  .hn-chart [data-series='5'] {
+    --_color: var(--hn-chart-color-5, var(--hn-color-data-5));
+  }
+
+  .hn-chart [data-series='6'] {
+    --_color: var(--hn-chart-color-6, var(--hn-color-data-6));
+  }
+
+  .hn-chart-body {
+    column-gap: var(--hn-spacing-inline-gap);
+    display: flex;
+    margin-block-start: var(--hn-spacing-inline-gap);
+  }
+
+  /* All numbers are in the same cell, which is as wide as the longest one. */
+  .hn-chart-axis {
+    block-size: var(--hn-chart-size, var(--hn-chart-default-height));
+    color: var(--hn-color-text-muted);
+    display: grid;
+    flex-shrink: 0;
+    margin-block-start: var(--_gap);
+  }
+
+  .hn-chart-tick {
+    block-size: 0;
+    grid-area: 1 / 1;
+    line-height: 0;
+    position: relative;
+    text-align: end;
+    white-space: nowrap;
+  }
+
+  .hn-chart-scroll {
+    flex: 1;
+    min-inline-size: 0;
+    overflow: auto hidden;
+  }
+
+  .hn-chart-scroll:focus-visible {
+    outline: var(--hn-focus-width) solid var(--hn-color-focus);
+    outline-offset: 0;
+  }
+
+  /* The space above is for the points at the top. */
+  .hn-chart-fit {
+    box-sizing: border-box;
+    min-inline-size: calc(var(--_categories) * var(--hn-chart-category-size));
+    padding-block-start: var(--_gap);
+  }
+
+  .hn-chart-drawing {
+    block-size: var(--hn-chart-size, var(--hn-chart-default-height));
+    display: block;
+    inline-size: 100%;
+    overflow: visible;
+  }
+
+  .hn-chart-drawing:dir(rtl) {
+    scale: -1 1;
+  }
+
+  .hn-chart-band {
+    fill: transparent;
+  }
+
+  .hn-chart-band[data-active] {
+    fill: var(--hn-color-surface-muted);
+  }
+
+  .hn-chart-grid {
+    stroke: var(--hn-color-divider);
+    stroke-width: var(--hn-divider-width);
+  }
+
+  .hn-chart-grid[data-zero] {
+    stroke: var(--hn-color-border);
+  }
+
+  .hn-chart-bar,
+  .hn-chart-bar-key {
+    fill: var(--_color);
+  }
+
+  /* The edge has the colour of the background, and keeps bars apart. */
+  .hn-chart-bar {
+    stroke: var(--_background);
+    stroke-width: var(--hn-chart-bar-gap);
+  }
+
+  .hn-chart-pattern-line {
+    fill: none;
+    stroke: var(--_background);
+    stroke-width: 1.5;
+  }
+
+  .hn-chart-line,
+  .hn-chart-line-key {
+    stroke: var(--_color);
+    stroke-linecap: round;
+    stroke-width: var(--hn-chart-line-width);
+  }
+
+  .hn-chart-shape {
+    fill: var(--_color);
+    stroke: var(--_background);
+    stroke-width: 1;
+  }
+
+  /* The bands under everything else follow the pointer. */
+  .hn-chart-drawing > :not(.hn-chart-band) {
+    pointer-events: none;
+  }
+
+  .hn-chart-categories {
+    display: flex;
+    margin-block-start: var(--hn-spacing-inline-gap);
+  }
+
+  .hn-chart-category {
+    box-sizing: border-box;
+    flex: 1 0 0;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+    padding-inline: var(--hn-field-gap);
+    text-align: center;
+  }
+
+  .hn-chart-footer {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--hn-spacing-inline-gap);
+    justify-content: space-between;
+    margin-block-start: var(--hn-spacing-inline-gap);
+  }
+
+  /* Its line is always there, so that nothing moves when the pointer comes. */
+  .hn-chart-values {
+    column-gap: var(--hn-spacing-stack-gap);
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    margin: 0;
+    min-block-size: 1lh;
+    min-inline-size: min(100%, var(--hn-chart-default-height));
+  }
+
+  .hn-chart-icon {
+    background-color: currentcolor;
+    block-size: 1em;
+    inline-size: 1em;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+  }
+
+  .hn-button[aria-expanded='true'] .hn-chart-icon {
+    scale: 1 -1;
+  }
+
+  /* Forced colours do not change an <svg>. The patterns and shapes still differ. */
+  @media (forced-colors: active) {
+    .hn-chart {
+      --_background: Canvas;
+    }
+
+    .hn-chart [data-series] {
+      --_color: CanvasText;
+    }
+
+    .hn-chart-band[data-active] {
+      fill: Canvas;
+      stroke: Highlight;
+      stroke-width: var(--hn-focus-width);
+    }
+
+    .hn-chart-grid,
+    .hn-chart-grid[data-zero] {
+      stroke: GrayText;
+    }
+
+    .hn-chart-icon {
+      background-color: ButtonText;
+    }
+  }
+}

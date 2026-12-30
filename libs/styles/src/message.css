@@ -1,0 +1,99 @@
+/*
+ * Contract:
+ *   .hn-message-group          optional, holds messages of one person
+ *   .hn-message                a row
+ *     [data-side]              start, end
+ *   .hn-message-avatar         optional, directly inside it, an .hn-avatar
+ *   .hn-message-content        directly inside it, holds the parts below and an .hn-bubble
+ *   .hn-message-header         who wrote the message, and when
+ *     [data-visually-hidden]   only screen readers get it
+ *   .hn-message-footer         optional, holds texts and buttons
+ *
+ * The names that start with --_ are private.
+ */
+@layer hieno {
+  .hn-message {
+    --_gap: var(--hn-spacing-inline-gap);
+
+    color: var(--hn-surface-color, var(--hn-color-text));
+    column-gap: var(--_gap);
+    display: flex;
+    font-family: var(--hn-body-font-family);
+    font-size: var(--hn-body-font-size);
+    line-height: var(--hn-body-line-height);
+  }
+
+  .hn-message[data-side='end'] {
+    flex-direction: row-reverse;
+  }
+
+  .hn-message-content {
+    align-items: start;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+    row-gap: var(--hn-field-gap);
+  }
+
+  .hn-message[data-side='end'] > .hn-message-content {
+    align-items: end;
+  }
+
+  .hn-message-content > * {
+    margin-block-start: 0;
+    max-inline-size: 100%;
+  }
+
+  /* The reactions of a bubble need the space below it. */
+  .hn-message-content > :not(.hn-bubble) {
+    margin-block-end: 0;
+  }
+
+  .hn-message-header,
+  .hn-message-footer {
+    color: var(--hn-surface-color, var(--hn-color-text-muted));
+    font-size: var(--hn-body-font-size-small);
+  }
+
+  .hn-message-header[data-visually-hidden] {
+    block-size: 1px;
+    clip-path: inset(50%);
+    inline-size: 1px;
+    overflow: hidden;
+    position: absolute;
+    white-space: nowrap;
+  }
+
+  .hn-message-footer {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--hn-spacing-inline-gap);
+  }
+
+  .hn-message-group {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--hn-message-group-gap);
+  }
+
+  /* As wide as the avatar of another message in the group. */
+  .hn-message-group:has(> .hn-message > .hn-message-avatar)
+    > .hn-message:not(:has(> .hn-message-avatar)) {
+    --_avatar: var(--hn-avatar-size);
+
+    padding-inline-start: calc(var(--_avatar) + var(--_gap));
+  }
+
+  .hn-message-group:has(> .hn-message > .hn-message-avatar[data-size='small'])
+    > .hn-message:not(:has(> .hn-message-avatar)) {
+    --_avatar: var(--hn-avatar-small-size);
+  }
+
+  .hn-message-group:has(> .hn-message > .hn-message-avatar)
+    > .hn-message[data-side='end']:not(:has(> .hn-message-avatar)) {
+    padding-inline: 0 calc(var(--_avatar) + var(--_gap));
+  }
+}

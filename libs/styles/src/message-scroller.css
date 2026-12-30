@@ -1,0 +1,80 @@
+/*
+ * Contract:
+ *   .hn-message-scroller            holds the next one and .hn-message-scroller-latest
+ *   .hn-message-scroller-viewport   scrolls, and has [tabindex="0"] when the messages do not fit
+ *   .hn-message-scroller-content    inside it, directly holds the items
+ *   .hn-message-scroller-item       a message or a marker
+ *   .hn-message-scroller-latest     holds an .hn-button, only while people are not at the end
+ *   .hn-message-scroller-icon       inside the .hn-button-icon, see button.css
+ *
+ * Apps can set --hn-message-scroller-size, which is the height. The icon is Lucide arrow-down.
+ */
+@layer hieno {
+  .hn-message-scroller {
+    block-size: var(
+      --hn-message-scroller-size,
+      var(--hn-message-scroller-default-size)
+    );
+    box-sizing: border-box;
+    display: block;
+    position: relative;
+  }
+
+  .hn-message-scroller-viewport {
+    block-size: 100%;
+    box-sizing: border-box;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    padding: var(--hn-message-scroller-padding);
+  }
+
+  /* Inside the area, because what is around it can hide the outside. */
+  .hn-message-scroller-viewport:focus-visible {
+    outline: var(--hn-focus-width) solid var(--hn-color-focus);
+    outline-offset: calc(-1 * var(--hn-focus-width));
+  }
+
+  .hn-message-scroller-content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--hn-spacing-block-gap);
+  }
+
+  .hn-message-scroller-content > .hn-message-scroller-item {
+    margin-block: 0;
+  }
+
+  .hn-message-scroller-latest {
+    display: flex;
+    inset-block-end: var(--hn-message-scroller-padding);
+    inset-inline: var(--hn-message-scroller-padding);
+    justify-content: center;
+    pointer-events: none;
+    position: absolute;
+  }
+
+  /* Messages are behind it, so it is not transparent. */
+  .hn-message-scroller-latest > .hn-button {
+    background-color: var(--hn-color-surface);
+    pointer-events: auto;
+  }
+
+  .hn-message-scroller-latest > .hn-button:hover {
+    background-color: var(--hn-color-action-subtle);
+  }
+
+  .hn-message-scroller-icon {
+    background-color: currentcolor;
+    block-size: 1em;
+    inline-size: 1em;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M19 12l-7 7-7-7'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+  }
+
+  /* Forced colours replace the background of the icon, which would hide it. */
+  @media (forced-colors: active) {
+    .hn-message-scroller-icon {
+      background-color: ButtonText;
+    }
+  }
+}

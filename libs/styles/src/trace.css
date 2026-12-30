@@ -1,0 +1,178 @@
+/*
+ * Contract:
+ *   .hn-trace               holds the next two
+ *   .hn-trace-button        a <button>
+ *     [aria-expanded]       "true" while people see the steps
+ *   .hn-trace-content       [hidden="until-found"] while they do not
+ *   .hn-trace-list          inside it, holds the steps
+ *   .hn-trace-step          holds an icon and .hn-trace-text
+ *     [data-state]          pending, running, done, error
+ *   .hn-trace-icon          shows the state
+ *   .hn-trace-label         what happens
+ *   .hn-trace-state         the state as text; people see it only for an error
+ *   .hn-trace-detail        optional, a short text after the label
+ *   .hn-trace-result        the content of the step; hidden when empty
+ *
+ * Apps can set --hn-trace-color, which is the colour of the button, and --hn-trace-line-color.
+ * The names that start with --_ are private. The icons are Lucide chevron-down, circle,
+ * ellipsis, check and x.
+ */
+@layer hieno {
+  .hn-trace {
+    color: var(--hn-surface-color, var(--hn-color-text));
+    display: block;
+    font-family: var(--hn-body-font-family);
+    font-size: var(--hn-body-font-size);
+    line-height: var(--hn-body-line-height);
+    max-inline-size: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  .hn-trace-button {
+    align-items: center;
+    appearance: none;
+    background-color: transparent;
+    border: 0;
+    border-radius: 0;
+    color: var(--hn-trace-color, var(--hn-color-action));
+    column-gap: var(--hn-spacing-inline-gap);
+    cursor: pointer;
+    display: inline-flex;
+    font: inherit;
+    font-weight: var(--hn-control-font-weight);
+    margin: 0;
+    max-inline-size: 100%;
+    min-block-size: var(--hn-control-small-min-size);
+    padding: 0;
+    text-align: start;
+  }
+
+  .hn-trace-button::after {
+    background-color: currentcolor;
+    block-size: 1.25em;
+    content: '';
+    flex-shrink: 0;
+    inline-size: 1.25em;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+  }
+
+  .hn-trace-button[aria-expanded='true']::after {
+    scale: 1 -1;
+  }
+
+  .hn-trace-button:hover {
+    text-decoration: underline;
+    text-decoration-thickness: var(--hn-control-border-width);
+    text-underline-offset: 0.15em;
+  }
+
+  .hn-trace-button:focus-visible {
+    outline: var(--hn-focus-width) solid var(--hn-color-focus);
+    outline-offset: 0;
+  }
+
+  .hn-trace-list {
+    padding-block-start: var(--hn-spacing-inline-gap);
+  }
+
+  .hn-trace-step {
+    column-gap: var(--hn-spacing-inline-gap);
+    display: flex;
+    padding-block-end: var(--hn-spacing-stack-gap);
+    position: relative;
+  }
+
+  .hn-trace-step:last-child {
+    padding-block-end: 0;
+  }
+
+  /* From one icon to the next. */
+  .hn-trace-step:not(:last-child)::before {
+    border-inline-start: var(--hn-divider-width) solid
+      var(
+        --hn-trace-line-color,
+        var(--hn-surface-color, var(--hn-color-divider))
+      );
+    content: '';
+    inset-block: calc(1lh + var(--hn-field-gap)) var(--hn-field-gap);
+    inset-inline-start: calc(
+      (var(--hn-spacing-stack-gap) - var(--hn-divider-width)) / 2
+    );
+    position: absolute;
+  }
+
+  .hn-trace-icon {
+    --_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+
+    background-color: currentcolor;
+    block-size: 1lh;
+    flex-shrink: 0;
+    inline-size: var(--hn-spacing-stack-gap);
+    mask: var(--_icon) center / contain no-repeat;
+  }
+
+  .hn-trace-step[data-state='pending'] > .hn-trace-icon {
+    --_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0'/%3E%3C/svg%3E");
+  }
+
+  .hn-trace-step[data-state='running'] > .hn-trace-icon {
+    --_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h.01M12 12h.01M19 12h.01'/%3E%3C/svg%3E");
+  }
+
+  .hn-trace-step[data-state='error'] > .hn-trace-icon {
+    --_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E");
+  }
+
+  .hn-trace-text {
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  .hn-trace-label {
+    font-weight: var(--hn-control-font-weight);
+  }
+
+  .hn-trace-detail,
+  .hn-trace-result {
+    color: var(--hn-surface-color, var(--hn-color-text-muted));
+    font-size: var(--hn-body-font-size-small);
+  }
+
+  .hn-trace-step:not([data-state='error']) .hn-trace-state {
+    block-size: 1px;
+    clip-path: inset(50%);
+    inline-size: 1px;
+    overflow: hidden;
+    position: absolute;
+    white-space: nowrap;
+  }
+
+  .hn-trace-step[data-state='error'] > .hn-trace-icon,
+  .hn-trace-step[data-state='error'] .hn-trace-state {
+    color: var(--hn-surface-color, var(--hn-color-error));
+  }
+
+  .hn-trace-result:empty {
+    display: none;
+  }
+
+  .hn-trace-result > :first-child {
+    margin-block-start: 0;
+  }
+
+  .hn-trace-result > :last-child {
+    margin-block-end: 0;
+  }
+
+  /* Forced colours replace the background of the icons, which would hide them. */
+  @media (forced-colors: active) {
+    .hn-trace-button::after {
+      background-color: ButtonText;
+    }
+
+    .hn-trace-icon {
+      background-color: CanvasText;
+    }
+  }
+}

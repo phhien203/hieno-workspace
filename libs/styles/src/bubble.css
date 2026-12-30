@@ -1,0 +1,153 @@
+/*
+ * Contract:
+ *   .hn-bubble             with .hn-surface, see surface.css
+ *     [data-variant]       plain, primary, secondary, tertiary; a plain one has an edge
+ *   .hn-bubble-reactions   optional, the last element inside it, with .hn-surface
+ *   .hn-bubble-reaction    a <button> inside that
+ *     [aria-pressed]       "true" when people reacted in this way
+ *     :disabled            people cannot press it
+ *
+ * Apps can set --hn-bubble-background, --hn-bubble-color, --hn-bubble-border-color and
+ * --hn-bubble-max-size, which is the largest width. The names that start with --_ are private.
+ */
+@layer hieno {
+  .hn-bubble {
+    --_own-background: var(--hn-bubble-background);
+    --_own-color: var(--hn-bubble-color);
+
+    box-sizing: border-box;
+    display: block;
+    font-family: var(--hn-body-font-family);
+    font-size: var(--hn-body-font-size);
+    inline-size: fit-content;
+    isolation: isolate;
+    line-height: var(--hn-body-line-height);
+    margin: 0;
+    max-inline-size: min(
+      85%,
+      var(--hn-bubble-max-size, var(--hn-bubble-default-max-size))
+    );
+    overflow-wrap: anywhere;
+    padding: var(--hn-bubble-padding-block) var(--hn-bubble-padding-inline);
+  }
+
+  /* An outline, so that the text is at the same place in every variant. */
+  .hn-bubble[data-variant='plain'] {
+    outline: var(--hn-divider-width) solid
+      var(--hn-bubble-border-color, var(--hn-color-border));
+    outline-offset: calc(-1 * var(--hn-divider-width));
+  }
+
+  .hn-bubble > :first-child {
+    margin-block-start: 0;
+  }
+
+  .hn-bubble > :is(:last-child, :has(+ .hn-bubble-reactions)) {
+    margin-block-end: 0;
+  }
+
+  /* The reactions hang over the lower edge, for half of their height. */
+  .hn-bubble:has(> .hn-bubble-reactions) {
+    margin-block-end: calc(var(--hn-bubble-reaction-size) / 2);
+  }
+
+  /* On top of the outline, which browsers draw last. */
+  .hn-bubble > .hn-bubble-reactions {
+    --_own-background: transparent;
+
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--hn-field-gap);
+    margin-block: var(--hn-spacing-inline-gap)
+      calc(
+        -1 *
+          (var(--hn-bubble-padding-block) + var(--hn-bubble-reaction-size) / 2)
+      );
+    position: relative;
+    z-index: 1;
+  }
+
+  .hn-bubble-reaction {
+    align-items: center;
+    appearance: none;
+    background-color: var(--hn-color-surface);
+    border: var(--hn-divider-width) solid var(--hn-color-border);
+    border-radius: calc(var(--hn-bubble-reaction-size) / 2);
+    box-sizing: border-box;
+    color: var(--hn-color-text);
+    column-gap: var(--hn-field-gap);
+    cursor: pointer;
+    display: inline-flex;
+    font-family: var(--hn-control-font-family);
+    font-size: var(--hn-body-font-size-small);
+    font-weight: var(--hn-control-font-weight);
+    justify-content: center;
+    line-height: 1;
+    margin: 0;
+    min-block-size: var(--hn-bubble-reaction-size);
+    min-inline-size: var(--hn-bubble-reaction-size);
+    padding: 0 var(--hn-spacing-inline-gap);
+  }
+
+  .hn-bubble-reaction:hover {
+    border-color: var(--hn-color-border-hover);
+  }
+
+  /* The thicker edge shows the state without colour. */
+  .hn-bubble-reaction[aria-pressed='true'] {
+    background-color: var(--hn-color-action-subtle);
+    border-color: var(--hn-color-action);
+    box-shadow: inset 0 0 0 var(--hn-divider-width) var(--hn-color-action);
+    color: var(--hn-color-action);
+  }
+
+  .hn-bubble-reaction:focus-visible {
+    outline: var(--hn-focus-width) solid var(--hn-color-focus);
+    outline-offset: 0;
+  }
+
+  .hn-bubble-reaction:disabled {
+    background-color: var(--hn-color-surface-disabled);
+    border-color: var(--hn-color-surface-disabled);
+    box-shadow: none;
+    color: var(--hn-color-text-disabled);
+    cursor: not-allowed;
+  }
+
+  .hn-bubble-reaction[aria-pressed='true']:disabled {
+    border-color: currentcolor;
+  }
+
+  /* Forced colours remove the backgrounds and the shadow. */
+  @media (forced-colors: active) {
+    .hn-bubble {
+      outline: var(--hn-divider-width) solid CanvasText;
+      outline-offset: calc(-1 * var(--hn-divider-width));
+    }
+
+    .hn-bubble-reaction:hover {
+      border-color: Highlight;
+    }
+
+    .hn-bubble-reaction[aria-pressed='true']:not(:disabled) {
+      background-color: Highlight;
+      border-color: Highlight;
+      color: HighlightText;
+      forced-color-adjust: none;
+    }
+
+    .hn-bubble-reaction[aria-pressed='true']:focus-visible {
+      outline-color: CanvasText;
+    }
+
+    .hn-bubble-reaction:disabled {
+      border-color: GrayText;
+      color: GrayText;
+    }
+
+    .hn-bubble-reaction[aria-pressed='true']:disabled {
+      border-style: double;
+      border-width: var(--hn-focus-width);
+    }
+  }
+}

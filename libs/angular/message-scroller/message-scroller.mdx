@@ -1,0 +1,82 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './message-scroller.stories'
+
+<Meta of={Stories} />
+
+# Message Scroller
+
+A message scroller holds a conversation. It follows new messages, but stays in place while people read something earlier.
+
+```ts
+import {
+  HnMessageScroller,
+  HnMessageScrollerItem,
+} from '@hieno/angular/message-scroller'
+```
+
+<Canvas of={Stories.Default} />
+
+## API
+
+<Controls of={Stories.Default} />
+
+Put `hnMessageScrollerItem` with an id on every [Message](?path=/docs/components-message--docs) and [Marker](?path=/docs/components-marker--docs), directly inside `hn-message-scroller`. With the id, people stay at the same message when the app adds earlier ones.
+
+With `anchor` on a message, such as a question, that message moves to the top when it is new, and people can read a long answer from its start. `startAt="last-anchor"` opens the conversation there.
+
+| Method                | Purpose                                                          |
+| --------------------- | ---------------------------------------------------------------- |
+| `scrollToEnd()`       | Goes to the latest message, and follows new ones again           |
+| `scrollToMessage(id)` | Goes to a message. Returns `false` when there is no such message |
+
+Get the component with `#scroller="hnMessageScroller"` or `viewChild(HnMessageScroller)`.
+
+## Earlier messages
+
+<Canvas of={Stories.Earlier} />
+
+## Few messages
+
+<Canvas of={Stories.FewMessages} />
+
+## Focus
+
+<Canvas of={Stories.Focus} />
+
+## Right to left
+
+<Canvas of={Stories.RightToLeft} />
+
+## Replace the built-in texts
+
+| Text     | Built-in English                                  |
+| -------- | ------------------------------------------------- |
+| `name`   | Messages. The name of the area for screen readers |
+| `latest` | Latest message                                    |
+
+Replace them for one component with `texts`, or for the whole app with `hnProvideMessageScrollerTexts`.
+
+## Accessibility
+
+- **Keyboard:** the area is a stop for `Tab` when it scrolls. The arrow keys, `Page Up`, `Page Down`, `Home` and `End` scroll it.
+- **New messages:** the messages are in a `log`, so screen readers say new ones after what they are saying now. For an answer that comes word by word, show it when a sentence or the whole answer is ready.
+- **Button:** it goes away when people press it, so focus moves to the messages.
+- **Name:** with several conversations on a page, give each its own `name` in `texts`.
+- **Forced colours:** the icon uses a system colour.
+- **Motion:** it moves at once, without an animation.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+Set this custom property on a message scroller or on any element around it:
+
+| Custom property              | Changes                                         |
+| ---------------------------- | ----------------------------------------------- |
+| `--hn-message-scroller-size` | Height, such as `100%` of the element around it |
+
+Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+## Design
+
+Message Scroller is a Hieno Original. The rules for following messages come from Brain.

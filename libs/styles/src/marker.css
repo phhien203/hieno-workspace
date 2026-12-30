@@ -1,0 +1,56 @@
+/*
+ * Contract:
+ *   .hn-marker        a short text between messages
+ *     [data-line]     lines at both sides
+ *   .hn-marker-icon   optional, directly inside it, before the text
+ *   .hn-marker-text   directly inside it
+ *
+ * Apps can set --hn-marker-color, and --hn-marker-line-color for the lines.
+ */
+@layer hieno {
+  .hn-marker {
+    align-items: center;
+    color: var(
+      --hn-marker-color,
+      var(--hn-surface-color, var(--hn-color-text-muted))
+    );
+    column-gap: var(--hn-spacing-inline-gap);
+    display: flex;
+    font-family: var(--hn-body-font-family);
+    font-size: var(--hn-body-font-size-small);
+    font-weight: var(--hn-body-font-weight);
+    justify-content: center;
+    line-height: var(--hn-body-line-height);
+    margin: 0;
+  }
+
+  .hn-marker[data-line]::before,
+  .hn-marker[data-line]::after {
+    border-block-start: var(--hn-divider-width) solid
+      var(
+        --hn-marker-line-color,
+        var(--hn-surface-color, var(--hn-color-divider))
+      );
+    content: '';
+    flex: 1;
+    min-inline-size: var(--hn-spacing-inline-gap);
+  }
+
+  .hn-marker-icon {
+    display: block;
+    flex-shrink: 0;
+    font-size: var(--hn-spacing-stack-gap);
+    line-height: 1;
+  }
+
+  .hn-marker-icon:is(svg) {
+    block-size: 1em;
+    inline-size: 1em;
+  }
+
+  .hn-marker-text {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+    text-align: center;
+  }
+}
