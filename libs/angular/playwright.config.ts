@@ -20,7 +20,13 @@ export default defineConfig({
     ['list'],
     ['html', { open: 'never', outputFolder: 'test-output/report' }],
   ],
-  use: { baseURL: url, viewport: { width: 900, height: 300 } },
+  use: {
+    baseURL: url,
+    viewport: { width: 900, height: 300 },
+    // Otherwise the edges of icons and letters depend on the processor, and the runners of
+    // GitHub do not all have the same one.
+    launchOptions: { args: ['--disable-skia-runtime-opts'] },
+  },
   webServer: {
     command:
       'node_modules/.bin/vite preview --outDir dist-storybook --host 127.0.0.1 --port 6100 --strictPort',
