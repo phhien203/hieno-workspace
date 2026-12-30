@@ -25,7 +25,11 @@ export default defineConfig({
     viewport: { width: 900, height: 300 },
     // Otherwise the edges of icons and letters depend on the processor, and the runners of
     // GitHub do not all have the same one.
-    launchOptions: { args: ['--disable-skia-runtime-opts'] },
+    // Without the second one, Chrome sometimes draws only a part of the page again, and the
+    // edges of icons keep traces of what was there before.
+    launchOptions: {
+      args: ['--disable-skia-runtime-opts', '--disable-partial-raster'],
+    },
   },
   webServer: {
     command:
