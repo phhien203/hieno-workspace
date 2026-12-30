@@ -155,10 +155,55 @@ import { HnSheet } from '@hieno/angular/sheet'
 import { HnSlider } from '@hieno/angular/slider'
 import { HnToggle } from '@hieno/angular/toggle'
 import { HnToggleGroup, HnToggleGroupItem } from '@hieno/angular/toggle-group'
+import {
+  HnAttachment,
+  HnAttachmentGroup,
+  HnAttachmentName,
+  HnAttachmentText,
+} from '@hieno/angular/attachment'
+import {
+  HnBubble,
+  HnBubbleReaction,
+  HnBubbleReactions,
+} from '@hieno/angular/bubble'
+import { HnCarousel, HnCarouselSlide } from '@hieno/angular/carousel'
+import { HnChart, type HnChartSeries } from '@hieno/angular/chart'
+import { HnMarker } from '@hieno/angular/marker'
+import {
+  HnMessage,
+  HnMessageAvatar,
+  HnMessageHeader,
+} from '@hieno/angular/message'
+import {
+  HnMessageScroller,
+  HnMessageScrollerItem,
+} from '@hieno/angular/message-scroller'
+import { HnQuestion, HnQuestionnaire } from '@hieno/angular/questionnaire'
+import { HnTrace, HnTraceStep } from '@hieno/angular/trace'
 
 @Component({
   selector: 'app-root',
   imports: [
+    HnAttachment,
+    HnAttachmentGroup,
+    HnAttachmentName,
+    HnAttachmentText,
+    HnBubble,
+    HnBubbleReaction,
+    HnBubbleReactions,
+    HnCarousel,
+    HnCarouselSlide,
+    HnChart,
+    HnMarker,
+    HnMessage,
+    HnMessageAvatar,
+    HnMessageHeader,
+    HnMessageScroller,
+    HnMessageScrollerItem,
+    HnQuestion,
+    HnQuestionnaire,
+    HnTrace,
+    HnTraceStep,
     FormField,
     HnAccordion,
     HnAspectRatio,
@@ -733,6 +778,58 @@ import { HnToggleGroup, HnToggleGroupItem } from '@hieno/angular/toggle-group'
           <div hnResizableEnd>Message</div>
         </hn-resizable>
       </section>
+      <section aria-labelledby="conversation">
+        <h2 id="conversation">Conversation</h2>
+        <hn-message-scroller style="--hn-message-scroller-size: 12rem">
+          <h3 hnMarker line hnMessageScrollerItem="today">Today</h3>
+          @for (message of messages(); track $index) {
+            <hn-message [hnMessageScrollerItem]="'message-' + $index">
+              <hn-avatar hnMessageAvatar name="Signe Hammarsten" />
+              <p hnMessageHeader>Signe Hammarsten</p>
+              <div hnBubble>
+                <p>{{ message }}</p>
+                <div hnBubbleReactions aria-label="Reactions">
+                  <button hnBubbleReaction>Thanks</button>
+                </div>
+              </div>
+            </hn-message>
+          }
+        </hn-message-scroller>
+        <button hnButton type="button" (click)="write()">Write</button>
+        <ul hnAttachmentGroup aria-label="Attachments">
+          <li hnAttachment>
+            <a hnAttachmentName href="#top">Map.pdf</a>
+            <span hnAttachmentText>PDF, 1 MB</span>
+          </li>
+        </ul>
+        <hn-trace label="Looked in the catalogue">
+          <hn-trace-step label="Found the book" detail="2 s" />
+        </hn-trace>
+        <hn-questionnaire (finished)="action.set('answered')">
+          <hn-question [control]="survey.nickname">
+            <hn-field>
+              <label hnLabel>Nickname</label>
+              <input hnInput [formField]="survey.nickname" />
+              <hn-field-error />
+            </hn-field>
+          </hn-question>
+          <hn-question optional>
+            <hn-field>
+              <label hnLabel>Wishes</label>
+              <textarea hnTextarea></textarea>
+            </hn-field>
+          </hn-question>
+        </hn-questionnaire>
+        <hn-carousel aria-label="Events">
+          <hn-carousel-slide>Concert</hn-carousel-slide>
+          <hn-carousel-slide>Reading</hn-carousel-slide>
+        </hn-carousel>
+        <hn-chart
+          label="Loans"
+          [categories]="['May', 'June']"
+          [series]="loans"
+        />
+      </section>
     </main>
     <footer hnFooter>
       <p hnFooterTitle>Hieno</p>
@@ -821,6 +918,19 @@ export class App {
   protected readonly step = signal(1)
   protected readonly page = signal(1)
   protected readonly pageHref = (page: number) => `/?page=${page}`
+
+  protected readonly messages = signal(['One', 'Two', 'Three', 'Four'])
+  protected readonly survey = form(signal({ nickname: '' }), (path) =>
+    required(path.nickname),
+  )
+  protected readonly loans: HnChartSeries[] = [
+    { label: 'Books', values: [40, 50] },
+    { label: 'Games', values: [10, 20] },
+  ]
+
+  protected write() {
+    this.messages.update((messages) => [...messages, 'A new message'])
+  }
 
   protected remove() {
     this.isDialogOpen.set(false)
