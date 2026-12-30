@@ -34,7 +34,9 @@ test('the arrow keys move through a select, and Escape changes nothing', async (
   await expect(select).toHaveText('Oulu')
 
   await select.press('ArrowDown')
+  await expect(highlighted).toHaveText('Oulu')
   await select.press('Home')
+  await expect(highlighted).toHaveText('Espoo')
   await select.press('Enter')
   await expect(select).toHaveText('Espoo')
   await expect(select).toBeFocused()
