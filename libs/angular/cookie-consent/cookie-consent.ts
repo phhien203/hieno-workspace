@@ -3,7 +3,6 @@ import {
   DestroyRef,
   Injectable,
   InjectionToken,
-  NgZone,
   type Provider,
   type Signal,
   afterNextRender,
@@ -236,7 +235,6 @@ export class HnCookieConsent {
   constructor() {
     const { document } = this
     const destroyRef = inject(DestroyRef)
-    const zone = inject(NgZone)
 
     // Not earlier, because the page has to be the same as on the server first.
     afterNextRender(() => {
@@ -251,12 +249,11 @@ export class HnCookieConsent {
 
       const { monitor = {} } = this.config
       if (!monitor) return
-      zone.runOutsideAngular(() => {
-        const timer = setInterval(() => {
-          if (!document.hidden) this.clean(monitor)
-        }, monitor.interval ?? 5000)
-        destroyRef.onDestroy(() => clearInterval(timer))
-      })
+      // Angular runs this callback outside its zone, so the timer causes no change detection.
+      const timer = setInterval(() => {
+        if (!document.hidden) this.clean(monitor)
+      }, monitor.interval ?? 5000)
+      destroyRef.onDestroy(() => clearInterval(timer))
     })
   }
 
