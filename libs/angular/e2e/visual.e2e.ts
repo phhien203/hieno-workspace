@@ -17,6 +17,10 @@ for (const id of stories) {
     if (/^components-(cookie-consent|dialog)-/.test(id)) {
       await page.setViewportSize({ width: 900, height: 600 })
     }
+    // The other stories of the header show how it looks on a small screen.
+    if (/^components-header--(default|focus|hover|right|submenu)/.test(id)) {
+      await page.setViewportSize({ width: 1100, height: 300 })
+    }
     await openStory(page, id)
     await expect(page).toHaveScreenshot(`${id}.png`, { fullPage: true })
   })

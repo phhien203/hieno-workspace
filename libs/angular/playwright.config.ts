@@ -13,8 +13,9 @@ export default defineConfig({
   // A story without a baseline fails, and does not create one.
   updateSnapshots: 'none',
   snapshotPathTemplate: 'e2e/baselines/{arg}{ext}',
-  // The default tolerance (0.2) misses small changes to pale colours.
-  expect: { toHaveScreenshot: { threshold: 0.02 } },
+  // The default tolerance (0.2) misses small changes to pale colours. The edge of a letter
+  // sometimes differs by a pixel between two runs of the same page.
+  expect: { toHaveScreenshot: { threshold: 0.02, maxDiffPixels: 3 } },
   reporter: [
     ['list'],
     ['html', { open: 'never', outputFolder: 'test-output/report' }],
