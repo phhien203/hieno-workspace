@@ -14,7 +14,7 @@ import {
   viewChild,
   viewChildren,
 } from '@angular/core'
-import { HnScrollable } from '@hieno/angular/shared'
+import { HnScrollButtons, HnScrollable } from '@hieno/angular/shared'
 
 /** The size of the tabs. */
 export type HnTabsSize = 'small' | 'medium'
@@ -29,7 +29,7 @@ let nextId = 0
  */
 @Component({
   selector: 'hn-tabs',
-  imports: [HnScrollable],
+  imports: [HnScrollButtons, HnScrollable],
   // Brain is not used here, because its tabs do not follow the direction of the text around
   // them, and make ids from the keys.
   template: `
@@ -64,36 +64,13 @@ let nextId = 0
           }
         </div>
       </div>
-      <!-- Only for a pointer. The keyboard and screen readers go through the tabs. -->
-      @if (area.hasMoreBefore()) {
-        <button
-          class="hn-scroll-button"
-          type="button"
-          aria-hidden="true"
-          data-side="start"
-          tabindex="-1"
-          (click)="area.scrollPage(-1)"
-        ></button>
-      }
-      @if (area.hasMoreAfter()) {
-        <button
-          class="hn-scroll-button"
-          type="button"
-          aria-hidden="true"
-          data-side="end"
-          tabindex="-1"
-          (click)="area.scrollPage(1)"
-        ></button>
-      }
+      <hn-scroll-buttons [area]="area" />
     </div>
     <ng-content />
   `,
   styles: [
     `
       @import '@hieno/tokens/tokens.css';
-    `,
-    `
-      @import '@hieno/styles/scroll-button.css';
     `,
     `
       @import '@hieno/styles/tabs.css';
@@ -173,7 +150,7 @@ export class HnTabs {
     '[attr.role]': 'isOpen() ? "tabpanel" : null',
     '[attr.tabindex]': 'isOpen() ? 0 : null',
     '[attr.aria-labelledby]': 'isOpen() ? id + "-tab" : null',
-    '[attr.hidden]': 'isOpen() ? null : "until-found"',
+    '[attr.hidden]': 'isOpen() ? null : disabled() ? "" : "until-found"',
     '(beforematch)': 'tabs.active.set(key())',
   },
 })

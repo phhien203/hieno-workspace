@@ -1,6 +1,7 @@
-import { signal } from '@angular/core'
+import { effect, signal } from '@angular/core'
 import { TestBed } from '@angular/core/testing'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { browserStorage } from './browser-storage'
 import {
   HnCookieConsent,
   type HnCookieConsentConfig,
@@ -264,5 +265,95 @@ describe('HnCookieConsent', () => {
     document.dispatchEvent(new Event('visibilitychange'))
 
     expect(consent.has('statistics')).toBe(true)
+  })
+
+  it('does not delete what people accepted in another window', async () => {
+    vi.useFakeTimers()
+    const consent = await visit({ monitor: { interval: 1000 } })
+    consent.acceptAll()
+    const accepted = document.cookie
+    consent.rejectOptional()
+    // Both windows are visible, so the browser tells this one nothing.
+    document.cookie = `${accepted}; path=/`
+    localStorage.setItem('visits', '1')
+    await vi.advanceTimersByTimeAsync(1000)
+
+    expect(localStorage.getItem('visits')).toBe('1')
+    expect(consent.has('statistics')).toBe(true)
+  })
+
+  it('keeps a choice for the visit when the browser refuses cookies', async () => {
+    vi.useFakeTimers()
+    const consent = await visit({
+      cookieName: '__Secure-consent',
+      monitor: { interval: 1000 },
+    })
+    consent.acceptAll()
+    expect(document.cookie).toBe('')
+    await vi.advanceTimersByTimeAsync(1000)
+
+    expect(consent.has('statistics')).toBe(true)
+    expect(consent.needsChoice()).toBe(false)
+  })
+
+  it('reports a choice only once', async () => {
+    const consent = await visit()
+    consent.acceptAll()
+    const statistics: boolean[] = []
+    const records: unknown[] = []
+    TestBed.runInInjectionContext(() => {
+      effect(() => statistics.push(consent.has('statistics')))
+      effect(() => records.push(consent.record()))
+    })
+    TestBed.tick()
+    document.dispatchEvent(new Event('visibilitychange'))
+    TestBed.tick()
+    expect(records).toHaveLength(1)
+
+    consent.save(['statistics'])
+    TestBed.tick()
+    expect(records).toHaveLength(2)
+    expect(statistics).toEqual([true])
+  })
+
+  it('keeps accepted data while it asks again about a changed group', async () => {
+    const consent = await visit()
+    consent.acceptAll()
+    localStorage.setItem('visits', '1')
+    const groups = GROUPS.map((group) => ({ ...group, version: 2 }))
+
+    const changed = await visit({ groups })
+    expect(changed.has('statistics')).toBe(false)
+    expect(localStorage.getItem('visits')).toBe('1')
+    expect(changed.issues()).toEqual([])
+
+    changed.rejectOptional()
+    expect(localStorage.getItem('visits')).toBeNull()
+  })
+
+  it('reports what it deletes when the page opens', async () => {
+    localStorage.setItem('visits', '1')
+    const consent = await visit()
+
+    expect(localStorage.getItem('visits')).toBeNull()
+    expect(consent.issues()).toEqual([
+      { name: 'visits', storage: 'localStorage', reason: 'without-consent' },
+    ])
+  })
+
+  it('also deletes secure and partitioned cookies', () => {
+    const written: string[] = []
+    const fake = {
+      location: { hostname: 'example.com', pathname: '/', protocol: 'https:' },
+      set cookie(text: string) {
+        written.push(text)
+      },
+    }
+    browserStorage(fake as unknown as Document).cookie.remove('__Host-a')
+
+    expect(written).toContain('__Host-a=; max-age=0; path=/; secure')
+    expect(written).toContain(
+      '__Host-a=; max-age=0; path=/; secure; partitioned',
+    )
   })
 })

@@ -3,7 +3,7 @@ import {
   type StoryObj,
   moduleMetadata,
 } from '@storybook/angular-vite'
-import { expect, userEvent, within } from 'storybook/test'
+import { expect, fn, userEvent, within } from 'storybook/test'
 import { PHOTO } from '../.storybook/photo'
 import { HnLinkbox, HnLinkboxHeading, HnLinkboxLink } from './linkbox'
 
@@ -44,6 +44,11 @@ export const Default: Story = {
     await userEvent.tab()
     await expect(link).toHaveFocus()
     await expect(getComputedStyle(link, '::after').outlineStyle).toBe('solid')
+    // The link would load another page in the test.
+    const pressed = fn((event: Event) => event.preventDefault())
+    link.addEventListener('click', pressed, { once: true })
+    await userEvent.keyboard('{Enter}')
+    await expect(pressed).toHaveBeenCalledTimes(1)
   },
 }
 

@@ -4,7 +4,7 @@
  *   .hn-cookie-banner-panel     at the bottom of the window; scrolls when it is too high
  *   .hn-cookie-banner-content   inside it
  *   .hn-cookie-banner-heading   takes focus when people open the banner again
- *   .hn-cookie-banner-toggle    a <button aria-expanded> that shows the groups
+ *   .hn-cookie-banner-trigger   a <button aria-expanded> that shows the groups
  *   .hn-cookie-settings         the same things as a part of the page
  *   .hn-cookie-text             paragraphs
  *   .hn-cookie-groups           a <ul>; every <li> is a group
@@ -13,7 +13,7 @@
  *   .hn-cookie-actions          holds the buttons
  *
  * Accepting and refusing have to look the same, so there are no custom properties for the
- * buttons. The icon is Lucide chevron-down.
+ * buttons. Apps can set --hn-cookie-consent-text-width. The icon is Lucide chevron-down.
  */
 @layer hieno {
   .hn-cookie-banner,
@@ -71,7 +71,7 @@
     margin-block: 0 var(--hn-spacing-inline-gap);
   }
 
-  .hn-cookie-banner-toggle {
+  .hn-cookie-banner-trigger {
     align-items: center;
     appearance: none;
     background-color: transparent;
@@ -90,16 +90,16 @@
     text-underline-offset: 0.15em;
   }
 
-  .hn-cookie-banner-toggle:hover {
+  .hn-cookie-banner-trigger:hover {
     text-decoration-thickness: var(--hn-link-underline-width-hover);
   }
 
-  .hn-cookie-banner-toggle:focus-visible {
+  .hn-cookie-banner-trigger:focus-visible {
     outline: var(--hn-focus-width) solid var(--hn-color-focus);
     outline-offset: 0;
   }
 
-  .hn-cookie-banner-toggle::after {
+  .hn-cookie-banner-trigger::after {
     background-color: currentcolor;
     block-size: var(--hn-control-icon-size);
     content: '';
@@ -108,7 +108,7 @@
       center / contain no-repeat;
   }
 
-  .hn-cookie-banner-toggle[aria-expanded='true']::after {
+  .hn-cookie-banner-trigger[aria-expanded='true']::after {
     scale: 1 -1;
   }
 
@@ -170,7 +170,7 @@
   }
 
   @media (forced-colors: active) {
-    .hn-cookie-banner-toggle::after {
+    .hn-cookie-banner-trigger::after {
       background-color: ButtonText;
     }
   }

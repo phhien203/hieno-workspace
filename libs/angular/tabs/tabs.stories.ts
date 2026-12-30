@@ -47,6 +47,10 @@ export const Default: Story = {
     await expect(canvas.getAllByRole('tabpanel')).toHaveLength(1)
     await userEvent.keyboard('{End}')
     await expect(tab('Afternoon club')).toHaveFocus()
+    await userEvent.keyboard('{ArrowLeft}')
+    await expect(tab('School')).toHaveFocus()
+    await userEvent.keyboard('{Home}')
+    await expect(tab('Daycare')).toHaveFocus()
     await userEvent.tab()
     await expect(canvas.getByRole('tabpanel')).toHaveFocus()
   },

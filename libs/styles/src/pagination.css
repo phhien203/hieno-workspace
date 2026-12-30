@@ -144,6 +144,7 @@
       padding-inline: 0;
     }
 
+    /* The same as visually-hidden.css, which cannot depend on the space. */
     .hn-pagination-step-label {
       block-size: 1px;
       clip-path: inset(50%);

@@ -148,6 +148,27 @@ describe('HnPagination', () => {
     expect(app.page()).toBe(2)
   })
 
+  it('shows the last page when there are fewer pages than before', async () => {
+    const { app, fixture, named, step } = await setup(10, 3)
+    expect(named('Page 3').getAttribute('aria-current')).toBe('page')
+    expect(step('previous').getAttribute('aria-disabled')).toBeNull()
+
+    step('previous').click()
+    await fixture.whenStable()
+    expect(app.page()).toBe(2)
+  })
+
+  it.each([
+    [-1, '1 … 5 … 9'],
+    [1.5, '1 … 4 5 6 … 9'],
+  ])('shows whole pages with %d siblings', async (count, expected) => {
+    const { app, fixture, items } = await setup(5)
+    app.siblingCount.set(count)
+    await fixture.whenStable()
+
+    expect(items()).toBe(expected)
+  })
+
   it('shows nothing without pages', async () => {
     const { query } = await setup(1, 0)
 

@@ -38,7 +38,7 @@ let nextId = 0
         <div class="hn-header-actions"><ng-content /></div>
         @if (navigation()) {
           <button
-            class="hn-header-action hn-header-toggle"
+            class="hn-header-action hn-header-trigger"
             type="button"
             [attr.aria-controls]="navigationId"
             [attr.aria-expanded]="isNavigationOpen()"

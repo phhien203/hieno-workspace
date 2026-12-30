@@ -39,7 +39,7 @@ Every part is your own element with a directive, and every part is optional.
 
 ## Logo
 
-Use an `<img>` or an `<svg>`. It gets its height from `--hn-header-logo-size`. If the name of the site is next to it, the logo is decorative: use `alt=""` or `aria-hidden="true"`.
+Use an `<img>` or an `<svg>`. It gets its height from `--hn-header-logo-size`, or `--hn-header-logo-size-wide` from 992 pixels. If the name of the site is next to it, the logo is decorative: use `alt=""` or `aria-hidden="true"`.
 
 ## Link to the content
 
@@ -91,7 +91,7 @@ Replace them for the whole app with `hnProvideHeaderTexts`. `aria-label` replace
 - **Menus:** they are buttons that show a list, not an ARIA `menu`, because people expect to use `Tab` for links. They open with a press, never with the pointer alone.
 - **Closing:** a menu closes when people press outside it, or move focus out of it.
 - **Languages:** give each one a `lang`, so that screen readers say its name correctly. Write the name in the language itself.
-- **Target size:** actions, languages and links are at least 44 pixels high.
+- **Target size:** actions, languages and links are at least 44 pixels high, and links in the universal bar 24.
 - **Forced colours:** the icons use system colours.
 - **Motion:** there are no transitions or animations.
 
@@ -101,13 +101,14 @@ The automatic checks do not replace a test with a screen reader.
 
 Set these custom properties on a header or on any element around it:
 
-| Custom property               | Changes                  |
-| ----------------------------- | ------------------------ |
-| `--hn-header-background`      | Background               |
-| `--hn-header-color`           | Colour of the text       |
-| `--hn-header-indicator-color` | Line of the current page |
-| `--hn-header-logo-size`       | Height of the logo       |
-| `--hn-header-max-width`       | Widest content           |
+| Custom property               | Changes                            |
+| ----------------------------- | ---------------------------------- |
+| `--hn-header-background`      | Background                         |
+| `--hn-header-color`           | Colour of the text                 |
+| `--hn-header-indicator-color` | Line of the current page           |
+| `--hn-header-logo-size`       | Height of the logo                 |
+| `--hn-header-logo-size-wide`  | Height of the logo from 992 pixels |
+| `--hn-header-max-width`       | Widest content                     |
 
 Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
 
@@ -120,7 +121,7 @@ Compared with Header in `hds-react` 6.0.10. The sizes, the spacing and the use o
 | The logo of the city                                          | Your own logo                                     | Hieno is not the design system of a city               |
 | `languages`, `onDidChangeLanguage` and a context              | Your own links or buttons                         | The app or its router knows the language               |
 | The first languages are buttons, and the others are in a menu | A row, or `hn-header-menu` when there are many    | The app decides                                        |
-| Login buttons, user menu and session                          | `hn-header-action` and `hn-header-menu`           | Login depends on the app                               |
+| Login buttons, user menu and session                          | `hnHeaderAction` and `hn-header-menu`             | Login depends on the app                               |
 | A link with a separate button for its submenu                 | One button. Put the page itself first in the list | There is one thing to press                            |
 | On a small screen, one level at a time slides in              | All levels in one list                            | People see where they are, and there are no animations |
 | The universal bar moves into the menu on a small screen       | It stays above the header                         | The page is the same on every screen                   |

@@ -145,6 +145,11 @@ export const Default: Story = {
       expect(canvas.queryByRole('link', { name: 'Settings' })).toBeNull(),
     )
     await expect(account).toHaveFocus()
+    await userEvent.keyboard(' ')
+    await expect(
+      await canvas.findByRole('link', { name: 'Settings' }),
+    ).toBeVisible()
+    await userEvent.keyboard('{Escape}')
   },
 }
 
@@ -392,7 +397,9 @@ export const SkipLink: Story = {
     await expect(link).toHaveFocus()
     await userEvent.keyboard('{Enter}')
     await expect(canvas.getByRole('main')).toHaveFocus()
-    link.focus()
+    await userEvent.tab({ shift: true })
+    await userEvent.tab({ shift: true })
+    await expect(link).toHaveFocus()
   },
 }
 

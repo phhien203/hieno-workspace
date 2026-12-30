@@ -175,6 +175,15 @@ describe('HnCookieBanner', () => {
     expect(consent.accepted()).toEqual([])
   })
 
+  it('keeps focus in the page when nothing opened it', async () => {
+    const { button, fixture, host } = await setup()
+    button('Accept all cookies').focus()
+    button('Accept all cookies').click()
+    await fixture.whenStable()
+
+    expect(document.activeElement).toBe(host.querySelector('[role=status]'))
+  })
+
   it('stays away when people chose before, and on the settings page', async () => {
     const { banner, consent, fixture } = await setup()
     fixture.componentInstance.isSettingsPage.set(true)
@@ -222,5 +231,32 @@ describe('HnCookieSettings', () => {
     await press('Accept only necessary cookies')
     expect(checkbox('Chat').checked).toBe(false)
     expect(button('Accept all cookies')).toBeDefined()
+  })
+
+  it('takes focus instead of the banner, which does not open later', async () => {
+    const { banner, checkbox, consent, fixture } = await setup({}, true)
+    consent.rejectOptional()
+    consent.openBanner()
+    expect(document.activeElement).toBe(checkbox('Statistics'))
+
+    fixture.componentInstance.isSettingsPage.set(false)
+    await fixture.whenStable()
+    expect(banner()).toBeNull()
+  })
+
+  it('keeps choices that are not saved when people come back to the page', async () => {
+    const { button, checkbox, consent, fixture } = await setup({}, true)
+    consent.rejectOptional()
+    await fixture.whenStable()
+    checkbox('Statistics').click()
+    await fixture.whenStable()
+    document.dispatchEvent(new Event('visibilitychange'))
+    await fixture.whenStable()
+    expect(checkbox('Statistics').checked).toBe(true)
+
+    // The accepted groups are the same as before, but the checkboxes are not.
+    button('Accept only necessary cookies').click()
+    await fixture.whenStable()
+    expect(checkbox('Statistics').checked).toBe(false)
   })
 })

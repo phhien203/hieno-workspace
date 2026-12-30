@@ -76,6 +76,7 @@ test('a side navigation opens over the content on a small screen', async ({
   await expect(toggle).toBeFocused()
 
   await toggle.click()
+  await expect(link).toBeVisible()
   await page.mouse.click(310, 630)
   await expect(link).toBeHidden()
 })
@@ -143,6 +144,18 @@ test('the navigation of a header opens with a button on a small screen', async (
   await page.keyboard.press('Escape')
   await expect(link).toBeHidden()
   await expect(toggle).toBeFocused()
+})
+
+test('the menus of a header stay on a small screen', async ({ page }) => {
+  await page.setViewportSize(isWide)
+  await openStory(page, 'components-header--open-menu')
+  await page.setViewportSize(isSmall)
+  const panel = page.locator('.hn-header-panel:not([hidden])')
+  await expect(panel).toBeVisible()
+  const { x = -1, width = 0 } = (await panel.boundingBox()) ?? {}
+
+  expect(x).toBeGreaterThanOrEqual(0)
+  expect(x + width).toBeLessThanOrEqual(isSmall.width)
 })
 
 test('a menu closes when focus or the pointer goes somewhere else', async ({

@@ -13,7 +13,7 @@ import {
   viewChild,
   viewChildren,
 } from '@angular/core'
-import { HnScrollable } from '@hieno/angular/shared'
+import { HnScrollButtons, HnScrollable } from '@hieno/angular/shared'
 import { HN_STEPPER_TEXTS, type HnStepperTexts } from './stepper-texts'
 
 /** How far people are with a step. They cannot open a disabled step. */
@@ -38,7 +38,7 @@ export type HnStepperSize = 'small' | 'medium'
  */
 @Component({
   selector: 'hn-stepper',
-  imports: [HnScrollable],
+  imports: [HnScrollButtons, HnScrollable],
   template: `
     <div class="hn-stepper-bar">
       <div
@@ -71,27 +71,7 @@ export type HnStepperSize = 'small' | 'medium'
           }
         </ol>
       </div>
-      <!-- Only for a pointer. The keyboard and screen readers go through the steps. -->
-      @if (area.hasMoreBefore()) {
-        <button
-          class="hn-scroll-button"
-          type="button"
-          aria-hidden="true"
-          data-side="start"
-          tabindex="-1"
-          (click)="area.scrollPage(-1)"
-        ></button>
-      }
-      @if (area.hasMoreAfter()) {
-        <button
-          class="hn-scroll-button"
-          type="button"
-          aria-hidden="true"
-          data-side="end"
-          tabindex="-1"
-          (click)="area.scrollPage(1)"
-        ></button>
-      }
+      <hn-scroll-buttons [area]="area" />
     </div>
     @if (heading() && steps()[selected()]; as step) {
       <div
@@ -108,9 +88,6 @@ export type HnStepperSize = 'small' | 'medium'
   styles: [
     `
       @import '@hieno/tokens/tokens.css';
-    `,
-    `
-      @import '@hieno/styles/scroll-button.css';
     `,
     `
       @import '@hieno/styles/stepper.css';

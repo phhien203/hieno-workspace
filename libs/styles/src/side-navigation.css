@@ -1,10 +1,11 @@
 /*
  * Contract:
  *   .hn-side-navigation           holds the next two
- *   .hn-side-navigation-toggle    a <button>, only on a small screen
+ *   .hn-side-navigation-trigger   a <button>, only on a small screen
  *     [aria-expanded]             "true" while people see the navigation there
  *   .hn-side-navigation-content   a <nav> with a <ul>, or several with a line between them
- *     [data-open]                 people see it on a small screen
+ *     [data-open]                 people see it on a small screen. It closes when they go somewhere
+ *                                 else, as long as its position is absolute
  *   .hn-side-navigation-link      an <a href>, or the <button> of a group
  *     [aria-current="page"]       the page that is open
  *     [aria-expanded]             a group
@@ -54,7 +55,7 @@
   }
 
   .hn-side-navigation-link,
-  .hn-side-navigation-toggle {
+  .hn-side-navigation-trigger {
     align-items: center;
     appearance: none;
     background-color: transparent;
@@ -118,7 +119,7 @@
 
   /* Inside, because the links touch each other. */
   .hn-side-navigation-link:focus-visible,
-  .hn-side-navigation-toggle:focus-visible {
+  .hn-side-navigation-trigger:focus-visible {
     outline: var(--hn-focus-width) solid var(--hn-color-focus);
     outline-offset: calc(-1 * var(--hn-focus-width));
   }
@@ -140,7 +141,7 @@
   }
 
   .hn-side-navigation-link[aria-expanded]::after,
-  .hn-side-navigation-toggle::after,
+  .hn-side-navigation-trigger::after,
   .hn-side-navigation-link[data-external]::after {
     background-color: currentcolor;
     block-size: var(--hn-control-icon-size);
@@ -158,15 +159,15 @@
   }
 
   .hn-side-navigation-link[aria-expanded='true']::after,
-  .hn-side-navigation-toggle[aria-expanded='true']::after {
+  .hn-side-navigation-trigger[aria-expanded='true']::after {
     scale: 1 -1;
   }
 
-  .hn-side-navigation-toggle {
+  .hn-side-navigation-trigger {
     border: var(--hn-control-border-width) solid var(--hn-color-text);
   }
 
-  .hn-side-navigation-toggle:hover {
+  .hn-side-navigation-trigger:hover {
     background-color: var(--_active);
   }
 
@@ -195,7 +196,7 @@
   }
 
   @media (min-width: 768px) {
-    .hn-side-navigation-toggle {
+    .hn-side-navigation-trigger {
       display: none;
     }
   }
@@ -210,7 +211,7 @@
     }
 
     .hn-side-navigation-link::after,
-    .hn-side-navigation-toggle::after {
+    .hn-side-navigation-trigger::after {
       background-color: ButtonText;
     }
   }

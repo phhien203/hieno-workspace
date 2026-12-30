@@ -126,7 +126,8 @@ test('the navigation components work after hydration', async ({
   await page.keyboard.press('Enter')
   await expect(page.getByRole('main')).toBeFocused()
 
-  await page.getByRole('button', { name: 'Back to top' }).click()
+  await page.getByRole('button', { name: 'Back to top' }).focus()
+  await page.keyboard.press('Enter')
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(0)
   await page.keyboard.press('Tab')
   await expect(

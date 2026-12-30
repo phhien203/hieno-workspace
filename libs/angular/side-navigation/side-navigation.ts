@@ -23,7 +23,7 @@ let nextId = 0
   template: `
     <div [hnDisclosurePanel]="id" [(hnDisclosure)]="isOpen">
       <button
-        class="hn-side-navigation-toggle"
+        class="hn-side-navigation-trigger"
         type="button"
         [attr.aria-controls]="id"
         [attr.aria-expanded]="isOpen()"

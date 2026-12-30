@@ -5,6 +5,7 @@ import {
   InjectionToken,
   NgZone,
   type Provider,
+  type Signal,
   afterNextRender,
   computed,
   inject,
@@ -150,6 +151,9 @@ function matches(item: HnCookieItem, name: string): boolean {
   return new RegExp(`^${parts.join('.*')}$`, 's').test(name)
 }
 
+const isSameList = (a: readonly string[], b: readonly string[]) =>
+  a.length === b.length && a.every((item, index) => item === b[index])
+
 /**
  * Knows what people accepted. Ask `has()` before you load something that is not necessary.
  *
@@ -198,10 +202,12 @@ export class HnCookieConsent {
   })
 
   /** The ids of the optional groups that people accepted. */
-  readonly accepted = computed(() =>
-    this.optionalGroups()
-      .map(({ id }) => id)
-      .filter((id) => this.answers().get(id)),
+  readonly accepted = computed(
+    () =>
+      this.optionalGroups()
+        .map(({ id }) => id)
+        .filter((id) => this.answers().get(id)),
+    { equal: isSameList },
   )
 
   /** Whether people have not answered about every optional group. */
@@ -210,7 +216,11 @@ export class HnCookieConsent {
   )
 
   private readonly isReopened = signal(false)
-  private readonly settingsPages = signal(0)
+  private readonly settingsPages = signal<readonly HTMLElement[]>([])
+  private readonly permissions = new Map<string, Signal<boolean>>()
+
+  /** Whether the browser kept the last choice. People can block all cookies. */
+  private isStored = true
 
   /** @internal Whether people asked for the banner. */
   readonly wantsBanner = this.isReopened.asReadonly()
@@ -219,7 +229,7 @@ export class HnCookieConsent {
   readonly isBannerOpen = computed(
     () =>
       this.isReady() &&
-      this.settingsPages() === 0 &&
+      this.settingsPages().length === 0 &&
       (this.needsChoice() || this.isReopened()),
   )
 
@@ -255,10 +265,17 @@ export class HnCookieConsent {
    * `effect` runs again when people change their choice.
    */
   has(groupId: string): boolean {
-    const isRequired = this.groups().some(
-      ({ id, required }) => required && id === groupId,
-    )
-    return isRequired || this.accepted().includes(groupId)
+    // One signal for each group, so that a choice about another one changes nothing here.
+    let permission = this.permissions.get(groupId)
+    if (!permission) {
+      permission = computed(
+        () =>
+          this.accepted().includes(groupId) ||
+          this.groups().some(({ id, required }) => required && id === groupId),
+      )
+      this.permissions.set(groupId, permission)
+    }
+    return permission()
   }
 
   /** Accepts every group. */
@@ -296,21 +313,34 @@ export class HnCookieConsent {
       ...(this.document.location.protocol === 'https:' ? ['secure'] : []),
     ].join('; ')
 
+    this.isStored = this.readRecord()?.id === record.id
     this.saved.set(record)
     this.isReopened.set(false)
     this.clean()
   }
 
-  /** Opens the banner, so that people can change their choice. */
+  /**
+   * Opens the banner, so that people can change their choice. When the settings are on the
+   * page, focus moves to them instead.
+   */
   openBanner() {
-    this.isReopened.set(true)
+    const settings = this.settingsPages().at(-1)
+    if (settings) {
+      settings.querySelector<HTMLElement>('input, .hn-button')?.focus()
+    } else {
+      this.isReopened.set(true)
+    }
   }
 
   /** @internal The banner stays away while the settings are on the page. */
-  registerSettings(destroyRef: DestroyRef) {
+  registerSettings(settings: HTMLElement, destroyRef: DestroyRef) {
     this.isReopened.set(false)
-    this.settingsPages.update((count) => count + 1)
-    destroyRef.onDestroy(() => this.settingsPages.update((count) => count - 1))
+    this.settingsPages.update((pages) => [...pages, settings])
+    destroyRef.onDestroy(() =>
+      this.settingsPages.update((pages) =>
+        pages.filter((page) => page !== settings),
+      ),
+    )
   }
 
   private optionalGroups(): HnCookieGroup[] {
@@ -318,10 +348,23 @@ export class HnCookieConsent {
   }
 
   private load() {
-    const text = readCookie(this.document, this.cookieName)
-    this.saved.set(parseRecord(text))
+    this.clean(
+      this.config.monitor === false ? undefined : (this.config.monitor ?? {}),
+    )
     this.hasLoaded.set(true)
-    this.clean()
+  }
+
+  private readRecord(): HnCookieRecord | null {
+    return parseRecord(readCookie(this.document, this.cookieName))
+  }
+
+  /** Takes over a choice from another window, which can be visible at the same time. */
+  private synchronize() {
+    const record = this.readRecord()
+    if (!record && !this.isStored) return
+
+    this.isStored = true
+    if (record?.id !== this.saved()?.id) this.saved.set(record)
   }
 
   /**
@@ -329,6 +372,7 @@ export class HnCookieConsent {
    * page, so the monitor also does this, and reports what it finds.
    */
   private clean(monitor?: HnCookieMonitor) {
+    this.synchronize()
     const storages = Object.entries(browserStorage(this.document))
     for (const [kind, storage] of storages) {
       const check = (names: string[]) => {
@@ -359,7 +403,16 @@ export class HnCookieConsent {
       items.some((item) => item.storage === storage && matches(item, name)),
     )
     if (owners.length === 0) return 'unknown'
-    return owners.some(({ id }) => this.has(id)) ? null : 'without-consent'
+    const isAllowed = owners.some(
+      ({ id }) => this.has(id) || this.isPending(id),
+    )
+    return isAllowed ? null : 'without-consent'
+  }
+
+  /** Whether people accepted a group before it changed, and have not answered again. */
+  private isPending(groupId: string): boolean {
+    const answer = this.saved()?.groups.find(({ id }) => id === groupId)
+    return answer?.accepted === true && !this.answers().has(groupId)
   }
 
   private report(issue: HnCookieIssue) {

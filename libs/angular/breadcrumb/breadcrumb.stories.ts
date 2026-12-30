@@ -3,7 +3,7 @@ import {
   type StoryObj,
   moduleMetadata,
 } from '@storybook/angular-vite'
-import { expect, userEvent, within } from 'storybook/test'
+import { expect, fn, userEvent, within } from 'storybook/test'
 import { HnBreadcrumb } from './breadcrumb'
 
 const meta: Meta<HnBreadcrumb> = {
@@ -40,6 +40,11 @@ export const Default: Story = {
     const link = canvas.getByRole('link', { name: 'Front page' })
     await expect(link).toHaveFocus()
     await expect(link).toHaveStyle({ outlineStyle: 'solid' })
+    // The link would load another page in the test.
+    const pressed = fn((event: Event) => event.preventDefault())
+    link.addEventListener('click', pressed, { once: true })
+    await userEvent.keyboard('{Enter}')
+    await expect(pressed).toHaveBeenCalledTimes(1)
   },
 }
 

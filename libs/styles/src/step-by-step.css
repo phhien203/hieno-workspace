@@ -103,7 +103,7 @@
   @media (max-width: 575.98px) {
     ol.hn-step-by-step {
       --_start: var(--hn-step-by-step-bullet-padding-start);
-      --_marker: var(--hn-stepper-size);
+      --_marker: var(--hn-step-by-step-small-marker-size);
     }
 
     ol.hn-step-by-step > li::before {

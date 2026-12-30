@@ -90,6 +90,7 @@
   .hn-footer-link,
   .hn-footer-group-heading a {
     color: inherit;
+    display: inline-block;
     text-decoration: none;
     text-underline-offset: 0.15em;
   }
@@ -172,6 +173,7 @@
   }
 
   .hn-footer-base .hn-footer-link {
+    line-height: var(--hn-link-min-size);
     text-decoration: underline;
   }
 

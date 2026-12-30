@@ -4,7 +4,9 @@ import {
   Component,
   DestroyRef,
   ElementRef,
+  Injector,
   ViewEncapsulation,
+  afterNextRender,
   afterRenderEffect,
   computed,
   inject,
@@ -67,7 +69,7 @@ function introduction() {
             <ng-content />
           </div>
           <button
-            class="hn-cookie-banner-toggle"
+            class="hn-cookie-banner-trigger"
             type="button"
             [attr.aria-controls]="id + '-groups'"
             [attr.aria-expanded]="isChoosing()"
@@ -82,10 +84,18 @@ function introduction() {
           </div>
           <!-- The law wants accepting and refusing to look the same. See ADR 0010. -->
           <div class="hn-cookie-actions">
-            <button hnButton type="button" (click)="choose(allIds())">
+            <button
+              hnButton
+              type="button"
+              (click)="consent.acceptAll(); close()"
+            >
               {{ texts().acceptAll }}
             </button>
-            <button hnButton type="button" (click)="choose([])">
+            <button
+              hnButton
+              type="button"
+              (click)="consent.rejectOptional(); close()"
+            >
               {{ texts().rejectOptional }}
             </button>
             @if (isChoosing()) {
@@ -93,7 +103,7 @@ function introduction() {
                 hnButton
                 type="button"
                 variant="secondary"
-                (click)="choose(selection())"
+                (click)="consent.save(selection()); close()"
               >
                 {{ texts().acceptSelected }}
               </button>
@@ -102,7 +112,7 @@ function introduction() {
         </div>
       </div>
     }
-    <span class="hn-visually-hidden" role="status">{{
+    <span #status class="hn-visually-hidden" role="status" tabindex="-1">{{
       hasSaved() && !consent.isBannerOpen() ? texts().saved : ''
     }}</span>
   `,
@@ -130,6 +140,9 @@ export class HnCookieBanner {
 
   private readonly panel = viewChild<ElementRef<HTMLElement>>('panel')
   private readonly heading = viewChild<ElementRef<HTMLElement>>('heading')
+  private readonly status =
+    viewChild.required<ElementRef<HTMLElement>>('status')
+  private readonly injector = inject(Injector)
   private opener: HTMLElement | null = null
 
   protected readonly hasSaved = signal(false)
@@ -138,15 +151,13 @@ export class HnCookieBanner {
     computation: () => false,
   })
   protected readonly selection = linkedSignal({
-    source: () => [this.consent.isBannerOpen(), this.consent.accepted()],
+    source: () => [
+      this.consent.isBannerOpen(),
+      this.consent.accepted(),
+      this.consent.record(),
+    ],
     computation: () => this.consent.accepted(),
   })
-  protected readonly allIds = computed(() =>
-    this.consent
-      .groups()
-      .filter(({ required }) => !required)
-      .map(({ id }) => id),
-  )
 
   constructor() {
     // People who press a link to the banner should land in it. Others are not interrupted.
@@ -177,11 +188,20 @@ export class HnCookieBanner {
     })
   }
 
-  protected choose(groupIds: readonly string[]) {
+  protected close() {
     this.hasSaved.set(true)
-    this.consent.save(groupIds)
-    this.opener?.focus()
+    const { opener } = this
     this.opener = null
+    // The button in the banner is gone then, and the opener can be too.
+    afterNextRender(
+      () => {
+        const target = opener?.isConnected
+          ? opener
+          : this.status().nativeElement
+        target.focus({ preventScroll: true })
+      },
+      { injector: this.injector },
+    )
   }
 }
 
@@ -205,18 +225,27 @@ export class HnCookieBanner {
       [(selection)]="selection"
     />
     <div class="hn-cookie-actions">
-      <button hnButton type="button" (click)="save(selection())">
+      <button
+        hnButton
+        type="button"
+        (click)="consent.save(selection(), 'settings'); hasSaved.set(true)"
+      >
         {{ texts().acceptSelected }}
       </button>
       <button
         hnButton
         type="button"
         variant="secondary"
-        (click)="save(allIds())"
+        (click)="consent.acceptAll('settings'); hasSaved.set(true)"
       >
         {{ texts().acceptAll }}
       </button>
-      <button hnButton type="button" variant="secondary" (click)="save([])">
+      <button
+        hnButton
+        type="button"
+        variant="secondary"
+        (click)="consent.rejectOptional('settings'); hasSaved.set(true)"
+      >
         {{ texts().rejectOptional }}
       </button>
     </div>
@@ -242,7 +271,7 @@ export class HnCookieBanner {
   host: { class: 'hn-cookie-settings' },
 })
 export class HnCookieSettings {
-  private readonly consent = inject(HnCookieConsent)
+  protected readonly consent = inject(HnCookieConsent)
   protected readonly texts = inject(HN_COOKIE_CONSENT_TEXTS)
   protected readonly introduction = introduction()
 
@@ -252,15 +281,11 @@ export class HnCookieSettings {
   })
 
   protected readonly hasSaved = signal(false)
-  protected readonly selection = linkedSignal<readonly string[]>(() =>
-    this.consent.accepted(),
-  )
-  protected readonly allIds = computed(() =>
-    this.consent
-      .groups()
-      .filter(({ required }) => !required)
-      .map(({ id }) => id),
-  )
+  // Also after a choice of the same groups, because people changed the checkboxes before it.
+  protected readonly selection = linkedSignal({
+    source: () => [this.consent.accepted(), this.consent.record()],
+    computation: () => this.consent.accepted(),
+  })
   protected readonly status = computed(() => {
     // The server does not know it.
     if (!this.consent.isReady()) return ''
@@ -271,12 +296,9 @@ export class HnCookieSettings {
   })
 
   constructor() {
-    this.consent.registerSettings(inject(DestroyRef))
-  }
-
-  protected save(groupIds: readonly string[]) {
-    this.consent.save(groupIds, 'settings')
-    this.selection.set(groupIds)
-    this.hasSaved.set(true)
+    this.consent.registerSettings(
+      inject<ElementRef<HTMLElement>>(ElementRef).nativeElement,
+      inject(DestroyRef),
+    )
   }
 }

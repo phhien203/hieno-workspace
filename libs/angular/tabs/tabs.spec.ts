@@ -123,5 +123,7 @@ describe('HnTabs', () => {
 
     panel?.dispatchEvent(new Event('beforematch', { bubbles: true }))
     expect(app.active()).toBe('school')
+    // People cannot open this one, so the browser should not either.
+    expect(host.querySelectorAll('hn-tab')[1]?.getAttribute('hidden')).toBe('')
   })
 })

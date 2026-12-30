@@ -81,7 +81,7 @@ Put a link or button on every page that calls `openBanner()`, or a link to a pag
 
 ## Follow the choice
 
-Load nothing that needs consent before `has()` is true. It is a signal, and always `false` on the server.
+Load nothing that needs consent before `has()` is true. It is a signal. On the server, it is `false` for every group that people can refuse.
 
 ```ts
 export class Player {
@@ -99,14 +99,17 @@ export class Player {
 }
 ```
 
-- When people take back their consent, the component deletes what is in the group. A script that is already running can write it again, so load the page again if you cannot stop the script.
+- The component deletes what is in a group that people refuse. On a first visit, it also deletes what an older version of the site stored without asking. After you change a group, it keeps the data until people answer again, but `has()` is `false`. A script that is already running can write it again, so load the page again if you cannot stop the script.
 - The component asks again when you add, rename or remove an item, or change the `version` of a group. Change `version` when the purpose or a provider changes. A translation does not ask again.
+- `acceptAll()`, `rejectOptional()` and `save()` are for buttons of your own.
 - `record()` is the proof of the choice. Send it to your server in an `effect` if you have to keep it.
 - `issues()` lists storage that should not be there: `unknown` is in no group, and `without-consent` belongs to a group that people refused. Use it to find what is missing in your list.
+- `monitor.removeUnknown` also deletes what is in no group. A login that you forgot to list is then gone too, so check `issues()` first.
 
 ## Limits
 
 - A script cannot see or delete `HttpOnly` cookies, or what another site stored in its own context. Delete those on the server.
+- A cookie with a longer path than the page stays.
 - For databases and caches, a browser that does not list them hides them from the monitor.
 - Safari deletes cookies that a script wrote after 7 days without a visit, so people see the banner again.
 
@@ -122,7 +125,7 @@ export class Player {
 ## Accessibility
 
 - **Keyboard:** the banner is the first thing that `Tab` reaches. It does not trap focus, and `Escape` does nothing, because closing it would not be a choice.
-- **Screen readers:** the banner is a region with a name. It does not take focus when a page opens. When people open it themselves, focus moves to its heading, and back to the button after a choice.
+- **Screen readers:** the banner is a region with a name. It does not take focus when a page opens. When people open it themselves, focus moves to its heading, and back to the button after a choice. If there is no such button, it moves to the message that the choice is saved. On a page with the settings, `openBanner()` moves focus to them instead.
 - **Announcement:** after a choice, screen readers hear that it is saved.
 - **Space:** while the banner is open, the page has more space at the end, so the banner hides nothing for good. It takes at most 80% of the window, and scrolls.
 - **Equal buttons:** accepting everything and refusing everything look the same and are next to each other. Do not change one of them.
@@ -135,7 +138,7 @@ The automatic checks do not replace a test with a screen reader.
 
 ## Overrides
 
-Set these custom properties on any element around the banner or on any element around it:
+Set these custom properties on the banner, the settings or any element around them:
 
 | Custom property                  | Changes     |
 | -------------------------------- | ----------- |

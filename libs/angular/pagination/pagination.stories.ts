@@ -85,6 +85,20 @@ export const LastPage: Story = {
   }),
 }
 
+/** The app can leave out the buttons at the ends. */
+export const OnlyPages: Story = {
+  render: () => ({
+    props: { page: 2 },
+    template: `<hn-pagination hidePrevious hideNext [pageCount]="5" [(page)]="page" />`,
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    await expect(canvas.queryByRole('button', { name: 'Previous' })).toBeNull()
+    await expect(canvas.queryByRole('button', { name: 'Next' })).toBeNull()
+    await expect(canvas.getAllByRole('button')).toHaveLength(5)
+  },
+}
+
 export const Hover: Story = {
   parameters: { pseudo: { hover: true } },
   render: () => ({

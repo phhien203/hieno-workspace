@@ -49,7 +49,7 @@ function visibleItems(page: number, count: number, siblings: number): Item[] {
         @if (!hidePrevious()) {
           <ng-container
             [ngTemplateOutlet]="step"
-            [ngTemplateOutletContext]="{ name: 'previous', to: page() - 1 }"
+            [ngTemplateOutletContext]="{ name: 'previous', to: current() - 1 }"
           />
         }
         <ul class="hn-pagination-pages">
@@ -60,7 +60,7 @@ function visibleItems(page: number, count: number, siblings: number): Item[] {
               } @else if (pageHref(); as href) {
                 <a
                   class="hn-pagination-page"
-                  [attr.aria-current]="item === page() ? 'page' : null"
+                  [attr.aria-current]="item === current() ? 'page' : null"
                   [attr.aria-label]="allTexts().page(item)"
                   [attr.href]="href(item)"
                   (click)="follow($event, item)"
@@ -70,7 +70,7 @@ function visibleItems(page: number, count: number, siblings: number): Item[] {
                 <button
                   class="hn-pagination-page"
                   type="button"
-                  [attr.aria-current]="item === page() ? 'page' : null"
+                  [attr.aria-current]="item === current() ? 'page' : null"
                   [attr.aria-label]="allTexts().page(item)"
                   (click)="goTo(item)"
                 >
@@ -83,7 +83,7 @@ function visibleItems(page: number, count: number, siblings: number): Item[] {
         @if (!hideNext()) {
           <ng-container
             [ngTemplateOutlet]="step"
-            [ngTemplateOutletContext]="{ name: 'next', to: page() + 1 }"
+            [ngTemplateOutletContext]="{ name: 'next', to: current() + 1 }"
           />
         }
       </nav>
@@ -155,7 +155,8 @@ export class HnPagination {
 
   /** How many pages to show on each side of the current one. */
   readonly siblingCount = input(1, {
-    transform: (count: unknown) => numberAttribute(count, 1),
+    transform: (count: unknown) =>
+      Math.max(0, Math.trunc(numberAttribute(count, 1))),
   })
 
   /** Whether to leave out the button for the previous page. */
@@ -174,13 +175,17 @@ export class HnPagination {
     ...this.sharedTexts(),
     ...this.texts(),
   }))
+  /** A list can get shorter while `page` stays the same. */
+  protected readonly current = computed(() =>
+    Math.max(1, Math.min(this.page(), this.pageCount())),
+  )
   protected readonly items = computed(() =>
-    visibleItems(this.page(), this.pageCount(), this.siblingCount()),
+    visibleItems(this.current(), this.pageCount(), this.siblingCount()),
   )
 
   private readonly hasChanged = signal(false)
   protected readonly status = computed(() =>
-    this.hasChanged() ? this.allTexts().opened(this.page()) : '',
+    this.hasChanged() ? this.allTexts().opened(this.current()) : '',
   )
 
   protected isPage(page: number): boolean {

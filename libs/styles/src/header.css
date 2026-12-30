@@ -10,9 +10,11 @@
  *   .hn-header-menu              holds .hn-header-menu-content, which holds a
  *                                .hn-header-action[aria-expanded] and a .hn-header-panel
  *     [data-wide]                its panel is as wide as the header
- *   .hn-header-panel             [hidden] while it is closed
+ *   .hn-header-panel             [hidden] while it is closed. It closes when people go somewhere
+ *                                else, as long as its position is absolute
  *   .hn-header-panel-item        an <a href> or <button> in it, with [aria-current]
- *   .hn-header-toggle            a .hn-header-action that opens the navigation on a small screen
+ *     [data-closes]              the panel closes when people press it; a link always does that
+ *   .hn-header-trigger           a .hn-header-action that opens the navigation on a small screen
  *   .hn-header-languages         a <ul>
  *   .hn-header-language          an <a href> or <button> in it, with [aria-current]
  *   .hn-header-navigation        a <nav> with a <ul>
@@ -24,7 +26,7 @@
  *                                .hn-header-submenu-panel, [hidden] while it is closed
  *
  * Apps can set --hn-header-background, --hn-header-color, --hn-header-indicator-color,
- * --hn-header-logo-size and --hn-header-max-width. The names that start with --_ are private.
+ * --hn-header-logo-size, --hn-header-logo-size-wide and --hn-header-max-width. The names that start with --_ are private.
  * The icons are Lucide menu, x, chevron-down and external-link.
  */
 @layer hieno {
@@ -65,6 +67,8 @@
 
   .hn-header-universal-bar a {
     color: inherit;
+    display: inline-block;
+    line-height: var(--hn-link-min-size);
     text-underline-offset: 0.15em;
   }
 
@@ -79,6 +83,7 @@
 
   .hn-header-bar {
     align-items: center;
+    position: relative;
     border-block-end: var(--hn-divider-width) solid var(--hn-color-divider);
     column-gap: var(--hn-spacing-inline-gap);
     display: flex;
@@ -164,7 +169,7 @@
     inline-size: 1em;
   }
 
-  .hn-header-toggle .hn-header-icon {
+  .hn-header-trigger .hn-header-icon {
     background-color: currentcolor;
     block-size: 1em;
     inline-size: 1em;
@@ -172,7 +177,7 @@
       center / contain no-repeat;
   }
 
-  .hn-header-toggle[aria-expanded='true'] .hn-header-icon {
+  .hn-header-trigger[aria-expanded='true'] .hn-header-icon {
     mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E");
   }
 
@@ -188,8 +193,10 @@
     display: block;
   }
 
-  .hn-header-menu:not([data-wide]) > .hn-header-menu-content {
-    position: relative;
+  @media (min-width: 992px) {
+    .hn-header-menu:not([data-wide]) > .hn-header-menu-content {
+      position: relative;
+    }
   }
 
   .hn-header-panel {
@@ -212,15 +219,17 @@
   }
 
   /* From the bar, not from the button, which can be in the middle of a small screen. */
+  @media (max-width: 991.98px) {
+    .hn-header-menu:not([data-wide]) .hn-header-panel {
+      inset-inline-end: var(--_margin);
+    }
+  }
+
   .hn-header-menu[data-wide] .hn-header-panel {
     inline-size: 100%;
     inset-block-start: 100%;
     max-inline-size: none;
     padding: var(--hn-spacing-block-gap) var(--_margin);
-  }
-
-  .hn-header-bar:has([data-wide]) {
-    position: relative;
   }
 
   .hn-header-panel[hidden],
@@ -247,7 +256,7 @@
     font: inherit;
     inline-size: 100%;
     margin: 0;
-    min-block-size: var(--hn-side-navigation-min-size);
+    min-block-size: var(--hn-header-link-min-size);
     padding: var(--hn-spacing-inline-gap) var(--hn-spacing-stack-gap);
     position: relative;
     text-align: start;
@@ -412,7 +421,7 @@
       );
     }
 
-    .hn-header-toggle {
+    .hn-header-trigger {
       display: none;
     }
 
@@ -515,7 +524,7 @@
     }
 
     .hn-header-link::after,
-    .hn-header-toggle .hn-header-icon {
+    .hn-header-trigger .hn-header-icon {
       background-color: ButtonText;
     }
 

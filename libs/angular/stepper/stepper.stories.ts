@@ -57,6 +57,14 @@ export const Default: Story = {
     await expect(child).toHaveAttribute('aria-current', 'step')
     const heading = canvas.getByRole('heading', { name: 'Step 1 of 5: Child' })
     await waitFor(() => expect(heading).toHaveFocus())
+
+    // The heading is after the steps.
+    await userEvent.tab({ shift: true })
+    await userEvent.tab({ shift: true })
+    const step = canvasElement.ownerDocument.activeElement
+    await expect(step).toHaveAccessibleName(/^Contact/)
+    await userEvent.keyboard(' ')
+    await waitFor(() => expect(step).toHaveAttribute('aria-current', 'step'))
   },
 }
 

@@ -26,7 +26,7 @@ export function readCookie(document: Document, name: string): string {
 
 /** A script sees only the name of a cookie, so this tries every place where it can be. */
 function removeCookie(document: Document, name: string) {
-  const { hostname, pathname } = document.location
+  const { hostname, pathname, protocol } = document.location
   const labels = hostname.split('.')
   const domains = [
     '',
@@ -40,9 +40,14 @@ function removeCookie(document: Document, name: string) {
       return [path, `${path}/`]
     }),
   ]
+  // The browser ignores a change to some cookies without these.
+  const attributes =
+    protocol === 'https:' ? ['; secure', '; secure; partitioned'] : ['']
   for (const domain of domains) {
     for (const path of paths) {
-      document.cookie = `${name}=; max-age=0; path=${path}${domain}`
+      for (const attribute of attributes) {
+        document.cookie = `${name}=; max-age=0; path=${path}${domain}${attribute}`
+      }
     }
   }
 }
