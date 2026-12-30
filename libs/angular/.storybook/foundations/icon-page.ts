@@ -45,7 +45,11 @@ const ICONS = [
   ['lucideArrowDown', lucideArrowDown, 'Sorted in descending order'],
   ['lucideArrowLeft', lucideArrowLeft, 'Go back'],
   ['lucideArrowRight', lucideArrowRight, 'Go forward, or follow a link'],
-  ['lucideArrowUp', lucideArrowUp, 'Sorted in ascending order'],
+  [
+    'lucideArrowUp',
+    lucideArrowUp,
+    'Sorted in ascending order, or back to the top',
+  ],
   ['lucideArrowUpDown', lucideArrowUpDown, 'Can be sorted'],
   ['lucideCalendar', lucideCalendar, 'Choose a date'],
   ['lucideCheck', lucideCheck, 'Selected or completed'],

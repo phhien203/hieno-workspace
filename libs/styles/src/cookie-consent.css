@@ -1,0 +1,177 @@
+/*
+ * Contract:
+ *   .hn-cookie-banner           holds the panel, or nothing
+ *   .hn-cookie-banner-panel     at the bottom of the window; scrolls when it is too high
+ *   .hn-cookie-banner-content   inside it
+ *   .hn-cookie-banner-heading   takes focus when people open the banner again
+ *   .hn-cookie-banner-toggle    a <button aria-expanded> that shows the groups
+ *   .hn-cookie-settings         the same things as a part of the page
+ *   .hn-cookie-text             paragraphs
+ *   .hn-cookie-groups           a <ul>; every <li> is a group
+ *   .hn-cookie-group-label      its name
+ *   .hn-cookie-group-required   says that people cannot refuse it
+ *   .hn-cookie-actions          holds the buttons
+ *
+ * Accepting and refusing have to look the same, so there are no custom properties for the
+ * buttons. The icon is Lucide chevron-down.
+ */
+@layer hieno {
+  .hn-cookie-banner,
+  .hn-cookie-settings {
+    color: var(--hn-color-text);
+    display: block;
+    font-family: var(--hn-body-font-family);
+    font-size: var(--hn-body-font-size);
+    line-height: var(--hn-body-line-height);
+    overflow-wrap: break-word;
+  }
+
+  .hn-cookie-banner-panel {
+    background-color: var(--hn-color-surface);
+    border-block-start: var(--hn-accent-width) solid var(--hn-color-action);
+    box-shadow: var(--hn-shadow-dialog);
+    box-sizing: border-box;
+    inset-block-end: 0;
+    inset-inline: 0;
+    max-block-size: 80dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    position: fixed;
+    z-index: 900;
+  }
+
+  .hn-cookie-banner-content {
+    box-sizing: border-box;
+    margin-inline: auto;
+    max-inline-size: calc(
+      var(--hn-container-max-width) + 2 * var(--hn-spacing-page-margin)
+    );
+    padding: var(--hn-spacing-block-gap) var(--hn-spacing-page-margin);
+  }
+
+  .hn-cookie-banner-heading {
+    font-size: var(--hn-heading-font-size-m);
+    font-weight: var(--hn-heading-font-weight);
+    inline-size: fit-content;
+    line-height: var(--hn-heading-line-height);
+    margin: 0 0 var(--hn-spacing-stack-gap);
+    max-inline-size: 100%;
+  }
+
+  .hn-cookie-banner-heading:focus {
+    outline: var(--hn-focus-width) solid var(--hn-color-focus);
+    outline-offset: 0;
+  }
+
+  .hn-cookie-text {
+    max-inline-size: var(--hn-cookie-consent-text-width);
+  }
+
+  .hn-cookie-text p {
+    margin-block: 0 var(--hn-spacing-inline-gap);
+  }
+
+  .hn-cookie-banner-toggle {
+    align-items: center;
+    appearance: none;
+    background-color: transparent;
+    border: 0;
+    border-radius: 0;
+    color: var(--hn-color-link);
+    column-gap: var(--hn-field-gap);
+    cursor: pointer;
+    display: flex;
+    font: inherit;
+    font-weight: var(--hn-control-font-weight);
+    margin: 0;
+    min-block-size: var(--hn-control-small-min-size);
+    padding: 0;
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+
+  .hn-cookie-banner-toggle:hover {
+    text-decoration-thickness: var(--hn-link-underline-width-hover);
+  }
+
+  .hn-cookie-banner-toggle:focus-visible {
+    outline: var(--hn-focus-width) solid var(--hn-color-focus);
+    outline-offset: 0;
+  }
+
+  .hn-cookie-banner-toggle::after {
+    background-color: currentcolor;
+    block-size: var(--hn-control-icon-size);
+    content: '';
+    inline-size: var(--hn-control-icon-size);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+  }
+
+  .hn-cookie-banner-toggle[aria-expanded='true']::after {
+    scale: 1 -1;
+  }
+
+  .hn-cookie-groups {
+    list-style: none;
+    margin: var(--hn-spacing-stack-gap) 0 0;
+    padding: 0;
+  }
+
+  .hn-cookie-groups > li {
+    border-block-start: var(--hn-divider-width) solid var(--hn-color-border);
+    padding-block: var(--hn-spacing-stack-gap);
+  }
+
+  .hn-cookie-groups > li:last-child {
+    border-block-end: var(--hn-divider-width) solid var(--hn-color-border);
+  }
+
+  .hn-cookie-groups .hn-accordion {
+    --hn-accordion-border-color: transparent;
+    --hn-heading-font-size-s: var(--hn-body-font-size);
+
+    margin-block-start: var(--hn-spacing-inline-gap);
+  }
+
+  .hn-cookie-groups > li > .hn-cookie-group-label,
+  .hn-cookie-groups > li > .hn-field > .hn-cookie-group-label {
+    display: flex;
+    flex-wrap: wrap;
+    font-weight: var(--hn-heading-font-weight);
+    gap: 0 var(--hn-spacing-stack-gap);
+  }
+
+  .hn-cookie-group-required {
+    color: var(--hn-color-text-muted);
+    font-weight: var(--hn-body-font-weight);
+  }
+
+  .hn-cookie-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--hn-spacing-stack-gap);
+    padding-block-start: var(--hn-spacing-stack-gap);
+  }
+
+  @media (max-width: 767.98px) {
+    .hn-cookie-actions {
+      flex-direction: column;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .hn-cookie-banner-content {
+      max-inline-size: calc(
+        var(--hn-container-max-width) + 2 * var(--hn-spacing-page-margin-wide)
+      );
+      padding-inline: var(--hn-spacing-page-margin-wide);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .hn-cookie-banner-toggle::after {
+      background-color: ButtonText;
+    }
+  }
+}

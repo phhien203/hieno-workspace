@@ -4,6 +4,7 @@ import {
   ElementRef,
   afterNextRender,
   inject,
+  input,
   signal,
 } from '@angular/core'
 
@@ -18,7 +19,7 @@ import {
   selector: '[hnScrollable]',
   exportAs: 'hnScrollable',
   host: {
-    '[attr.tabindex]': 'isScrollable() ? 0 : null',
+    '[attr.tabindex]': 'takesFocus() && isScrollable() ? 0 : null',
     '[attr.data-scroll-start]': 'hasMoreBefore() ? "" : null',
     '[attr.data-scroll-end]': 'hasMoreAfter() ? "" : null',
     '(scroll)': 'update()',
@@ -28,12 +29,15 @@ export class HnScrollable {
   private readonly host =
     inject<ElementRef<HTMLElement>>(ElementRef).nativeElement
 
+  /** Whether people reach the area with the keyboard. Controls inside it can do that too. */
+  readonly takesFocus = input(true, { alias: 'hnScrollableTakesFocus' })
+
   /** Whether the content does not fit. */
   readonly isScrollable = signal(false)
   /** Whether there is more content before the visible part, in the direction of the text. */
-  protected readonly hasMoreBefore = signal(false)
+  readonly hasMoreBefore = signal(false)
   /** Whether there is more content after the visible part, in the direction of the text. */
-  protected readonly hasMoreAfter = signal(false)
+  readonly hasMoreAfter = signal(false)
 
   constructor() {
     const destroyRef = inject(DestroyRef)
@@ -44,6 +48,21 @@ export class HnScrollable {
       if (content) observer.observe(content)
       destroyRef.onDestroy(() => observer.disconnect())
     })
+  }
+
+  /** Scrolls by most of the visible part, in the direction of the text. */
+  scrollPage(direction: 1 | -1) {
+    const { host } = this
+    const sign = getComputedStyle(host).direction === 'rtl' ? -1 : 1
+    host.scrollLeft += sign * direction * host.clientWidth * 0.75
+  }
+
+  /** Scrolls an element in the area to its centre, and leaves the page where it is. */
+  reveal(element: HTMLElement) {
+    const area = this.host.getBoundingClientRect()
+    const box = element.getBoundingClientRect()
+    this.host.scrollLeft +=
+      box.left + box.width / 2 - (area.left + area.width / 2)
   }
 
   protected update() {

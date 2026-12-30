@@ -40,6 +40,7 @@
     --_page-action-subtle: var(--hn-color-action-subtle);
     --_page-focus: var(--hn-color-focus);
     --_page-link: var(--hn-color-link);
+    --_page-link-visited: var(--hn-color-link-visited);
     --_page-on-action: var(--hn-color-on-action);
   }
 
@@ -49,6 +50,7 @@
     --hn-color-action-subtle: var(--_page-action-hover);
     --hn-color-focus: var(--_page-on-action);
     --hn-color-link: var(--_page-on-action);
+    --hn-color-link-visited: var(--_page-on-action);
     --hn-color-on-action: var(--_page-action);
     --hn-surface-color: var(--_page-on-action);
     --hn-surface-hover: var(--_page-action-hover);
@@ -57,6 +59,7 @@
   .hn-surface[data-variant='primary']
     :is(
       .hn-surface,
+      .hn-linkbox:not([data-transparent]),
       .hn-notification,
       .hn-accordion[data-card],
       .hn-table-fit > table > tbody,
@@ -67,6 +70,7 @@
     --hn-color-action-subtle: var(--_page-action-subtle);
     --hn-color-focus: var(--_page-focus);
     --hn-color-link: var(--_page-link);
+    --hn-color-link-visited: var(--_page-link-visited);
     --hn-color-on-action: var(--_page-on-action);
     --hn-surface-color: initial;
     --hn-surface-hover: initial;

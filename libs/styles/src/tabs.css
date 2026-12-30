@@ -1,0 +1,129 @@
+/*
+ * Contract:
+ *   .hn-tabs                  holds the bar and the panels
+ *     [data-size]             small, medium
+ *   .hn-tabs-bar              holds the next one, and .hn-scroll-button, see scroll-button.css
+ *   .hn-tabs-scroll           scrolls when the tabs do not fit
+ *   .hn-tabs-list             holds the tabs
+ *   .hn-tabs-tab              a <button role="tab">
+ *     [aria-selected="true"]  the tab that is open
+ *     :disabled               a tab that people cannot open
+ *   .hn-tabs-panel            [hidden="until-found"] while its tab is not open
+ *
+ * Apps can set --hn-tabs-color, which is the colour of the tabs and of the line under the open
+ * one. The names that start with --_ are private.
+ */
+@layer hieno {
+  .hn-tabs {
+    --_color: var(--hn-tabs-color, var(--hn-color-action));
+    --_indicator: var(--hn-tabs-indicator-width);
+    --_padding: var(--hn-tabs-padding-inline);
+
+    color: var(--hn-surface-color, var(--hn-color-text));
+    display: block;
+    font-family: var(--hn-body-font-family);
+    font-size: var(--hn-body-font-size);
+    line-height: var(--hn-body-line-height);
+  }
+
+  .hn-tabs[data-size='small'] {
+    --_indicator: var(--hn-tabs-small-indicator-width);
+    --_padding: var(--hn-tabs-small-padding-inline);
+  }
+
+  .hn-tabs-bar {
+    position: relative;
+  }
+
+  .hn-tabs-scroll {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .hn-tabs-list {
+    box-shadow: inset 0 calc(-1 * var(--hn-divider-width))
+      var(--hn-color-divider);
+    display: flex;
+    min-inline-size: fit-content;
+  }
+
+  .hn-tabs-tab {
+    appearance: none;
+    background-color: transparent;
+    border: 0;
+    border-block-end: var(--_indicator) solid transparent;
+    border-radius: 0;
+    box-sizing: border-box;
+    color: var(--_color);
+    cursor: pointer;
+    flex-shrink: 0;
+    font: inherit;
+    margin: 0;
+    min-block-size: var(--hn-tabs-min-size);
+    padding: var(--_indicator) var(--_padding) 0;
+    white-space: nowrap;
+  }
+
+  .hn-tabs[data-size='small'] .hn-tabs-tab {
+    font-size: var(--hn-body-font-size-small);
+  }
+
+  .hn-tabs-tab:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+
+  .hn-tabs-tab[aria-selected='true'] {
+    border-color: var(--_color);
+    text-decoration: none;
+  }
+
+  /* Inside, because the area that scrolls hides what is outside it. */
+  .hn-tabs-tab:focus-visible {
+    outline: var(--hn-focus-width) solid var(--hn-color-focus);
+    outline-offset: calc(-1 * var(--hn-focus-width));
+  }
+
+  .hn-tabs-tab:disabled {
+    color: var(--hn-color-text-disabled);
+    cursor: not-allowed;
+    text-decoration: none;
+  }
+
+  .hn-tabs-panel {
+    display: block;
+    overflow-wrap: break-word;
+  }
+
+  .hn-tabs-panel:not([hidden]) {
+    padding-block: var(--hn-spacing-stack-gap);
+  }
+
+  .hn-tabs-panel:focus-visible {
+    outline: var(--hn-focus-width) solid var(--hn-color-focus);
+    outline-offset: 0;
+  }
+
+  .hn-tabs-panel > :first-child {
+    margin-block-start: 0;
+  }
+
+  .hn-tabs-panel > :last-child {
+    margin-block-end: 0;
+  }
+
+  /* Every border is visible in forced colours, also a transparent one. */
+  @media (forced-colors: active) {
+    .hn-tabs-tab {
+      border-color: ButtonFace;
+    }
+
+    .hn-tabs-tab[aria-selected='true'] {
+      border-color: Highlight;
+    }
+
+    .hn-tabs-tab:disabled {
+      color: GrayText;
+    }
+  }
+}

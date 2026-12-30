@@ -1,0 +1,91 @@
+/*
+ * Contract:
+ *   .hn-link            an <a href>
+ *     [data-size]       small, medium, large; without it, as large as the text around it
+ *     [data-visited]    has another colour after people followed it
+ *     [data-external]   shows an icon, because it goes to another site
+ *   .hn-link-icon       optional, before or after the text
+ *
+ * Apps can set --hn-link-color and --hn-link-color-visited. The names that start with --_ are
+ * private. The icon is Lucide external-link.
+ */
+@layer hieno {
+  .hn-link {
+    color: var(--hn-link-color, var(--hn-color-link));
+    overflow-wrap: break-word;
+    position: relative;
+    text-decoration: underline;
+    text-decoration-thickness: var(--hn-link-underline-width);
+    text-underline-offset: 0.15em;
+  }
+
+  .hn-link[data-size] {
+    font-family: var(--hn-body-font-family);
+    font-size: var(--hn-body-font-size);
+    line-height: var(--hn-body-line-height);
+  }
+
+  .hn-link[data-size='small'] {
+    font-size: var(--hn-body-font-size-small);
+  }
+
+  .hn-link[data-size='large'] {
+    font-size: var(--hn-body-font-size-large);
+  }
+
+  .hn-link[data-visited]:visited {
+    color: var(--hn-link-color-visited, var(--hn-color-link-visited));
+  }
+
+  .hn-link:hover {
+    text-decoration-thickness: var(--hn-link-underline-width-hover);
+  }
+
+  .hn-link:focus-visible {
+    outline: var(--hn-focus-width) solid var(--hn-color-focus);
+    outline-offset: 0;
+  }
+
+  .hn-link-icon:not(:empty) {
+    display: inline-block;
+    line-height: 1;
+    vertical-align: -0.125em;
+  }
+
+  .hn-link-icon:first-child {
+    margin-inline-end: var(--hn-field-gap);
+  }
+
+  .hn-link-icon:last-child,
+  .hn-link[data-external]::after {
+    margin-inline-start: var(--hn-field-gap);
+  }
+
+  .hn-link-icon:empty {
+    display: none;
+  }
+
+  .hn-link-icon > :is(svg, img) {
+    block-size: 1em;
+    display: block;
+    inline-size: 1em;
+  }
+
+  .hn-link[data-external]::after {
+    --_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6'/%3E%3C/svg%3E");
+
+    background-color: currentcolor;
+    block-size: 1em;
+    content: '';
+    display: inline-block;
+    inline-size: 1em;
+    mask: var(--_icon) center / contain no-repeat;
+    vertical-align: -0.125em;
+  }
+
+  @media (forced-colors: active) {
+    .hn-link[data-external]::after {
+      background-color: LinkText;
+    }
+  }
+}

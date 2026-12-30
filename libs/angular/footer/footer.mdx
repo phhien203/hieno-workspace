@@ -1,0 +1,101 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './footer.stories'
+
+<Meta of={Stories} />
+
+# Footer
+
+A footer is at the end of every page. It has links, contact details and who made the site.
+
+```ts
+import {
+  HnFooter,
+  HnFooterBase,
+  HnFooterLink,
+  HnFooterNavigation,
+} from '@hieno/angular/footer'
+```
+
+<Canvas of={Stories.Default} />
+
+## API
+
+<Controls of={Stories.Default} />
+
+Every part is your own element with a directive, and every part is optional.
+
+<Canvas of={Stories.Minimal} />
+
+| Part                        | Use                                                              |
+| --------------------------- | ---------------------------------------------------------------- |
+| `[hnFooterTitle]`           | The name of the site                                             |
+| `nav[hnFooterNavigation]`   | A `<ul>` with links, or several `[hnFooterGroup]`                |
+| `[hnFooterUtilities]`       | Contact details and social media                                 |
+| `[hnFooterBase]`            | The logo, the copyright, and links such as the privacy statement |
+| `[hnFooterLogo]`            | Your own `<img>` or `<svg>`, or a link around it                 |
+| `a[hnFooterLink]`           | A link. Add `hnIconStart` to an element inside it for an icon    |
+| `button[hnFooterBackToTop]` | Goes to the start of the page                                    |
+
+<Canvas of={Stories.Links} />
+
+## Colours
+
+<Canvas of={Stories.Colours} />
+
+## States
+
+<Canvas of={Stories.Hover} />
+<Canvas of={Stories.Focus} />
+
+## Long texts and right to left
+
+<Canvas of={Stories.LongTexts} />
+<Canvas of={Stories.RightToLeft} />
+
+## Replace the built-in texts
+
+| Text         | Built-in English                   |
+| ------------ | ---------------------------------- |
+| `navigation` | Footer. Only screen readers get it |
+| `backToTop`  | Back to top                        |
+
+Replace them for the whole app with `hnProvideFooterTexts`. The content of the button replaces its text.
+
+## Accessibility
+
+- **Keyboard:** `Tab` moves focus through the links. After "Back to top", the next `Tab` goes to the first link of the page.
+- **Name:** screen readers hear "Footer" for the navigation. Change it with `aria-label`.
+- **Headings:** choose levels that fit the page. Use a `<div>` for the title if it should not be a heading.
+- **Logo:** a logo inside a link needs a name, such as `aria-label="Hieno Library"` on the link.
+- **Icon only:** a link with only an icon needs an `aria-label`.
+- **Target size:** a link is at least 24 pixels high.
+- **Forced colours:** the footer has an edge at the top.
+- **Motion:** there are no transitions or animations.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+Set these custom properties on a footer or on any element around it:
+
+| Custom property             | Changes                                  |
+| --------------------------- | ---------------------------------------- |
+| `--hn-footer-background`    | Background                               |
+| `--hn-footer-color`         | Colour of the text and the focus outline |
+| `--hn-footer-divider-color` | The lines                                |
+| `--hn-footer-logo-size`     | Height of the logo                       |
+
+Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+## Differences from HDS
+
+Compared with Footer in `hds-react` 6.0.10. The sizes, the spacing and the use of colour are the same, except for these intended differences:
+
+| HDS                                             | Hieno                         | Reason                                                       |
+| ----------------------------------------------- | ----------------------------- | ------------------------------------------------------------ |
+| A wave at the top, the Koros                    | A straight edge               | The Koros belongs to the City of Helsinki                    |
+| The logo of the city                            | Your own logo                 | Hieno is not the design system of a city                     |
+| `copyrightHolder`, `copyrightText` and the year | Your own text                 | Sites write it differently                                   |
+| `Footer.Custom`                                 | Any element between the parts | No component is needed                                       |
+| "Back to top" moves focus to the first link     | The next `Tab` goes there     | The page does not show a focus outline that nobody asked for |
+| `theme`                                         | Tokens and custom properties  | They also work in plain CSS                                  |

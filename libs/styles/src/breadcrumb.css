@@ -1,0 +1,111 @@
+/*
+ * Contract:
+ *   .hn-breadcrumb      a <nav> with an <ol>; every <li> holds an <a href> or, for the page
+ *                       itself, a <span aria-current="page">
+ *
+ * On a small screen, people see only the last link, as a way back. Apps can set
+ * --hn-breadcrumb-color. The names that start with --_ are private. The icons are Lucide
+ * chevron-right and chevron-left.
+ */
+@layer hieno {
+  .hn-breadcrumb {
+    --_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E");
+
+    color: var(
+      --hn-breadcrumb-color,
+      var(--hn-surface-color, var(--hn-color-text))
+    );
+    font-family: var(--hn-body-font-family);
+    font-size: var(--hn-body-font-size);
+    line-height: var(--hn-body-line-height);
+    padding-block: var(--hn-spacing-stack-gap);
+  }
+
+  .hn-breadcrumb > ol {
+    display: flex;
+    flex-wrap: wrap;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .hn-breadcrumb > ol > li {
+    align-items: center;
+    display: flex;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .hn-breadcrumb a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: var(--hn-link-underline-width);
+    text-underline-offset: 0.15em;
+  }
+
+  .hn-breadcrumb a:hover {
+    text-decoration-thickness: var(--hn-link-underline-width-hover);
+  }
+
+  .hn-breadcrumb a:focus-visible {
+    outline: var(--hn-focus-width) solid var(--hn-color-focus);
+    outline-offset: 0;
+  }
+
+  .hn-breadcrumb [aria-current] {
+    font-weight: var(--hn-heading-font-weight);
+  }
+
+  .hn-breadcrumb > ol > li:not(:last-child)::after,
+  .hn-breadcrumb > ol > li::before {
+    background-color: currentcolor;
+    block-size: 1em;
+    flex-shrink: 0;
+    inline-size: 1em;
+    margin-inline: var(--hn-field-gap);
+    mask: var(--_icon) center / contain no-repeat;
+  }
+
+  .hn-breadcrumb > ol > li:not(:last-child)::after {
+    content: '';
+  }
+
+  .hn-breadcrumb > ol > li:dir(rtl)::after {
+    scale: -1 1;
+  }
+
+  @media (max-width: 767.98px) {
+    /* Only the last item with a link. */
+    .hn-breadcrumb > ol > li:not(:has(a)),
+    .hn-breadcrumb > ol > li:has(~ li a) {
+      display: none;
+    }
+
+    .hn-breadcrumb > ol > li:not(:last-child)::after {
+      content: none;
+    }
+
+    .hn-breadcrumb > ol > li::before {
+      block-size: var(--hn-control-icon-size);
+      content: '';
+      inline-size: var(--hn-control-icon-size);
+      margin-inline: 0 var(--hn-field-gap);
+      scale: -1 1;
+    }
+
+    .hn-breadcrumb > ol > li:dir(rtl)::before {
+      scale: 1 1;
+    }
+
+    .hn-breadcrumb {
+      font-size: var(--hn-body-font-size-large);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .hn-breadcrumb > ol > li::before,
+    .hn-breadcrumb > ol > li::after {
+      background-color: CanvasText;
+    }
+  }
+}

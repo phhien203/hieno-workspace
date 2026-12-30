@@ -1,0 +1,75 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './breadcrumb.stories'
+
+<Meta of={Stories} />
+
+# Breadcrumb
+
+A breadcrumb shows where a page is in the site, and lets people go up.
+
+```ts
+import { HnBreadcrumb } from '@hieno/angular/breadcrumb'
+```
+
+<Canvas of={Stories.Default} />
+
+## API
+
+<Controls of={Stories.Default} />
+
+Put an `<ol>` inside the `<nav>`. The first item is the front page. The page itself is the last one, without a link and with `aria-current="page"`.
+
+<Canvas of={Stories.WithoutCurrentPage} />
+
+## Small screens
+
+On a screen that is narrower than 768 pixels, people see only the last link, with an arrow back. Make this window smaller to see it.
+
+## States
+
+<Canvas of={Stories.Hover} />
+<Canvas of={Stories.Focus} />
+
+## Long texts and right to left
+
+<Canvas of={Stories.LongTexts} />
+<Canvas of={Stories.RightToLeft} />
+
+## Replace the built-in texts
+
+| Text   | Built-in English |
+| ------ | ---------------- |
+| `name` | Breadcrumb       |
+
+Replace it for one breadcrumb with `aria-label`, or for the whole app with `hnProvideBreadcrumbTexts`.
+
+## Accessibility
+
+- **Keyboard:** `Tab` moves focus to the links, and `Enter` follows them.
+- **Name:** screen readers hear "Breadcrumb". Change it with `aria-label`, or for the whole app with `hnProvideBreadcrumbTexts`.
+- **Place:** put it before the `<main>`, so that the link to the content skips it.
+- **Target size:** a link is at least 24 pixels high.
+- **Forced colours:** the arrows use system colours.
+- **Motion:** there are no transitions or animations.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+Set these custom properties on a breadcrumb or on any element around it:
+
+| Custom property         | Changes                           |
+| ----------------------- | --------------------------------- |
+| `--hn-breadcrumb-color` | Colour of the text and the arrows |
+
+Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+## Differences from HDS
+
+Compared with Breadcrumb in `hds-react` 6.0.10. The sizes, the spacing and the use of colour are the same, except for these intended differences:
+
+| HDS                             | Hieno                        | Reason                                                                |
+| ------------------------------- | ---------------------------- | --------------------------------------------------------------------- |
+| `list` with titles and paths    | Your own `<ol>`              | `routerLink` works, and so does a list that the app makes with `@for` |
+| A second link for small screens | One list                     | Nothing is twice in the page                                          |
+| `theme`                         | Tokens and custom properties | They also work in plain CSS                                           |

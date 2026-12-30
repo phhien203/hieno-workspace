@@ -1,0 +1,123 @@
+/*
+ * Contract:
+ *   .hn-step-by-step           an <ol> with numbers, or a <ul> without; every <li> is a step
+ *   .hn-step-by-step-heading   the first element of a step
+ *
+ * Apps can set --hn-step-by-step-background and --hn-step-by-step-color, which is the colour
+ * of the line and the circles. The names that start with --_ are private.
+ */
+@layer hieno {
+  .hn-step-by-step {
+    --_color: var(--hn-step-by-step-color, var(--hn-color-text));
+    --_heading-line: calc(
+      var(--hn-heading-font-size-m) * var(--hn-heading-line-height)
+    );
+    --_marker: var(--hn-step-by-step-bullet-size);
+    --_padding: var(--hn-spacing-block-gap);
+    --_start: var(--hn-step-by-step-bullet-padding-start);
+
+    color: var(--hn-color-text);
+    display: grid;
+    font-family: var(--hn-body-font-family);
+    font-size: var(--hn-body-font-size);
+    gap: var(--hn-spacing-block-gap);
+    grid-template-columns: minmax(0, 1fr);
+    line-height: var(--hn-body-line-height);
+    list-style: none;
+    margin: 0;
+    overflow-wrap: break-word;
+    padding: 0;
+  }
+
+  ol.hn-step-by-step {
+    --_marker: var(--hn-step-by-step-marker-size);
+    --_start: var(--hn-step-by-step-padding-start);
+  }
+
+  .hn-step-by-step > li {
+    background-color: var(
+      --hn-step-by-step-background,
+      var(--hn-color-action-subtle)
+    );
+    padding: var(--_padding);
+    padding-inline-start: var(--_start);
+    position: relative;
+  }
+
+  .hn-step-by-step > li::before,
+  .hn-step-by-step > li:not(:last-child)::after {
+    box-sizing: border-box;
+    content: '';
+    inset-block-start: calc(
+      var(--_padding) + (var(--_heading-line) - var(--_marker)) / 2
+    );
+    inset-inline-start: calc((var(--_start) - var(--_marker)) / 2);
+    position: absolute;
+  }
+
+  .hn-step-by-step > li::before {
+    align-items: center;
+    background-color: var(--hn-color-surface);
+    block-size: var(--_marker);
+    border: var(--hn-focus-width) solid var(--_color);
+    border-radius: 50%;
+    color: var(--hn-color-text);
+    display: flex;
+    font-size: var(--hn-heading-font-size-s);
+    font-weight: var(--hn-control-font-weight);
+    inline-size: var(--_marker);
+    justify-content: center;
+    line-height: 1;
+    z-index: 1;
+  }
+
+  ol.hn-step-by-step > li::before {
+    content: counter(list-item);
+  }
+
+  /* From one circle to the next, over the gap between the steps. */
+  .hn-step-by-step > li:not(:last-child)::after {
+    background-color: var(--_color);
+    block-size: calc(100% + var(--hn-spacing-block-gap));
+    inline-size: var(--hn-control-border-width);
+    margin-inline-start: calc(
+      (var(--_marker) - var(--hn-control-border-width)) / 2
+    );
+  }
+
+  .hn-step-by-step-heading {
+    font-size: var(--hn-heading-font-size-m);
+    font-weight: var(--hn-heading-font-weight);
+    line-height: var(--hn-heading-line-height);
+    margin-block: 0;
+  }
+
+  .hn-step-by-step-heading:not(:last-child) {
+    margin-block-end: var(--hn-spacing-stack-gap);
+  }
+
+  .hn-step-by-step > li > :last-child {
+    margin-block-end: 0;
+  }
+
+  @media (max-width: 575.98px) {
+    ol.hn-step-by-step {
+      --_start: var(--hn-step-by-step-bullet-padding-start);
+      --_marker: var(--hn-stepper-size);
+    }
+
+    ol.hn-step-by-step > li::before {
+      font-size: var(--hn-body-font-size);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .hn-step-by-step > li {
+      outline: var(--hn-divider-width) solid CanvasText;
+    }
+
+    .hn-step-by-step > li:not(:last-child)::after {
+      background-color: CanvasText;
+    }
+  }
+}

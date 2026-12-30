@@ -1,0 +1,144 @@
+/*
+ * Contract:
+ *   .hn-linkbox           holds one .hn-linkbox-link and content about it
+ *     [data-size]         small, medium, large
+ *     [data-border]       has a visible edge
+ *     [data-transparent]  has no background, and no space at the sides
+ *     > img               fills the width
+ *   .hn-linkbox-heading   directly inside it
+ *   .hn-linkbox-link      an <a href>, which covers the whole box
+ *     [data-external]     goes to another site
+ *
+ * Apps can set --hn-linkbox-background and --hn-linkbox-border-color. The names that start
+ * with --_ are private. The icons are Lucide arrow-right and external-link.
+ */
+@layer hieno {
+  .hn-linkbox {
+    --_border: 0px;
+    --_font-size: var(--hn-heading-font-size-m);
+    --_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M12 5l7 7-7 7'/%3E%3C/svg%3E");
+    --_inline: calc(var(--_padding) - var(--_border));
+    --_padding: var(--hn-linkbox-padding);
+
+    background-color: var(--hn-linkbox-background, var(--hn-color-surface));
+    box-sizing: border-box;
+    color: var(--hn-surface-color, var(--hn-color-text));
+    display: flex;
+    flex-direction: column;
+    font-family: var(--hn-body-font-family);
+    font-size: var(--hn-body-font-size);
+    line-height: var(--hn-body-line-height);
+    overflow-wrap: break-word;
+    position: relative;
+    row-gap: var(--hn-spacing-inline-gap);
+  }
+
+  .hn-linkbox[data-size='small'] {
+    --_font-size: var(--hn-heading-font-size-s);
+  }
+
+  .hn-linkbox[data-size='large'] {
+    --_font-size: var(--hn-heading-font-size-l);
+    --_padding: var(--hn-linkbox-padding-large);
+  }
+
+  .hn-linkbox[data-border] {
+    --_border: var(--hn-control-border-width);
+
+    border: var(--_border) solid
+      var(--hn-linkbox-border-color, var(--hn-color-text));
+  }
+
+  .hn-linkbox[data-transparent] {
+    --_inline: 0px;
+
+    background-color: transparent;
+  }
+
+  .hn-linkbox > * {
+    margin-block: 0;
+    margin-inline: var(--_inline);
+  }
+
+  .hn-linkbox > img {
+    block-size: auto;
+    inline-size: 100%;
+    margin-inline: 0;
+  }
+
+  .hn-linkbox > :first-child:not(img) {
+    margin-block-start: calc(var(--_padding) - var(--_border));
+  }
+
+  .hn-linkbox[data-transparent]:not([data-border]) > :first-child:not(img) {
+    margin-block-start: 0;
+  }
+
+  .hn-linkbox > img + * {
+    margin-block-start: var(--hn-spacing-inline-gap);
+  }
+
+  .hn-linkbox-heading {
+    font-size: var(--_font-size);
+    font-weight: var(--hn-heading-font-weight);
+    line-height: var(--hn-heading-line-height);
+  }
+
+  /* At the end of the box, also when a box next to it is higher. */
+  .hn-linkbox::after {
+    background-color: currentcolor;
+    block-size: var(--hn-linkbox-icon-size);
+    content: '';
+    flex-shrink: 0;
+    inline-size: var(--hn-linkbox-icon-size);
+    margin-block: auto calc(var(--_padding) - var(--_border));
+    margin-inline: var(--_inline);
+    mask: var(--_icon) center / contain no-repeat;
+  }
+
+  .hn-linkbox:dir(rtl)::after {
+    scale: -1 1;
+  }
+
+  .hn-linkbox:has(.hn-linkbox-link[data-external]) {
+    --_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6'/%3E%3C/svg%3E");
+  }
+
+  .hn-linkbox-link {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  /* People can press the whole box, and screen readers find one link. */
+  .hn-linkbox-link::after {
+    content: '';
+    inset: calc(-1 * var(--_border));
+    position: absolute;
+    z-index: 1;
+  }
+
+  .hn-linkbox-link:hover {
+    text-decoration: underline;
+    text-decoration-thickness: var(--hn-link-underline-width-hover);
+    text-underline-offset: 0.15em;
+  }
+
+  .hn-linkbox-link:focus-visible {
+    outline: none;
+  }
+
+  .hn-linkbox-link:focus-visible::after {
+    outline: var(--hn-focus-width) solid var(--hn-color-focus);
+    outline-offset: 0;
+  }
+
+  @media (forced-colors: active) {
+    .hn-linkbox:not([data-border]) {
+      outline: var(--hn-divider-width) solid CanvasText;
+    }
+
+    .hn-linkbox::after {
+      background-color: LinkText;
+    }
+  }
+}

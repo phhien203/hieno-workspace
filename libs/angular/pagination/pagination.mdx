@@ -1,0 +1,92 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './pagination.stories'
+
+<Meta of={Stories} />
+
+# Pagination
+
+Pagination lets people go through the pages of a long list.
+
+```ts
+import { HnPagination } from '@hieno/angular/pagination'
+```
+
+<Canvas of={Stories.Default} />
+
+## API
+
+<Controls of={Stories.Default} />
+
+The first page is 1. The component only changes `[(page)]`. The app loads the items of that page.
+
+## Links
+
+Give every page an address with `pageHref`, if you can. People can then copy it and open it in a new tab, and it works before the app runs. A plain click does not load the address. It changes `page`, and the app updates the address with its router.
+
+<Canvas of={Stories.Links} />
+
+## Many pages
+
+The row always has the same number of places, so the buttons do not move under the pointer. `siblingCount` shows more pages around the current one.
+
+<Canvas of={Stories.Many} />
+<Canvas of={Stories.LastPage} />
+
+## States
+
+<Canvas of={Stories.Hover} />
+<Canvas of={Stories.Focus} />
+
+## Small spaces and right to left
+
+<Canvas of={Stories.SmallSpace} />
+<Canvas of={Stories.RightToLeft} />
+
+## Replace the built-in texts
+
+| Text       | Built-in English                           |
+| ---------- | ------------------------------------------ |
+| `name`     | Pagination                                 |
+| `previous` | Previous                                   |
+| `next`     | Next                                       |
+| `page`     | Page 5. Only screen readers get it         |
+| `opened`   | Page 5 is open. Only screen readers get it |
+
+Replace them for one component with `texts`, or for the whole app with `hnProvidePaginationTexts`.
+
+## Accessibility
+
+- **Keyboard:** `Tab` moves focus to every page and to both buttons. Focus stays on the button that people press, so they can press it again.
+- **Buttons at the ends:** on the first and last page, screen readers hear that one of them is not available. It stays in the page, because focus would be lost with it.
+- **Announcement:** after a change, screen readers hear "Page 5 is open". Move focus to the heading of the list if the list is far away.
+- **Name:** with two of them on a page, give each its own `aria-label`.
+- **Target size:** a page number is 40 pixels wide and high, and the buttons at the ends are 44 pixels high.
+- **Forced colours:** the current page has an outline.
+- **Motion:** there are no transitions or animations.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+Set these custom properties on a pagination or on any element around it:
+
+| Custom property                      | Changes                        |
+| ------------------------------------ | ------------------------------ |
+| `--hn-pagination-current-background` | Background of the current page |
+| `--hn-pagination-current-color`      | Its text                       |
+
+Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+## Differences from HDS
+
+Compared with Pagination in `hds-react` 6.0.10. The sizes, the spacing and the use of colour are the same, except for these intended differences:
+
+| HDS                                  | Hieno                             | Reason                                              |
+| ------------------------------------ | --------------------------------- | --------------------------------------------------- |
+| `pageIndex` starts at 0              | `page` starts at 1                | It is the number that people see                    |
+| `pageHref` is required               | Without it, the pages are buttons | Not every list has an address for each page         |
+| `onChange` with an event             | `[(page)]`                        | The app can follow and change it                    |
+| The buttons at the ends are disabled | They keep focus                   | People who use the keyboard do not lose their place |
+| `paginationAriaLabel` for each one   | A built-in name                   | It cannot be forgotten                              |
+| `language`                           | `texts`                           | Any language works                                  |
+| `theme`                              | Tokens and custom properties      | They also work in plain CSS                         |

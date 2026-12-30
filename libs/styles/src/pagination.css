@@ -1,0 +1,180 @@
+/*
+ * Contract:
+ *   .hn-pagination              holds the next one
+ *   .hn-pagination-content      a <nav>
+ *   .hn-pagination-step         an <a> or <button> before and after the pages
+ *     [data-step]               previous, next
+ *     [aria-disabled="true"]    at the first or last page
+ *   .hn-pagination-step-label   its text, which only screen readers get in a small space
+ *   .hn-pagination-pages        a <ul>
+ *   .hn-pagination-page         an <a href> or <button> in it
+ *     [aria-current="page"]     the page that is open
+ *   .hn-pagination-gap          stands for pages that are left out
+ *
+ * Apps can set --hn-pagination-current-background and --hn-pagination-current-color. The names
+ * that start with --_ are private. The icon is Lucide chevron-right.
+ */
+@layer hieno {
+  .hn-pagination {
+    color: var(--hn-surface-color, var(--hn-color-text));
+    container-type: inline-size;
+    display: block;
+    font-family: var(--hn-control-font-family);
+    font-size: var(--hn-control-font-size);
+    line-height: var(--hn-control-line-height);
+    position: relative;
+  }
+
+  .hn-pagination-content {
+    align-items: center;
+    display: flex;
+    gap: var(--hn-spacing-inline-gap);
+    justify-content: center;
+  }
+
+  .hn-pagination-pages {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--hn-spacing-inline-gap);
+    justify-content: center;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .hn-pagination-page,
+  .hn-pagination-step,
+  .hn-pagination-gap {
+    align-items: center;
+    appearance: none;
+    background-color: transparent;
+    border: 0;
+    box-sizing: border-box;
+    color: inherit;
+    display: flex;
+    font: inherit;
+    justify-content: center;
+    margin: 0;
+    min-block-size: var(--hn-pagination-size);
+    min-inline-size: var(--hn-pagination-size);
+    padding: 0;
+    text-decoration: none;
+  }
+
+  .hn-pagination-page {
+    border-radius: calc(var(--hn-pagination-size) / 2);
+    cursor: pointer;
+    font-weight: var(--hn-heading-font-weight);
+    padding-inline: var(--hn-field-gap);
+  }
+
+  .hn-pagination-page:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+
+  .hn-pagination-page[aria-current] {
+    background-color: var(
+      --hn-pagination-current-background,
+      var(--hn-color-action)
+    );
+    color: var(--hn-pagination-current-color, var(--hn-color-on-action));
+  }
+
+  .hn-pagination-step {
+    --_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E");
+
+    column-gap: var(--hn-field-gap);
+    cursor: pointer;
+    flex-shrink: 0;
+    font-weight: var(--hn-control-font-weight);
+    min-block-size: var(--hn-control-small-min-size);
+    padding-inline: var(--hn-spacing-inline-gap);
+  }
+
+  .hn-pagination-step:hover {
+    background-color: var(--hn-surface-hover, var(--hn-color-surface-muted));
+  }
+
+  .hn-pagination-page:focus-visible,
+  .hn-pagination-step:focus-visible {
+    outline: var(--hn-focus-width) solid var(--hn-color-focus);
+    outline-offset: var(--hn-focus-offset);
+  }
+
+  .hn-pagination-step[aria-disabled='true'] {
+    background-color: transparent;
+    color: var(--hn-color-text-disabled);
+    cursor: not-allowed;
+  }
+
+  .hn-pagination-step::before,
+  .hn-pagination-step::after {
+    background-color: currentcolor;
+    block-size: var(--hn-control-icon-size);
+    flex-shrink: 0;
+    inline-size: var(--hn-control-icon-size);
+    mask: var(--_icon) center / contain no-repeat;
+  }
+
+  .hn-pagination-step[data-step='previous']::before {
+    content: '';
+    scale: -1 1;
+  }
+
+  .hn-pagination-step[data-step='previous']:dir(rtl)::before {
+    scale: 1 1;
+  }
+
+  .hn-pagination-step[data-step='next']::after {
+    content: '';
+  }
+
+  .hn-pagination-step[data-step='next']:dir(rtl)::after {
+    scale: -1 1;
+  }
+
+  @container (max-width: 575.98px) {
+    .hn-pagination-content,
+    .hn-pagination-pages {
+      column-gap: 0;
+    }
+
+    .hn-pagination-step {
+      padding-inline: 0;
+    }
+
+    .hn-pagination-step-label {
+      block-size: 1px;
+      clip-path: inset(50%);
+      inline-size: 1px;
+      overflow: hidden;
+      position: absolute;
+      white-space: nowrap;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .hn-pagination-page[aria-current] {
+      outline: var(--hn-control-border-width) solid Highlight;
+    }
+
+    .hn-pagination-page[aria-current]:focus-visible {
+      outline-width: calc(2 * var(--hn-focus-width));
+    }
+
+    .hn-pagination-step::before,
+    .hn-pagination-step::after {
+      background-color: ButtonText;
+    }
+
+    .hn-pagination-step[aria-disabled='true'] {
+      color: GrayText;
+    }
+
+    .hn-pagination-step[aria-disabled='true']::before,
+    .hn-pagination-step[aria-disabled='true']::after {
+      background-color: GrayText;
+    }
+  }
+}

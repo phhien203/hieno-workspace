@@ -1,0 +1,92 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './link.stories'
+
+<Meta of={Stories} />
+
+# Link
+
+A link takes people to another page, or to another part of the page.
+
+```ts
+import { HnLink } from '@hieno/angular/link'
+```
+
+<Canvas of={Stories.Default} />
+
+## API
+
+<Controls of={Stories.Default} />
+
+Use a link to go somewhere, and a [button](?path=/docs/components-button--docs) to do something. For a link that looks like a button, use `<a hnButton>`.
+
+## In a text
+
+<Canvas of={Stories.InText} />
+<Canvas of={Stories.Sizes} />
+
+## Other sites and new tabs
+
+Set `external` for a link to another site. With `target="_blank"`, people read that the link opens a new tab. Open a new tab only when people would lose something otherwise, such as a form that they are filling in.
+
+<Canvas of={Stories.External} />
+
+## Icons
+
+<Canvas of={Stories.Icons} />
+
+## States
+
+A link that people followed before has a darker colour. Set `[visited]="false"` where that does not help, such as in a list of actions. A browser does not tell a test which links people followed, so there is no example.
+
+<Canvas of={Stories.Hover} />
+<Canvas of={Stories.Focus} />
+
+## Long texts and right to left
+
+<Canvas of={Stories.LongTexts} />
+<Canvas of={Stories.RightToLeft} />
+
+## Replace the built-in texts
+
+| Text       | Built-in English                                 |
+| ---------- | ------------------------------------------------ |
+| `newTab`   | opens in a new tab                               |
+| `external` | goes to another site. Only screen readers get it |
+
+Replace them for one link with `texts`, or for the whole app with `hnProvideLinkTexts`. They are also the texts of the links in Linkbox, Side Navigation, Header and Footer.
+
+## Accessibility
+
+- **Keyboard:** `Tab` moves focus to the link, and `Enter` follows it.
+- **Text:** the text says where the link goes, also without the sentence around it. Do not use "Click here".
+- **Icons:** they are decorative. Screen readers hear "goes to another site" and "opens in a new tab" as text.
+- **Colour:** a link has a line below it, so people do not need to see its colour.
+- **Target size:** a link in a text is as high as its line. WCAG allows this in a sentence. Leave space between links in a list.
+- **Forced colours:** the link uses the system colours for links.
+- **Motion:** there are no transitions or animations.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+Set these custom properties on a link or on any element around it:
+
+| Custom property           | Changes                         |
+| ------------------------- | ------------------------------- |
+| `--hn-link-color`         | Colour                          |
+| `--hn-link-color-visited` | Colour after people followed it |
+
+Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+## Differences from HDS
+
+Compared with Link in `hds-react` 6.0.10. The sizes, the spacing and the use of colour are the same, except for these intended differences:
+
+| HDS                                                                   | Hieno                                | Reason                                                   |
+| --------------------------------------------------------------------- | ------------------------------------ | -------------------------------------------------------- |
+| `openInNewTab`                                                        | The native `target`                  | There is one way to say it                               |
+| An external link has an `aria-label` with its whole text              | A hidden text at the end             | Browsers translate it, and any content works in the link |
+| `openInExternalDomainAriaLabel` and `openInNewTabLabel` for each link | `texts`, or one provider for the app | The texts are the same everywhere                        |
+| `disableVisitedStyles`                                                | `[visited]="false"`                  | An input says what it does, not what it does not do      |
+| `useButtonStyles`                                                     | `<a hnButton>`                       | It already exists                                        |
+| Without a size, a link is medium                                      | It is as large as the text around it | Most links are in a text                                 |

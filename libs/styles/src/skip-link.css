@@ -1,0 +1,38 @@
+/*
+ * Contract:
+ *   .hn-skip-link   an <a href> at the start of the page, visible only while it has focus
+ */
+@layer hieno {
+  .hn-skip-link {
+    background-color: var(--hn-color-action);
+    block-size: 1px;
+    clip-path: inset(50%);
+    color: var(--hn-color-on-action);
+    font-family: var(--hn-control-font-family);
+    font-size: var(--hn-control-font-size);
+    font-weight: var(--hn-control-font-weight);
+    inline-size: 1px;
+    inset-block-start: 0;
+    inset-inline-start: 50%;
+    line-height: var(--hn-control-line-height);
+    overflow: hidden;
+    position: absolute;
+    white-space: nowrap;
+    z-index: 5;
+  }
+
+  .hn-skip-link:focus {
+    block-size: auto;
+    clip-path: none;
+    inline-size: auto;
+    outline: var(--hn-focus-width) solid var(--hn-color-on-action);
+    outline-offset: calc(-2 * var(--hn-focus-width));
+    padding: var(--hn-control-small-padding-block)
+      var(--hn-control-small-padding-inline);
+    translate: -50% 0;
+  }
+
+  .hn-skip-link:focus:dir(rtl) {
+    translate: 50% 0;
+  }
+}

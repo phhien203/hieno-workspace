@@ -1,0 +1,217 @@
+/*
+ * Contract:
+ *   .hn-side-navigation           holds the next two
+ *   .hn-side-navigation-toggle    a <button>, only on a small screen
+ *     [aria-expanded]             "true" while people see the navigation there
+ *   .hn-side-navigation-content   a <nav> with a <ul>, or several with a line between them
+ *     [data-open]                 people see it on a small screen
+ *   .hn-side-navigation-link      an <a href>, or the <button> of a group
+ *     [aria-current="page"]       the page that is open
+ *     [aria-expanded]             a group
+ *     [data-external]             goes to another site
+ *   .hn-side-navigation-group     holds that button, and an element with a <ul>
+ *   .hn-side-navigation-icon      optional, before the text; hidden when empty
+ *
+ * Apps can set --hn-side-navigation-background, --hn-side-navigation-background-active, which
+ * is also the background under the pointer, --hn-side-navigation-color and
+ * --hn-side-navigation-indicator-color. The names that start with --_ are private. The icons
+ * are Lucide chevron-down and external-link.
+ */
+@layer hieno {
+  .hn-side-navigation {
+    --_active: var(
+      --hn-side-navigation-background-active,
+      var(--hn-color-surface-muted)
+    );
+    --_chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    --_external: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6'/%3E%3C/svg%3E");
+
+    background-color: var(
+      --hn-side-navigation-background,
+      var(--hn-color-surface)
+    );
+    color: var(--hn-side-navigation-color, var(--hn-color-text));
+    display: block;
+    font-family: var(--hn-body-font-family);
+    font-size: var(--hn-body-font-size);
+    line-height: var(--hn-body-line-height);
+  }
+
+  .hn-side-navigation-content ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .hn-side-navigation-content > ul + ul {
+    border-block-start: var(--hn-divider-width) solid var(--hn-color-divider);
+    margin-block-start: var(--hn-spacing-inline-gap);
+    padding-block-start: var(--hn-spacing-inline-gap);
+  }
+
+  .hn-side-navigation-group {
+    display: block;
+  }
+
+  .hn-side-navigation-link,
+  .hn-side-navigation-toggle {
+    align-items: center;
+    appearance: none;
+    background-color: transparent;
+    border: 0;
+    border-radius: 0;
+    box-sizing: border-box;
+    color: inherit;
+    column-gap: var(--hn-spacing-inline-gap);
+    cursor: pointer;
+    display: flex;
+    font: inherit;
+    font-weight: var(--hn-control-font-weight);
+    inline-size: 100%;
+    margin: 0;
+    min-block-size: var(--hn-side-navigation-min-size);
+    overflow-wrap: anywhere;
+    padding: var(--hn-spacing-inline-gap) var(--hn-spacing-stack-gap);
+    position: relative;
+    text-align: start;
+    text-decoration: none;
+  }
+
+  .hn-side-navigation-group ul .hn-side-navigation-link {
+    font-size: var(--hn-body-font-size-small);
+    font-weight: var(--hn-body-font-weight);
+    min-block-size: var(--hn-side-navigation-sub-min-size);
+    padding-block: var(--hn-field-gap);
+    padding-inline-start: calc(
+      var(--hn-spacing-stack-gap) + var(--hn-spacing-inline-gap)
+    );
+  }
+
+  .hn-side-navigation-link:hover {
+    background-color: var(--_active);
+  }
+
+  .hn-side-navigation-link[aria-current]:not([aria-current='false']),
+  .hn-side-navigation-group:has([aria-current]:not([aria-current='false']))
+    > [aria-expanded='false'] {
+    background-color: var(--_active);
+    font-weight: var(--hn-heading-font-weight);
+  }
+
+  .hn-side-navigation-link:where(
+      [aria-current]:not([aria-current='false'])
+    )::before,
+  :where(
+      .hn-side-navigation-group:has([aria-current]:not([aria-current='false']))
+    )
+    > .hn-side-navigation-link:where([aria-expanded='false'])::before {
+    background-color: var(
+      --hn-side-navigation-indicator-color,
+      var(--hn-color-action)
+    );
+    content: '';
+    inline-size: var(--hn-side-navigation-indicator-width);
+    inset-block: 0;
+    inset-inline-start: 0;
+    position: absolute;
+  }
+
+  /* Inside, because the links touch each other. */
+  .hn-side-navigation-link:focus-visible,
+  .hn-side-navigation-toggle:focus-visible {
+    outline: var(--hn-focus-width) solid var(--hn-color-focus);
+    outline-offset: calc(-1 * var(--hn-focus-width));
+  }
+
+  .hn-side-navigation-icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    font-size: var(--hn-control-icon-size);
+    line-height: 1;
+  }
+
+  .hn-side-navigation-icon:empty {
+    display: none;
+  }
+
+  .hn-side-navigation-icon > :is(svg, img) {
+    block-size: 1em;
+    inline-size: 1em;
+  }
+
+  .hn-side-navigation-link[aria-expanded]::after,
+  .hn-side-navigation-toggle::after,
+  .hn-side-navigation-link[data-external]::after {
+    background-color: currentcolor;
+    block-size: var(--hn-control-icon-size);
+    content: '';
+    flex-shrink: 0;
+    inline-size: var(--hn-control-icon-size);
+    margin-inline-start: auto;
+    mask: var(--_chevron) center / contain no-repeat;
+  }
+
+  .hn-side-navigation-link[data-external]::after {
+    block-size: 1em;
+    inline-size: 1em;
+    mask-image: var(--_external);
+  }
+
+  .hn-side-navigation-link[aria-expanded='true']::after,
+  .hn-side-navigation-toggle[aria-expanded='true']::after {
+    scale: 1 -1;
+  }
+
+  .hn-side-navigation-toggle {
+    border: var(--hn-control-border-width) solid var(--hn-color-text);
+  }
+
+  .hn-side-navigation-toggle:hover {
+    background-color: var(--_active);
+  }
+
+  @media (max-width: 767.98px) {
+    .hn-side-navigation-content:not([data-open]) {
+      display: none;
+    }
+
+    .hn-side-navigation {
+      position: relative;
+    }
+
+    .hn-side-navigation-content {
+      background-color: var(
+        --hn-side-navigation-background,
+        var(--hn-color-surface)
+      );
+      border: var(--hn-control-border-width) solid var(--hn-color-text);
+      border-block-start: 0;
+      box-shadow: var(--hn-shadow-raised);
+      inset-block-start: 100%;
+      inset-inline: 0;
+      position: absolute;
+      z-index: 2;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .hn-side-navigation-toggle {
+      display: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .hn-side-navigation-link::before {
+      background-color: Highlight;
+    }
+
+    .hn-side-navigation-link:hover {
+      text-decoration: underline;
+    }
+
+    .hn-side-navigation-link::after,
+    .hn-side-navigation-toggle::after {
+      background-color: ButtonText;
+    }
+  }
+}

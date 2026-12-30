@@ -1,0 +1,160 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './cookie-consent.stories'
+
+<Meta of={Stories} />
+
+# Cookie Consent
+
+Cookie consent asks people what a site may store in their browser, remembers the answer, and follows it.
+
+```ts
+import {
+  HnCookieBanner,
+  HnCookieConsent,
+  HnCookieSettings,
+  hnProvideCookieConsent,
+} from '@hieno/angular/cookie-consent'
+```
+
+<Canvas of={Stories.Default} />
+
+**This component does not make a site legal by itself.** ADR 0010 in the repository has the rules that we found, their sources, and what your app has to do. It is not legal advice.
+
+## Say what the site stores
+
+List everything that the site and its scripts store: cookies, local and session storage, databases and caches. Make one group for each purpose.
+
+```ts
+bootstrapApplication(App, {
+  providers: [
+    hnProvideCookieConsent({
+      site: 'Hieno Library',
+      groups: [
+        {
+          id: 'necessary',
+          label: 'Necessary',
+          description: 'The site does not work without them.',
+          required: true,
+          items: [],
+        },
+        {
+          id: 'statistics',
+          label: 'Statistics',
+          description: 'We count visits to make the site better.',
+          items: [
+            {
+              name: '_count_*',
+              storage: 'cookie',
+              purpose: 'Counts visits',
+              provider: 'Counter Ltd',
+              duration: '1 year',
+            },
+          ],
+        },
+      ],
+    }),
+  ],
+})
+```
+
+`site` and `groups` can be functions that read a signal, for a site with several languages. The cookie of the component itself is added to the first required group.
+
+| Setting      | Meaning                                                                                                                               |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `cookieName` | The cookie that holds the choices. `hn-cookie-consent` by default                                                                     |
+| `domain`     | Its domain, to share the choices with subdomains                                                                                      |
+| `maxAgeDays` | After how many days to ask again. 180 by default                                                                                      |
+| `monitor`    | `interval` in milliseconds, 5000 by default, and `removeUnknown` to delete storage that is in no group. `false` turns the monitor off |
+
+## The banner
+
+Put `<hn-cookie-banner />` at the start of the page, before the header. It appears only when there is something to ask.
+
+<Canvas of={Stories.Open} />
+<Canvas of={Stories.Groups} />
+
+Put a link or button on every page that calls `openBanner()`, or a link to a page with the settings. Taking back consent has to be as easy as giving it.
+
+## The settings page
+
+<Canvas of={Stories.Settings} />
+
+## Follow the choice
+
+Load nothing that needs consent before `has()` is true. It is a signal, and always `false` on the server.
+
+```ts
+export class Player {
+  protected readonly consent = inject(HnCookieConsent)
+}
+```
+
+```html
+@if (consent.has('videos')) {
+<app-video />
+} @else {
+<button hnButton type="button" (click)="consent.openBanner()">
+  Choose cookies to see the video
+</button>
+}
+```
+
+- When people take back their consent, the component deletes what is in the group. A script that is already running can write it again, so load the page again if you cannot stop the script.
+- The component asks again when you add, rename or remove an item, or change the `version` of a group. Change `version` when the purpose or a provider changes. A translation does not ask again.
+- `record()` is the proof of the choice. Send it to your server in an `effect` if you have to keep it.
+- `issues()` lists storage that should not be there: `unknown` is in no group, and `without-consent` belongs to a group that people refused. Use it to find what is missing in your list.
+
+## Limits
+
+- A script cannot see or delete `HttpOnly` cookies, or what another site stored in its own context. Delete those on the server.
+- For databases and caches, a browser that does not list them hides them from the monitor.
+- Safari deletes cookies that a script wrote after 7 days without a visit, so people see the banner again.
+
+## Focus and right to left
+
+<Canvas of={Stories.Focus} />
+<Canvas of={Stories.RightToLeft} />
+
+## Replace the built-in texts
+
+`HnCookieConsentTexts` lists all of them, with comments. Replace them for the whole app with `hnProvideCookieConsentTexts`. Read the `introduction` with care. It has to be true for your site.
+
+## Accessibility
+
+- **Keyboard:** the banner is the first thing that `Tab` reaches. It does not trap focus, and `Escape` does nothing, because closing it would not be a choice.
+- **Screen readers:** the banner is a region with a name. It does not take focus when a page opens. When people open it themselves, focus moves to its heading, and back to the button after a choice.
+- **Announcement:** after a choice, screen readers hear that it is saved.
+- **Space:** while the banner is open, the page has more space at the end, so the banner hides nothing for good. It takes at most 80% of the window, and scrolls.
+- **Equal buttons:** accepting everything and refusing everything look the same and are next to each other. Do not change one of them.
+- **Language:** translate the texts and the groups into the language of the page.
+- **Target size:** the buttons are at least 44 pixels high.
+- **Forced colours:** the banner has an edge at the top.
+- **Motion:** there are no transitions or animations.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+Set these custom properties on any element around the banner or on any element around it:
+
+| Custom property                  | Changes     |
+| -------------------------------- | ----------- |
+| `--hn-cookie-consent-text-width` | Widest text |
+
+Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+## Differences from HDS
+
+Compared with Cookie Consent in `hds-react` 6.0.10. The place, the edge at the top and the largest height are the same, except for these intended differences:
+
+| HDS                                                                 | Hieno                                                               | Reason                                                |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------- | ----------------------------------------------------- |
+| A core in plain JavaScript that makes its own page in a shadow root | Angular components                                                  | They use the tokens, texts and components of Hieno    |
+| Settings in a JSON file or an object                                | `hnProvideCookieConsent` in the app                                 | TypeScript checks them, and nothing has to load first |
+| "Accept all" and "Accept only necessary" are secondary buttons      | Both are primary buttons                                            | They are easier to find, and still the same           |
+| Accept all disappears while people choose                           | It stays                                                            | No choice needs an extra step                         |
+| Asks again after 100 days                                           | After 180 days, or `maxAgeDays`                                     | See ADR 0010                                          |
+| The app has to list the cookie of the component                     | The component does it                                               | It cannot be forgotten                                |
+| A time for each accepted group                                      | `record()`, with one time, a random id and also what people refused | A site has to be able to prove consent                |
+| A list of cookies for robots                                        | Left out                                                            | Put them in a required group                          |
+| Events in the window                                                | Signals                                                             | An `effect` or a template follows them                |

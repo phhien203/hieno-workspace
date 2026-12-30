@@ -1,0 +1,246 @@
+/*
+ * Contract:
+ *   .hn-footer                 a <footer> with a .hn-footer-content
+ *   .hn-footer-title           the name of the site
+ *   .hn-footer-navigation      a <nav> with a <ul>, or with several .hn-footer-group
+ *   .hn-footer-group           holds a .hn-footer-group-heading and a <ul>
+ *   .hn-footer-utilities       a row of links
+ *   .hn-footer-base            the last row
+ *   .hn-footer-logo            an <img> or <svg>, or an <a href> with one
+ *   .hn-footer-link            an <a href>, with an optional .hn-footer-icon
+ *     [data-external]          goes to another site
+ *   .hn-footer-back-to-top     a <button>
+ *
+ * Apps can set --hn-footer-background, --hn-footer-color, which is also the colour of the
+ * focus outline, --hn-footer-divider-color and --hn-footer-logo-size. The names that start
+ * with --_ are private. The icons are Lucide external-link and arrow-up.
+ */
+@layer hieno {
+  .hn-footer {
+    --_color: var(--hn-footer-color, var(--hn-color-text));
+    --_divider: var(--hn-divider-width) solid
+      var(--hn-footer-divider-color, var(--hn-color-divider));
+    --_gap: var(--hn-spacing-block-gap);
+
+    background-color: var(
+      --hn-footer-background,
+      var(--hn-color-surface-muted)
+    );
+    color: var(--_color);
+    display: block;
+    font-family: var(--hn-body-font-family);
+    font-size: var(--hn-body-font-size);
+    line-height: var(--hn-body-line-height);
+    overflow-wrap: break-word;
+  }
+
+  .hn-footer-content {
+    box-sizing: border-box;
+    display: grid;
+    gap: var(--_gap);
+    grid-template-columns: minmax(0, 1fr);
+    margin-inline: auto;
+    max-inline-size: calc(
+      var(--hn-container-max-width) + 2 * var(--hn-spacing-page-margin)
+    );
+    padding: var(--_gap) var(--hn-spacing-page-margin);
+  }
+
+  .hn-footer ul {
+    display: grid;
+    gap: var(--hn-spacing-inline-gap);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .hn-footer p {
+    margin: 0;
+  }
+
+  .hn-footer-title {
+    font-size: var(--hn-heading-font-size-m);
+    font-weight: var(--hn-heading-font-weight);
+    line-height: var(--hn-heading-line-height);
+    margin: 0;
+  }
+
+  .hn-footer-navigation,
+  .hn-footer-navigation > ul {
+    display: grid;
+    gap: var(--_gap);
+    grid-template-columns: repeat(
+      auto-fill,
+      minmax(min(var(--hn-footer-column-width), 100%), 1fr)
+    );
+  }
+
+  .hn-footer-navigation > ul {
+    gap: var(--hn-spacing-inline-gap) var(--_gap);
+    grid-column: 1 / -1;
+  }
+
+  .hn-footer-group-heading {
+    font-size: var(--hn-body-font-size-large);
+    font-weight: var(--hn-heading-font-weight);
+    line-height: var(--hn-body-line-height);
+    margin: 0 0 var(--hn-spacing-inline-gap);
+  }
+
+  .hn-footer-link,
+  .hn-footer-group-heading a {
+    color: inherit;
+    text-decoration: none;
+    text-underline-offset: 0.15em;
+  }
+
+  .hn-footer-link:hover,
+  .hn-footer-group-heading a:hover,
+  .hn-footer-back-to-top:hover {
+    text-decoration: underline;
+  }
+
+  .hn-footer :is(a, button):focus-visible {
+    outline: var(--hn-focus-width) solid
+      var(--hn-footer-color, var(--hn-color-focus));
+    outline-offset: 0;
+  }
+
+  .hn-footer-link:has(> .hn-footer-icon:not(:empty)) {
+    align-items: center;
+    display: inline-flex;
+  }
+
+  .hn-footer-icon {
+    display: inline-block;
+    font-size: var(--hn-control-icon-size);
+    line-height: 1;
+    margin-inline-end: var(--hn-field-gap);
+    vertical-align: middle;
+  }
+
+  .hn-footer-icon:empty {
+    display: none;
+  }
+
+  .hn-footer-icon > :is(svg, img) {
+    block-size: 1em;
+    display: block;
+    inline-size: 1em;
+  }
+
+  .hn-footer-link[data-external]::after {
+    background-color: currentcolor;
+    block-size: 1em;
+    content: '';
+    display: inline-block;
+    inline-size: 1em;
+    margin-inline-start: var(--hn-field-gap);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+    vertical-align: -0.125em;
+  }
+
+  .hn-footer-utilities,
+  .hn-footer-base {
+    align-items: center;
+    border-block-start: var(--_divider);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--hn-spacing-stack-gap) var(--_gap);
+    padding-block-start: var(--_gap);
+  }
+
+  .hn-footer-content > :first-child {
+    border: 0;
+    padding-block-start: 0;
+  }
+
+  .hn-footer-utilities {
+    justify-content: space-between;
+  }
+
+  .hn-footer-utilities > ul,
+  .hn-footer-base > ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--hn-spacing-inline-gap) var(--_gap);
+  }
+
+  .hn-footer-base {
+    font-size: var(--hn-body-font-size-small);
+  }
+
+  .hn-footer-base .hn-footer-link {
+    text-decoration: underline;
+  }
+
+  .hn-footer-base .hn-footer-link:hover {
+    text-decoration-thickness: var(--hn-link-underline-width-hover);
+  }
+
+  .hn-footer-logo {
+    color: inherit;
+    display: block;
+  }
+
+  :is(img, svg).hn-footer-logo,
+  .hn-footer-logo > :is(img, svg) {
+    block-size: var(--hn-footer-logo-size);
+    display: block;
+    inline-size: auto;
+    max-inline-size: 100%;
+  }
+
+  .hn-footer-back-to-top {
+    align-items: center;
+    appearance: none;
+    background-color: transparent;
+    border: 0;
+    border-radius: 0;
+    color: inherit;
+    column-gap: var(--hn-spacing-inline-gap);
+    cursor: pointer;
+    display: flex;
+    font: inherit;
+    font-size: var(--hn-body-font-size-large);
+    font-weight: var(--hn-heading-font-weight);
+    margin: 0;
+    margin-inline-start: auto;
+    min-block-size: var(--hn-control-small-min-size);
+    padding: 0;
+    text-underline-offset: 0.15em;
+  }
+
+  .hn-footer-back-to-top::after {
+    background-color: currentcolor;
+    block-size: var(--hn-control-icon-size);
+    content: '';
+    inline-size: var(--hn-control-icon-size);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 7-7 7 7M12 19V5'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+  }
+
+  @media (min-width: 768px) {
+    .hn-footer-content {
+      max-inline-size: calc(
+        var(--hn-container-max-width) + 2 * var(--hn-spacing-page-margin-wide)
+      );
+      padding-inline: var(--hn-spacing-page-margin-wide);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .hn-footer {
+      border-block-start: var(--hn-divider-width) solid CanvasText;
+    }
+
+    .hn-footer-link::after {
+      background-color: LinkText;
+    }
+
+    .hn-footer-back-to-top::after {
+      background-color: ButtonText;
+    }
+  }
+}

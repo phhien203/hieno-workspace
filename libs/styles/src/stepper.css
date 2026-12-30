@@ -1,0 +1,234 @@
+/*
+ * Contract:
+ *   .hn-stepper             holds the bar and the heading
+ *     [data-size]           small, medium
+ *   .hn-stepper-bar         holds the next one, and .hn-scroll-button, see scroll-button.css
+ *   .hn-stepper-scroll      scrolls when the steps do not fit
+ *   .hn-stepper-list        an <ol>
+ *   .hn-stepper-step        an <li>
+ *     [data-state]          available, completed, attention, paused, disabled
+ *   .hn-stepper-button      a <button>, with the same [data-state]
+ *     [aria-current="step"] the step that is open
+ *   .hn-stepper-circle      shows its [data-number]
+ *   .hn-stepper-label       only when the size is medium
+ *   .hn-stepper-heading     takes focus when another step opens
+ *
+ * Apps can set --hn-stepper-color and --hn-stepper-background. The names that start with --_
+ * are private. The icons are Lucide check, and our own exclamation mark and pause.
+ */
+@layer hieno {
+  .hn-stepper {
+    --_background: var(--hn-stepper-background, var(--hn-color-surface));
+    --_color: var(--hn-stepper-color, var(--hn-color-action));
+    --_width: var(--hn-stepper-step-width);
+
+    background-color: var(--_background);
+    color: var(--hn-color-text);
+    display: block;
+    font-family: var(--hn-body-font-family);
+    font-size: var(--hn-body-font-size);
+    line-height: var(--hn-body-line-height);
+  }
+
+  .hn-stepper[data-size='small'] {
+    --_width: var(--hn-stepper-small-step-width);
+  }
+
+  .hn-stepper-bar {
+    position: relative;
+  }
+
+  .hn-stepper-scroll {
+    isolation: isolate;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .hn-stepper-list {
+    display: flex;
+    list-style: none;
+    margin: 0;
+    min-inline-size: fit-content;
+    padding: 0;
+  }
+
+  .hn-stepper-step {
+    box-sizing: border-box;
+    display: flex;
+    flex: 1 0 var(--_width);
+    inline-size: var(--_width);
+    justify-content: center;
+    min-inline-size: 0;
+    padding: var(--hn-focus-width);
+    position: relative;
+  }
+
+  /* From the centre of the step before to the centre of this one, behind the circles. */
+  .hn-stepper-step:not(:first-child)::before {
+    background-color: var(--_color);
+    block-size: var(--hn-control-border-width);
+    content: '';
+    inline-size: 100%;
+    inset-block-start: calc(
+      var(--hn-focus-width) + var(--hn-field-gap) +
+        (var(--hn-stepper-size) - var(--hn-control-border-width)) / 2
+    );
+    inset-inline-end: 50%;
+    position: absolute;
+  }
+
+  .hn-stepper-step[data-state='disabled']::before {
+    background-color: var(--hn-color-divider);
+  }
+
+  .hn-stepper-button {
+    align-items: center;
+    appearance: none;
+    background-color: transparent;
+    border: 0;
+    border-radius: 0;
+    color: var(--_color);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    font: inherit;
+    margin: 0;
+    max-inline-size: 100%;
+    min-inline-size: var(--hn-stepper-size);
+    padding: var(--hn-field-gap) 0;
+    position: relative;
+    row-gap: var(--hn-field-gap);
+    z-index: 1;
+  }
+
+  .hn-stepper-circle {
+    align-items: center;
+    background-color: var(--_background);
+    block-size: var(--hn-stepper-size);
+    border: var(--hn-control-border-width) solid currentcolor;
+    border-radius: 50%;
+    box-sizing: border-box;
+    display: flex;
+    font-weight: var(--hn-control-font-weight);
+    inline-size: var(--hn-stepper-size);
+    justify-content: center;
+    line-height: 1;
+  }
+
+  .hn-stepper-circle::before {
+    content: attr(data-number);
+  }
+
+  .hn-stepper-label {
+    font-weight: var(--hn-control-font-weight);
+    max-inline-size: 100%;
+    overflow-wrap: anywhere;
+    text-align: center;
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+
+  .hn-stepper-button:hover .hn-stepper-label {
+    text-decoration-thickness: var(--hn-control-border-width);
+  }
+
+  .hn-stepper-button:not(:disabled):hover .hn-stepper-circle {
+    background-color: var(--hn-color-action-subtle);
+  }
+
+  .hn-stepper-button:focus-visible {
+    outline: var(--hn-focus-width) solid var(--hn-color-focus);
+    outline-offset: 0;
+  }
+
+  /* A shape stands for the number. The name of the button says the number and the state. */
+  .hn-stepper-button:not([aria-current]):is(
+      [data-state='completed'],
+      [data-state='attention'],
+      [data-state='paused']
+    )
+    .hn-stepper-circle::before {
+    background-color: currentcolor;
+    block-size: var(--hn-spacing-stack-gap);
+    content: '';
+    inline-size: var(--hn-spacing-stack-gap);
+    mask: var(--_icon) center / contain no-repeat;
+  }
+
+  .hn-stepper-button[data-state='completed'] {
+    --_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+  }
+
+  .hn-stepper-button[data-state='attention'] {
+    --_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M12 3v10M12 20v.01'/%3E%3C/svg%3E");
+  }
+
+  .hn-stepper-button[data-state='paused'] {
+    --_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M8 4v16M16 4v16'/%3E%3C/svg%3E");
+  }
+
+  .hn-stepper-button[data-state='completed']:not([aria-current])
+    .hn-stepper-circle,
+  .hn-stepper-button[data-state='completed']:not([aria-current]):hover
+    .hn-stepper-circle {
+    background-color: var(--_color);
+  }
+
+  .hn-stepper-button[data-state='completed']:not([aria-current])
+    .hn-stepper-circle::before {
+    background-color: var(--_background);
+  }
+
+  .hn-stepper-button[aria-current] .hn-stepper-circle {
+    border-width: calc(2 * var(--hn-control-border-width));
+  }
+
+  .hn-stepper-button[aria-current] .hn-stepper-label {
+    color: var(--hn-color-text);
+    font-weight: var(--hn-heading-font-weight);
+    text-decoration: none;
+  }
+
+  .hn-stepper-button:disabled {
+    color: var(--hn-color-text-disabled);
+    cursor: not-allowed;
+  }
+
+  .hn-stepper-button:disabled .hn-stepper-label {
+    text-decoration: none;
+  }
+
+  .hn-stepper-heading {
+    font-size: var(--hn-heading-font-size-l);
+    font-weight: var(--hn-heading-font-weight);
+    inline-size: fit-content;
+    line-height: var(--hn-heading-line-height);
+    margin-block-start: var(--hn-spacing-block-gap);
+    max-inline-size: 100%;
+    overflow-wrap: break-word;
+  }
+
+  .hn-stepper-heading:focus {
+    outline: var(--hn-focus-width) solid var(--hn-color-focus);
+    outline-offset: 0;
+  }
+
+  @media (forced-colors: active) {
+    .hn-stepper-step::before {
+      background-color: CanvasText;
+    }
+
+    .hn-stepper-button:disabled {
+      color: GrayText;
+    }
+
+    .hn-stepper-button:not([aria-current]):is(
+        [data-state='completed'],
+        [data-state='attention'],
+        [data-state='paused']
+      )
+      .hn-stepper-circle::before {
+      background-color: ButtonText;
+    }
+  }
+}
