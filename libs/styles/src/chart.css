@@ -20,7 +20,7 @@
 @layer hieno {
   .hn-chart {
     --_background: var(--hn-chart-background, var(--hn-color-surface));
-    --_gap: var(--hn-chart-marker-size);
+    --_gap: var(--hn-chart-padding);
 
     background-color: var(--_background);
     color: var(--hn-color-text);
@@ -223,7 +223,7 @@
     flex-wrap: wrap;
     margin: 0;
     min-block-size: 1lh;
-    min-inline-size: min(100%, var(--hn-chart-default-height));
+    min-inline-size: min(100%, var(--hn-chart-values-width));
   }
 
   .hn-chart-icon {

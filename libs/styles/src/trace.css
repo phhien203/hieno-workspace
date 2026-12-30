@@ -9,7 +9,7 @@
  *     [data-state]          pending, running, done, error
  *   .hn-trace-icon          shows the state
  *   .hn-trace-label         what happens
- *   .hn-trace-state         the state as text; people see it only for an error
+ *   .hn-trace-state         the state as text, with .hn-visually-hidden except for an error
  *   .hn-trace-detail        optional, a short text after the label
  *   .hn-trace-result        the content of the step; hidden when empty
  *
@@ -137,15 +137,6 @@
   .hn-trace-result {
     color: var(--hn-surface-color, var(--hn-color-text-muted));
     font-size: var(--hn-body-font-size-small);
-  }
-
-  .hn-trace-step:not([data-state='error']) .hn-trace-state {
-    block-size: 1px;
-    clip-path: inset(50%);
-    inline-size: 1px;
-    overflow: hidden;
-    position: absolute;
-    white-space: nowrap;
   }
 
   .hn-trace-step[data-state='error'] > .hn-trace-icon,

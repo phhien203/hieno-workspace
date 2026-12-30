@@ -60,6 +60,7 @@
     :is(
       .hn-surface,
       .hn-linkbox:not([data-transparent]),
+      .hn-message-scroller-latest,
       .hn-notification,
       .hn-accordion[data-card],
       .hn-attachment,

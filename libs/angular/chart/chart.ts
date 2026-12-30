@@ -30,6 +30,9 @@ const STYLES = 6
 /** How much of a category its bars fill. The rest is the space between categories. */
 const FILLED = 0.8
 
+/** Enough for every value, but without what is left over from calculating with fractions. */
+const MOST_DIGITS: Intl.NumberFormatOptions = { maximumFractionDigits: 10 }
+
 /** The points of the lines, with the centre at 0. Each series has another shape. */
 const SHAPES = [
   'M-5 0a5 5 0 1 0 10 0a5 5 0 1 0-10 0z',
@@ -331,9 +334,12 @@ export class HnChart {
     }
   })
 
-  private readonly numberFormat = computed(
-    () => new Intl.NumberFormat(this.locale, this.format()),
-  )
+  private readonly numberFormat = computed(() => {
+    const format = this.format()
+    // Otherwise 1.2% and 0.0001 become 1% and 0. Compact numbers are rounded on purpose.
+    const digits = format.notation === 'compact' ? {} : MOST_DIGITS
+    return new Intl.NumberFormat(this.locale, { ...digits, ...format })
+  })
 
   // All places are percentages, so the server can draw the chart without knowing its size.
   protected readonly drawing = computed(() => {

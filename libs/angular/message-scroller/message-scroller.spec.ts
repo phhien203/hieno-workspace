@@ -15,7 +15,7 @@ const ITEM = 60
   template: `
     <hn-message-scroller [follow]="follow()" [texts]="{ name: 'Chat' }">
       @for (id of ids(); track id) {
-        <p [hnMessageScrollerItem]="id">{{ id }}</p>
+        <p [hnMessageScrollerItem]="id" [anchor]="id === anchor()">{{ id }}</p>
       }
     </hn-message-scroller>
   `,
@@ -23,6 +23,7 @@ const ITEM = 60
 class Host {
   readonly ids = signal(['a', 'b', 'c', 'd', 'e'])
   readonly follow = signal(true)
+  readonly anchor = signal('')
   readonly scroller = viewChild.required(HnMessageScroller)
 }
 
@@ -123,6 +124,19 @@ describe('HnMessageScroller', () => {
     app.ids.update((ids) => [...ids, 'f'])
     await settle()
     expect(area.scrollTop).toBe(200)
+  })
+
+  it('moves a new message with an anchor to the top', async () => {
+    const { app, area, settle } = await setup()
+    app.anchor.set('f')
+    app.ids.update((ids) => [...ids, 'f', 'g', 'h'])
+    await settle()
+    const message = area.querySelector('[data-message-id=f]') as HTMLElement
+    const { top } = message.getBoundingClientRect()
+    expect(top).toBeGreaterThanOrEqual(0)
+    // Brain leaves a part of the message before it visible.
+    expect(top).toBeLessThanOrEqual(64)
+    expect(area.scrollTop).toBeLessThan(8 * ITEM - HEIGHT)
   })
 
   it('goes to a message', async () => {

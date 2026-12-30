@@ -25,7 +25,7 @@ When people have to see all questions, or go back to compare answers, use one fo
 | `optional`                       | Shows a button that skips the question                                                     |
 | `(skipped)`                      | People skipped the question. Remove an answer that they already gave                       |
 
-`(finished)` tells the app that people sent the last question and that every answer is valid. If an earlier answer has an error, that question opens instead. The questionnaire does not send or save anything.
+`(finished)` tells the app that people sent the last question and that every answer is valid. If an earlier answer has an error, that question opens instead. The questionnaire does not send or save anything. While a validator still waits for a server, people stay at the question, so show there that you are checking the answer.
 
 It has its own `<form>`, so do not put it in another one. The questions that people do not see stay on the page, and keep their answers. A question can be inside `@if`, for example when it depends on another answer.
 

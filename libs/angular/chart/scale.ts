@@ -10,7 +10,7 @@ const STEPS = [1, 2, 5, 10]
 const MOST_STEPS = 5
 
 /** Removes what is left over from calculating with fractions, such as 0.30000000000000004. */
-export const round = (value: number) => Number(value.toPrecision(10))
+export const round = (value: number) => Number(value.toPrecision(15))
 
 export function createScale(
   values: readonly number[],
@@ -19,10 +19,12 @@ export function createScale(
   const all = startsAtZero || values.length === 0 ? [0, ...values] : values
   let low = Math.min(...all)
   let high = Math.max(...all)
-  if (low === high) {
+  const size = Math.max(Math.abs(low), Math.abs(high))
+  if (high - low <= size * 1e-12) {
     // One value is in the middle. Without any value, or with only zero, the axis goes to 1.
-    if (low !== 0) low -= 1
-    high += 1
+    const space = Math.max(1, size / 10)
+    if (low !== 0) low -= space
+    high += space
   }
 
   const power = 10 ** Math.floor(Math.log10((high - low) / MOST_STEPS))

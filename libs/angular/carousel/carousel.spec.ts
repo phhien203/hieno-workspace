@@ -1,6 +1,6 @@
 import { Component, signal } from '@angular/core'
 import { TestBed } from '@angular/core/testing'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { HnCarousel, HnCarouselSlide, hnProvideCarouselTexts } from './index'
 
 const WIDTH = 100
@@ -28,7 +28,9 @@ async function setup() {
 
   // jsdom has no layout. Here every slide is as wide as the area.
   const area = host.querySelector('.hn-carousel-scroll') as HTMLElement
-  const slides = () => [...host.querySelectorAll<HTMLElement>('[role=group]')]
+  const slides = () => [
+    ...host.querySelectorAll<HTMLElement>('hn-carousel-slide'),
+  ]
   let position = 0
   Object.defineProperties(area, {
     clientWidth: { value: WIDTH },
@@ -114,6 +116,54 @@ describe('HnCarousel', () => {
     page.app.selected.set(1)
     await page.fixture.whenStable()
     expect(page.area.scrollLeft).toBe(WIDTH)
+  })
+
+  it('says which slides are left when one goes away', async () => {
+    const page = await setup()
+    for (const [index, slide] of page.slides().entries()) {
+      slide.getBoundingClientRect = () => new DOMRect(index * 30, 0, 30, 50)
+    }
+    await page.scroll()
+    expect(page.status()).toBe('1 to 3 of 3')
+
+    page.app.photos.set(['Lake', 'Forest'])
+    await page.fixture.whenStable()
+    expect(page.status()).toBe('1 to 2 of 2')
+  })
+
+  it('goes to the selected slide when it was hidden at first', async () => {
+    let resize: () => void = vi.fn()
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(callback: () => void) {
+          const before = resize
+          resize = () => {
+            before()
+            callback()
+          }
+        }
+        observe = vi.fn()
+        disconnect = vi.fn()
+      },
+    )
+    const fixture = TestBed.createComponent(Host)
+    fixture.componentInstance.selected.set(2)
+    await fixture.whenStable()
+    expect(fixture.componentInstance.selected()).toBe(2)
+
+    const host = fixture.nativeElement as HTMLElement
+    const area = host.querySelector('.hn-carousel-scroll') as HTMLElement
+    area.getBoundingClientRect = () => new DOMRect(0, 0, WIDTH, 50)
+    host.querySelectorAll('hn-carousel-slide').forEach((slide, index) => {
+      slide.getBoundingClientRect = () =>
+        new DOMRect(index * WIDTH - area.scrollLeft, 0, WIDTH, 50)
+    })
+    resize()
+    await fixture.whenStable()
+    expect(fixture.componentInstance.selected()).toBe(2)
+    expect(area.scrollLeft).toBe(2 * WIDTH)
+    vi.unstubAllGlobals()
   })
 
   it('takes texts from a shared provider', async () => {

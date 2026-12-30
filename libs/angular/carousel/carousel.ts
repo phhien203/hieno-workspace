@@ -61,7 +61,15 @@ import { HN_CAROUSEL_TEXTS, type HnCarouselTexts } from './carousel-texts'
         {{ allTexts().position(first() + 1, last() + 1, slides().length) }}
       </p>
     </div>
-    <div #area hnScrollable class="hn-carousel-scroll" (scroll)="update()">
+    <div
+      #area
+      #scrollable="hnScrollable"
+      hnScrollable
+      class="hn-carousel-scroll"
+      [attr.role]="scrollable.isScrollable() ? 'group' : null"
+      [attr.aria-label]="scrollable.isScrollable() ? label() : null"
+      (scroll)="update()"
+    >
       <div class="hn-carousel-slides"><ng-content /></div>
     </div>
   `,
@@ -115,26 +123,30 @@ export class HnCarousel {
   private readonly scrollable = viewChild.required(HnScrollable)
 
   constructor() {
-    // Slides that come and go do not change the size of the area.
     afterRenderEffect(() => {
+      this.selected()
       this.slides()
-      untracked(() => this.scrollable().update())
-    })
-    afterRenderEffect(() => {
-      const selected = this.selected()
-      if (this.slides().length > 0 && selected !== untracked(this.first)) {
-        this.scrollTo(selected)
-      }
+      untracked(() => {
+        // Slides that come and go do not change the size of the area.
+        this.scrollable().update()
+        this.follow()
+      })
     })
 
     const destroyRef = inject(DestroyRef)
     afterNextRender(() => {
-      const observer = new ResizeObserver(() => this.update())
+      const observer = new ResizeObserver(() => this.follow())
       const area = this.area().nativeElement
       observer.observe(area)
       if (area.firstElementChild) observer.observe(area.firstElementChild)
       destroyRef.onDestroy(() => observer.disconnect())
     })
+  }
+
+  /** Goes to the selected slide. While the area is hidden, that has to wait. */
+  private follow() {
+    if (this.selected() !== this.first()) this.scrollTo(this.selected())
+    else this.update()
   }
 
   protected previous() {
@@ -166,7 +178,10 @@ export class HnCarousel {
   private scrollTo(index: number) {
     const area = this.area().nativeElement
     const slide = this.slides()[index]?.element.getBoundingClientRect()
-    if (!slide) return
+    if (!slide) {
+      this.update()
+      return
+    }
 
     const box = area.getBoundingClientRect()
     const { direction, paddingInlineStart } = getComputedStyle(area)

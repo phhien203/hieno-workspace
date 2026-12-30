@@ -101,6 +101,12 @@
     color: var(--hn-color-action);
   }
 
+  .hn-bubble-reaction[aria-pressed='true']:hover:not(:disabled) {
+    border-color: var(--hn-color-action-hover);
+    box-shadow: inset 0 0 0 var(--hn-divider-width) var(--hn-color-action-hover);
+    color: var(--hn-color-action-hover);
+  }
+
   .hn-bubble-reaction:focus-visible {
     outline: var(--hn-focus-width) solid var(--hn-color-focus);
     outline-offset: 0;

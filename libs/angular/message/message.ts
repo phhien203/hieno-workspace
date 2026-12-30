@@ -19,7 +19,7 @@ let nextId = 0
   host: {
     class: 'hn-message-header',
     '[id]': 'id()',
-    '[attr.data-visually-hidden]': 'visuallyHidden() ? "" : null',
+    '[class.hn-visually-hidden]': 'visuallyHidden()',
   },
 })
 export class HnMessageHeader {
@@ -48,6 +48,9 @@ export class HnMessageHeader {
   styles: [
     `
       @import '@hieno/tokens/tokens.css';
+    `,
+    `
+      @import '@hieno/styles/visually-hidden.css';
     `,
     `
       @import '@hieno/styles/message.css';

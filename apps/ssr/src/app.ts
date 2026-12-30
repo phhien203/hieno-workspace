@@ -806,10 +806,10 @@ import { HnTrace, HnTraceStep } from '@hieno/angular/trace'
           <hn-trace-step label="Found the book" detail="2 s" />
         </hn-trace>
         <hn-questionnaire (finished)="action.set('answered')">
-          <hn-question [control]="survey.nickname">
+          <hn-question [control]="answers.nickname">
             <hn-field>
               <label hnLabel>Nickname</label>
-              <input hnInput [formField]="survey.nickname" />
+              <input hnInput [formField]="answers.nickname" />
               <hn-field-error />
             </hn-field>
           </hn-question>
@@ -920,7 +920,7 @@ export class App {
   protected readonly pageHref = (page: number) => `/?page=${page}`
 
   protected readonly messages = signal(['One', 'Two', 'Three', 'Four'])
-  protected readonly survey = form(signal({ nickname: '' }), (path) =>
+  protected readonly answers = form(signal({ nickname: '' }), (path) =>
     required(path.nickname),
   )
   protected readonly loans: HnChartSeries[] = [

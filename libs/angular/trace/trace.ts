@@ -46,6 +46,9 @@ let nextId = 0
       @import '@hieno/tokens/tokens.css';
     `,
     `
+      @import '@hieno/styles/visually-hidden.css';
+    `,
+    `
       @import '@hieno/styles/trace.css';
     `,
   ],
@@ -81,6 +84,7 @@ export class HnTrace {
     <div class="hn-trace-text">
       <span class="hn-trace-label">{{ label() }}</span>&ngsp;<span
         class="hn-trace-state"
+        [class.hn-visually-hidden]="state() !== 'error'"
         >{{ stateText() }}</span
       >&ngsp;
       @if (detail(); as detail) {

@@ -9,12 +9,6 @@ import { HnCarousel, HnCarouselSlide } from './carousel'
 
 const SLIDES = Array.from({ length: 5 }, (_, index) => `Event ${index + 1}`)
 
-const ITEMS = `@for (event of events; track event) {
-    <hn-carousel-slide>
-      <div hnCard variant="secondary"><h3>{{ event }}</h3><p>At the library, on Monday.</p><a href="#event">Read more about {{ event }}</a></div>
-    </hn-carousel-slide>
-  }`
-
 const meta: Meta<HnCarousel> = {
   title: 'Components/Carousel',
   component: HnCarousel,
@@ -39,7 +33,11 @@ export const Default: Story = {
   render: (args) => ({
     props: { ...args, events: SLIDES },
     template: `<hn-carousel aria-label="Events" [(selected)]="selected">
-  ${ITEMS}
+  @for (event of events; track event) {
+    <hn-carousel-slide>
+      <div hnCard variant="secondary"><h3>{{ event }}</h3><p>At the library, on Monday.</p><a href="#event">Read more about {{ event }}</a></div>
+    </hn-carousel-slide>
+  }
 </hn-carousel>`,
   }),
   play: async ({ canvasElement }) => {
@@ -52,6 +50,7 @@ export const Default: Story = {
 
     await userEvent.tab()
     await userEvent.tab()
+    await expect(next).toHaveStyle({ outlineStyle: 'solid' })
     await expect(next).toHaveFocus()
     for (const position of ['2', '3', '4', '5']) {
       await userEvent.keyboard('{Enter}')
@@ -74,7 +73,11 @@ export const SeveralSlides: Story = {
   render: () => ({
     props: { events: SLIDES },
     template: `<hn-carousel aria-label="Events" style="--hn-carousel-slide-size: calc((100% - 2rem) / 3)">
-  ${ITEMS}
+  @for (event of events; track event) {
+    <hn-carousel-slide>
+      <div hnCard variant="secondary"><h3>{{ event }}</h3><p>At the library, on Monday.</p><a href="#event">Read more about {{ event }}</a></div>
+    </hn-carousel-slide>
+  }
 </hn-carousel>`,
   }),
   play: async ({ canvasElement }) => {
@@ -85,6 +88,7 @@ export const SeveralSlides: Story = {
     await waitFor(() => expect(status).toHaveTextContent('3 to 5 of 5'))
     await userEvent.click(canvas.getByRole('button', { name: 'Previous' }))
     await waitFor(() => expect(status).toHaveTextContent('1 to 3 of 5'))
+    canvas.getByRole('button', { name: 'Previous' }).blur()
   },
 }
 
@@ -93,7 +97,11 @@ export const Selected: Story = {
   render: () => ({
     props: { events: SLIDES },
     template: `<hn-carousel aria-label="Events" [selected]="2">
-  ${ITEMS}
+  @for (event of events; track event) {
+    <hn-carousel-slide>
+      <div hnCard variant="secondary"><h3>{{ event }}</h3><p>At the library, on Monday.</p><a href="#event">Read more about {{ event }}</a></div>
+    </hn-carousel-slide>
+  }
 </hn-carousel>`,
   }),
   play: async ({ canvasElement }) => {

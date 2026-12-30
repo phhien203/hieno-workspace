@@ -8,12 +8,6 @@ import { HnBubble, HnBubbleReaction, HnBubbleReactions } from './bubble'
 
 const VARIANTS = ['plain', 'primary', 'secondary', 'tertiary']
 
-const REACTIONS = `<div hnBubbleReactions aria-label="Reactions">
-    <button hnBubbleReaction [pressed]="true">Thanks 3</button>
-    <button hnBubbleReaction>Helpful 1</button>
-    <button hnBubbleReaction disabled>Funny</button>
-  </div>`
-
 const meta: Meta<HnBubble> = {
   title: 'Components/Bubble',
   component: HnBubble,
@@ -61,7 +55,11 @@ export const Reactions: Story = {
   @for (variant of variants; track variant) {
 <div hnBubble [variant]="variant">
   <p>The library is open until 20.00 today.</p>
-  ${REACTIONS}
+  <div hnBubbleReactions aria-label="Reactions">
+    <button hnBubbleReaction [pressed]="true">Thanks 3</button>
+    <button hnBubbleReaction>Helpful 1</button>
+    <button hnBubbleReaction disabled>Funny</button>
+  </div>
 </div>
   }
 </div>`,
@@ -105,7 +103,11 @@ export const LongTexts: Story = {
     template: `<div style="inline-size: 20rem">
   <div hnBubble>
     <p>https://example.com/a-very-long-address-without-any-space-in-it</p>
-    ${REACTIONS}
+    <div hnBubbleReactions aria-label="Reactions">
+    <button hnBubbleReaction [pressed]="true">Thanks 3</button>
+    <button hnBubbleReaction>Helpful 1</button>
+    <button hnBubbleReaction disabled>Funny</button>
+  </div>
   </div>
 </div>`,
   }),

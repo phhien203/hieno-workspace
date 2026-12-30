@@ -129,11 +129,13 @@
     position: absolute;
   }
 
-  .hn-attachment-name:is(a, button):hover {
+  .hn-attachment-name:is(a, button):not(:disabled):hover {
     text-decoration-thickness: var(--hn-link-underline-width-hover);
   }
 
-  .hn-attachment:has(> * > .hn-attachment-name:is(a, button):hover) {
+  .hn-attachment:has(
+    > * > .hn-attachment-name:is(a, button):not(:disabled):hover
+  ) {
     background-color: var(--hn-color-surface-muted);
   }
 
@@ -193,7 +195,9 @@
       background-color: CanvasText;
     }
 
-    .hn-attachment:has(> * > .hn-attachment-name:is(a, button):hover) {
+    .hn-attachment:has(
+      > * > .hn-attachment-name:is(a, button):not(:disabled):hover
+    ) {
       border-color: Highlight;
     }
 

@@ -6,7 +6,7 @@
  *   .hn-message-avatar         optional, directly inside it, an .hn-avatar
  *   .hn-message-content        directly inside it, holds the parts below and an .hn-bubble
  *   .hn-message-header         who wrote the message, and when
- *     [data-visually-hidden]   only screen readers get it
+ *                              only screen readers get it with .hn-visually-hidden
  *   .hn-message-footer         optional, holds texts and buttons
  *
  * The names that start with --_ are private.
@@ -43,27 +43,18 @@
 
   .hn-message-content > * {
     margin-block-start: 0;
-    max-inline-size: 100%;
   }
 
-  /* The reactions of a bubble need the space below it. */
+  /* A bubble has its own width, and space below it for its reactions. */
   .hn-message-content > :not(.hn-bubble) {
     margin-block-end: 0;
+    max-inline-size: 100%;
   }
 
   .hn-message-header,
   .hn-message-footer {
     color: var(--hn-surface-color, var(--hn-color-text-muted));
     font-size: var(--hn-body-font-size-small);
-  }
-
-  .hn-message-header[data-visually-hidden] {
-    block-size: 1px;
-    clip-path: inset(50%);
-    inline-size: 1px;
-    overflow: hidden;
-    position: absolute;
-    white-space: nowrap;
   }
 
   .hn-message-footer {
@@ -90,6 +81,11 @@
   .hn-message-group:has(> .hn-message > .hn-message-avatar[data-size='small'])
     > .hn-message:not(:has(> .hn-message-avatar)) {
     --_avatar: var(--hn-avatar-small-size);
+  }
+
+  .hn-message-group:has(> .hn-message > .hn-message-avatar[data-size='large'])
+    > .hn-message:not(:has(> .hn-message-avatar)) {
+    --_avatar: var(--hn-avatar-large-size);
   }
 
   .hn-message-group:has(> .hn-message > .hn-message-avatar)

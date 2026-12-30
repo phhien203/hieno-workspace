@@ -6,15 +6,6 @@ import {
 import { expect, userEvent, waitFor, within } from 'storybook/test'
 import { HnTrace, HnTraceStep } from './trace'
 
-const STEPS = `<hn-trace-step label="Read the opening hours" detail="2 s">
-    <p>Found 3 libraries that are open today.</p>
-  </hn-trace-step>
-  <hn-trace-step label="Look for the book" detail="5 s" state="error">
-    <p>The catalogue did not answer.</p>
-  </hn-trace-step>
-  <hn-trace-step label="Look for the book again" state="running" />
-  <hn-trace-step label="Write the answer" state="pending" />`
-
 const meta: Meta<HnTrace> = {
   title: 'Components/Trace',
   component: HnTrace,
@@ -35,7 +26,14 @@ export const Default: Story = {
   render: (args) => ({
     props: args,
     template: `<hn-trace [label]="label" [(open)]="open">
-  ${STEPS}
+  <hn-trace-step label="Read the opening hours" detail="2 s">
+    <p>Found 3 libraries that are open today.</p>
+  </hn-trace-step>
+  <hn-trace-step label="Look for the book" detail="5 s" state="error">
+    <p>The catalogue did not answer.</p>
+  </hn-trace-step>
+  <hn-trace-step label="Look for the book again" state="running" />
+  <hn-trace-step label="Write the answer" state="pending" />
 </hn-trace>`,
   }),
   play: async ({ canvasElement }) => {
@@ -62,7 +60,14 @@ export const Default: Story = {
 export const Open: Story = {
   render: () => ({
     template: `<hn-trace label="Looked in 2 places" [open]="true">
-  ${STEPS}
+  <hn-trace-step label="Read the opening hours" detail="2 s">
+    <p>Found 3 libraries that are open today.</p>
+  </hn-trace-step>
+  <hn-trace-step label="Look for the book" detail="5 s" state="error">
+    <p>The catalogue did not answer.</p>
+  </hn-trace-step>
+  <hn-trace-step label="Look for the book again" state="running" />
+  <hn-trace-step label="Write the answer" state="pending" />
 </hn-trace>`,
   }),
 }

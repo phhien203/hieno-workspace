@@ -196,6 +196,25 @@ describe('HnChart', () => {
     expect(ticks()).toEqual(['0%', '10%', '20%', '30%'])
   })
 
+  it('does not round values, unless the app wants that', async () => {
+    const { app, render, texts, ticks } = await setup()
+    const cells = () => texts('tbody td')
+    app.series.set([{ label: 'Share', values: [0.012, 0.018] }])
+    app.format.set({ style: 'percent' })
+    await render()
+    expect(ticks()).toEqual(['0%', '0.5%', '1%', '1.5%', '2%'])
+    expect(cells()).toEqual(['1.2%', '1.8%'])
+
+    app.format.set({ style: 'percent', maximumFractionDigits: 0 })
+    await render()
+    expect(cells()).toEqual(['1%', '2%'])
+
+    app.series.set([{ label: 'Share', values: [0.0001, 0.1 + 0.2] }])
+    app.format.set({})
+    await render()
+    expect(cells()).toEqual(['0.0001', '0.3'])
+  })
+
   it('takes data without values, or with only one value', async () => {
     const { app, render, ticks } = await setup()
     app.series.set([])
@@ -206,6 +225,23 @@ describe('HnChart', () => {
     app.series.set([{ label: 'Books', values: [7, 7] }])
     await render()
     expect(ticks()).toEqual(['6', '7', '8'])
+  })
+
+  it('takes very large values that are close to each other', async () => {
+    const { app, attributes, render, ticks } = await setup()
+    app.type.set('line')
+    app.series.set([{ label: 'Bytes', values: [1e12, 1e12 + 4] }])
+    await render()
+    expect(ticks()).toHaveLength(5)
+    expect(attributes('.hn-chart-point', 'y')).toEqual([['100%'], ['0%']])
+
+    for (const value of [12345678901, 1e20, -1e20]) {
+      app.series.set([{ label: 'Bytes', values: [value, value] }])
+      await render()
+      const [[y = ''] = []] = attributes('.hn-chart-point', 'y')
+      expect(Number.parseFloat(y ?? '')).toBeGreaterThan(0)
+      expect(Number.parseFloat(y ?? '')).toBeLessThan(100)
+    }
   })
 
   it('takes texts from a shared provider', async () => {

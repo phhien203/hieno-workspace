@@ -22,14 +22,16 @@ import {
 
 Put `hnMessageScrollerItem` with an id on every [Message](?path=/docs/components-message--docs) and [Marker](?path=/docs/components-marker--docs), directly inside `hn-message-scroller`. With the id, people stay at the same message when the app adds earlier ones.
 
-With `anchor` on a message, such as a question, that message moves to the top when it is new, and people can read a long answer from its start. `startAt="last-anchor"` opens the conversation there.
+With `anchor` on a message, such as a question, that message moves near the top when it is new, and people can read a long answer from its start. `startAt="last-anchor"` opens the conversation there.
 
-| Method                | Purpose                                                          |
-| --------------------- | ---------------------------------------------------------------- |
-| `scrollToEnd()`       | Goes to the latest message, and follows new ones again           |
-| `scrollToMessage(id)` | Goes to a message. Returns `false` when there is no such message |
+| Method                | Purpose                                                                    |
+| --------------------- | -------------------------------------------------------------------------- |
+| `scrollToEnd()`       | Goes to the latest message, and follows new ones again when `follow` is on |
+| `scrollToMessage(id)` | Goes to a message. Returns `false` when there is no such message           |
 
 Get the component with `#scroller="hnMessageScroller"` or `viewChild(HnMessageScroller)`.
+
+<Canvas of={Stories.Anchor} />
 
 ## Earlier messages
 
@@ -79,4 +81,4 @@ Check the contrast of your own colours. [Overriding styles](?path=/docs/foundati
 
 ## Design
 
-Message Scroller is a Hieno Original. The rules for following messages come from Brain.
+Message Scroller is a Hieno Original. It has the focus and the small [Button](?path=/docs/components-button--docs) of the Foundation.

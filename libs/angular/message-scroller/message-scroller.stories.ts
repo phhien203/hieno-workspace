@@ -19,13 +19,6 @@ const MESSAGES = Array.from({ length: 8 }, (_, index) => ({
       : `The library is open until 20.00 today. This is answer ${index / 2 + 1}.`,
 }))
 
-const ITEMS = `@for (message of messages; track message.id) {
-    <hn-message [hnMessageScrollerItem]="message.id" [side]="message.own ? 'end' : 'start'">
-      <p hnMessageHeader>{{ message.own ? 'You' : 'Tove' }}</p>
-      <p hnBubble [variant]="message.own ? 'primary' : 'tertiary'">{{ message.text }}</p>
-    </hn-message>
-  }`
-
 const meta: Meta<HnMessageScroller> = {
   title: 'Components/Message Scroller',
   component: HnMessageScroller,
@@ -75,7 +68,12 @@ export const Default: Story = {
     },
     template: `<hn-message-scroller [follow]="follow" [startAt]="startAt" style="--hn-message-scroller-size: 20rem">
   <h2 hnMarker line hnMessageScrollerItem="today">Today</h2>
-  ${ITEMS}
+  @for (message of messages; track message.id) {
+    <hn-message [hnMessageScrollerItem]="message.id" [side]="message.own ? 'end' : 'start'">
+      <p hnMessageHeader>{{ message.own ? 'You' : 'Tove' }}</p>
+      <p hnBubble [variant]="message.own ? 'primary' : 'tertiary'">{{ message.text }}</p>
+    </hn-message>
+  }
 </hn-message-scroller>
 <button hnButton type="button" size="small" variant="secondary" (click)="add()">Add a message</button>`,
   }),
@@ -94,12 +92,57 @@ export const Default: Story = {
   },
 }
 
+/** With `anchor` on the questions, people read a long answer from its start. */
+export const Anchor: Story = {
+  render: () => ({
+    props: {
+      messages: [
+        { id: 'question-1', own: true, text: 'Is the library open today?' },
+        { id: 'answer-1', own: false, text: 'Yes, until 20.00.' },
+        { id: 'question-2', own: true, text: 'How do I get a card?' },
+        {
+          id: 'answer-2',
+          own: false,
+          text: 'Come to any library with your passport or identity card. '.repeat(
+            12,
+          ),
+        },
+      ],
+    },
+    template: `<hn-message-scroller startAt="last-anchor" style="--hn-message-scroller-size: 16rem">
+  @for (message of messages; track message.id) {
+    <hn-message [hnMessageScrollerItem]="message.id" [anchor]="message.own" [side]="message.own ? 'end' : 'start'">
+      <p hnMessageHeader>{{ message.own ? 'You' : 'Assistant' }}</p>
+      <p hnBubble [variant]="message.own ? 'primary' : 'tertiary'">{{ message.text }}</p>
+    </hn-message>
+  }
+</hn-message-scroller>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const area = canvas.getByRole('region', { name: 'Messages' })
+    const question = canvas.getByText('How do I get a card?')
+    await waitFor(() => expect(area.scrollTop).toBeGreaterThan(0))
+    await waitFor(() => {
+      const top =
+        question.getBoundingClientRect().top - area.getBoundingClientRect().top
+      expect(top).toBeGreaterThanOrEqual(0)
+      expect(top).toBeLessThan(area.clientHeight / 2)
+    })
+  },
+}
+
 /** When people read something earlier, a button goes to the latest message. */
 export const Earlier: Story = {
   render: () => ({
     props: { messages: MESSAGES },
     template: `<hn-message-scroller startAt="start" style="--hn-message-scroller-size: 20rem">
-  ${ITEMS}
+  @for (message of messages; track message.id) {
+    <hn-message [hnMessageScrollerItem]="message.id" [side]="message.own ? 'end' : 'start'">
+      <p hnMessageHeader>{{ message.own ? 'You' : 'Tove' }}</p>
+      <p hnBubble [variant]="message.own ? 'primary' : 'tertiary'">{{ message.text }}</p>
+    </hn-message>
+  }
 </hn-message-scroller>`,
   }),
   play: async ({ canvasElement }) => {
@@ -124,7 +167,12 @@ export const Focus: Story = {
   render: () => ({
     props: { messages: MESSAGES },
     template: `<hn-message-scroller startAt="start" style="--hn-message-scroller-size: 20rem">
-  ${ITEMS}
+  @for (message of messages; track message.id) {
+    <hn-message [hnMessageScrollerItem]="message.id" [side]="message.own ? 'end' : 'start'">
+      <p hnMessageHeader>{{ message.own ? 'You' : 'Tove' }}</p>
+      <p hnBubble [variant]="message.own ? 'primary' : 'tertiary'">{{ message.text }}</p>
+    </hn-message>
+  }
 </hn-message-scroller>`,
   }),
 }
@@ -134,7 +182,12 @@ export const FewMessages: Story = {
   render: () => ({
     props: { messages: MESSAGES.slice(0, 1) },
     template: `<hn-message-scroller style="--hn-message-scroller-size: 12rem">
-  ${ITEMS}
+  @for (message of messages; track message.id) {
+    <hn-message [hnMessageScrollerItem]="message.id" [side]="message.own ? 'end' : 'start'">
+      <p hnMessageHeader>{{ message.own ? 'You' : 'Tove' }}</p>
+      <p hnBubble [variant]="message.own ? 'primary' : 'tertiary'">{{ message.text }}</p>
+    </hn-message>
+  }
 </hn-message-scroller>`,
   }),
   play: async ({ canvasElement }) => {

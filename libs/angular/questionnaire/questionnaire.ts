@@ -25,7 +25,7 @@ import {
 
 /** A field of Signal Forms, or a control of Reactive Forms. */
 export type HnQuestionControl =
-  | (() => Pick<FieldState<unknown>, 'invalid' | 'markAsTouched'>)
+  | (() => Pick<FieldState<unknown>, 'invalid' | 'markAsTouched' | 'pending'>)
   | AbstractControl
 
 const CONTROLS =
@@ -209,18 +209,18 @@ export class HnQuestion {
   /** Emits when people skip the question. Remove an answer that they already gave. */
   readonly skipped = output<void>()
 
-  /** @internal Whether the answer is valid. If not, its error appears. */
+  /** @internal Whether the answer is valid, and no check still runs. An error appears. */
   check(): boolean {
     const control = this.control()
     if (!control) return true
 
     if (control instanceof AbstractControl) {
       if (control.invalid) control.markAllAsTouched()
-      return !control.invalid
+      return !control.invalid && !control.pending
     }
     const field = control()
     if (field.invalid()) field.markAsTouched()
-    return !field.invalid()
+    return !field.invalid() && !field.pending()
   }
 
   /** @internal */

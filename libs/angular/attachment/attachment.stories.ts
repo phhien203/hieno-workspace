@@ -84,6 +84,7 @@ export const Default: Story = {
     await expect(target).toBe(link)
     await userEvent.tab()
     await expect(link).toHaveFocus()
+    await expect(getComputedStyle(link, '::after').outlineStyle).toBe('solid')
     await userEvent.keyboard('{Enter}')
     await expect(opened).toHaveBeenCalledTimes(1)
 
@@ -153,6 +154,16 @@ export const Focus: Story = {
   ...Default,
   globals: { pseudo: { focusVisible: true } },
   play: undefined,
+}
+
+/** People cannot open the file, for example while the app checks it. */
+export const Disabled: Story = {
+  render: () => ({
+    template: `<div hnAttachment>
+  <button hnAttachmentName type="button" disabled>Application.pdf</button>
+  <span hnAttachmentText>We are checking the file</span>
+</div>`,
+  }),
 }
 
 export const LongTexts: Story = {

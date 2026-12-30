@@ -24,10 +24,10 @@ import {
   ],
   template: `
     <hn-questionnaire [(selected)]="selected" (finished)="finished()">
-      <hn-question [control]="survey.name">
+      <hn-question [control]="answers.name">
         <hn-field>
           <label hnLabel>Name</label>
-          <input hnInput id="name" [formField]="survey.name" />
+          <input hnInput id="name" [formField]="answers.name" />
           <hn-field-error />
         </hn-field>
       </hn-question>
@@ -50,7 +50,7 @@ import {
   `,
 })
 class Host {
-  readonly survey = form(signal({ name: '' }), (path) => required(path.name))
+  readonly answers = form(signal({ name: '' }), (path) => required(path.name))
   readonly town = new FormControl('', {
     nonNullable: true,
     validators: Validators.required,
@@ -168,6 +168,20 @@ describe('HnQuestionnaire', () => {
     await page.fill('name', 'Ada')
     page.app.selected.set(2)
     await page.fixture.whenStable()
+    await page.press('Send')
+    expect(page.app.finished).toHaveBeenCalledTimes(1)
+  })
+
+  it('does not go on while an answer is being checked', async () => {
+    const page = await setup()
+    await page.fill('name', 'Ada')
+    page.app.selected.set(2)
+    await page.fill('town', 'Oulu')
+    page.app.town.markAsPending()
+    await page.press('Send')
+    expect(page.app.finished).not.toHaveBeenCalled()
+
+    page.app.town.updateValueAndValidity()
     await page.press('Send')
     expect(page.app.finished).toHaveBeenCalledTimes(1)
   })
