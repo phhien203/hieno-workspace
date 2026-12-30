@@ -37,9 +37,17 @@ import { HnHeading, HnProse, HnText } from '@hieno/angular/typography'
 
 ## Longer texts
 
-`hnProse` is for text that you do not write in a template, such as an article from a CMS. It styles headings, paragraphs, lists, links, quotes, lines and code in a sentence, and limits the length of a line. It does not change elements that have a class, so other components work inside it.
+`hnProse` is for text that you do not write in a template, such as an article from a CMS. It styles headings, paragraphs, lists, links, quotes, lines and code in a sentence, and limits the length of a line. It does not change elements that have a class, or anything inside another component.
+
+Put the elements directly inside `hnProse`, because the space between them depends on that. Images become smaller when they do not fit, and long lines in a `<pre>` wrap. Tables have no styles here. Use a [Table](?path=/docs/components-table--docs).
 
 <Canvas of={Stories.Prose} />
+<Canvas of={Stories.ProseWithComponents} />
+
+## States of a link
+
+<Canvas of={Stories.LinkHover} />
+<Canvas of={Stories.LinkFocus} />
 
 ## Long texts and right to left
 

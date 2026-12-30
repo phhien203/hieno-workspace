@@ -72,6 +72,14 @@ export class HnAvatar {
 @Directive({
   selector: 'img[hnAvatarImage]',
   hostDirectives: [BrnAvatarImage],
-  host: { class: 'hn-avatar-image', alt: '' },
+  host: {
+    class: 'hn-avatar-image',
+    alt: '',
+    // Brain sets these inline, where apps cannot change them with a class. avatar.css has them.
+    '[style.position]': 'null',
+    '[style.inset]': 'null',
+    '[style.width]': 'null',
+    '[style.height]': 'null',
+  },
 })
 export class HnAvatarImage {}

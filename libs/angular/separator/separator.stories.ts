@@ -69,3 +69,15 @@ export const Meaningful: Story = {
     await expect(within(canvasElement).getByRole('separator')).toBeVisible()
   },
 }
+
+export const RightToLeft: Story = {
+  render: () => ({
+    template: `<div dir="rtl" lang="ar">
+  <div style="display: flex; font-family: var(--hn-body-font-family); gap: 1rem">
+    <span>العربية</span>
+    <span hnSeparator orientation="vertical"></span>
+    <span>الفنلندية</span>
+  </div>
+</div>`,
+  }),
+}

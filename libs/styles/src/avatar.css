@@ -38,13 +38,13 @@
 
   .hn-avatar[data-size='small'] {
     --_font-size: var(--hn-body-font-size-small);
-    --_icon-size: var(--hn-spacing-stack-gap);
+    --_icon-size: var(--hn-avatar-small-icon-size);
     --_size: var(--hn-avatar-small-size);
   }
 
   .hn-avatar[data-size='large'] {
     --_font-size: var(--hn-heading-font-size-m);
-    --_icon-size: var(--hn-avatar-small-size);
+    --_icon-size: var(--hn-avatar-large-icon-size);
     --_size: var(--hn-avatar-large-size);
   }
 
@@ -65,7 +65,11 @@
   }
 
   .hn-avatar-image {
+    block-size: 100%;
+    inline-size: 100%;
+    inset: 0;
     object-fit: cover;
+    position: absolute;
   }
 
   /* Forced colours remove the background, which would hide the shape. */

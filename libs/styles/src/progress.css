@@ -56,11 +56,12 @@
     background-color: transparent;
   }
 
-  /* A part of the bar that fades slowly instead of moving. */
+  /* A part in the middle fades slowly. It does not start at an end, so it is not an amount. */
   @media (prefers-reduced-motion: reduce) {
     .hn-progress:indeterminate {
       animation: hn-progress-fade 3s ease-in-out infinite;
-      background-size: 100% 100%;
+      background-position-x: 50%;
+      background-size: 50% 100%;
     }
   }
 

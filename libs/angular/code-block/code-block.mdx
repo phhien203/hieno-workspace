@@ -29,6 +29,11 @@ Browsers have a clipboard only on pages with HTTPS and on `localhost`. When copy
 
 <Canvas of={Stories.Failed} />
 
+## States
+
+<Canvas of={Stories.Hover} />
+<Canvas of={Stories.Focus} />
+
 ## Long lines
 
 Long lines scroll, so that people see the structure of the code. Use `wrap` for commands and other text without a structure.
@@ -67,7 +72,7 @@ If people can change the language while the app runs, pass a function that reads
 
 - **Keyboard:** `Tab` moves focus to the button, and then to the code when it scrolls. The arrow keys scroll it. `Enter` and `Space` press the button.
 - **Name:** the button has the label in its name, so that people know which code it copies.
-- **Result:** a live region says whether the code was copied.
+- **Result:** a live region says whether the code was copied, also when people press the button again.
 - **Translation:** the code has `translate="no"`, so that the browser does not change it.
 - **Colours of a highlighter:** they need enough contrast on the background of the block.
 - **Motion:** there are no transitions or animations.

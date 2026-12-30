@@ -75,3 +75,33 @@ export const InCard: Story = {
     await expect(lines?.height).toBeCloseTo(text?.height ?? 0, 0)
   },
 }
+
+/** A line fills the space next to a circle. */
+export const InRow: Story = {
+  render: () => ({
+    template: `<div style="align-items: center; display: flex; gap: 1rem">
+  <hn-skeleton shape="circle" />
+  <hn-skeleton />
+</div>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const row = canvasElement.querySelector('div')?.getBoundingClientRect()
+    const [circle, line] = canvasElement.querySelectorAll('hn-skeleton')
+    await expect(circle).toHaveStyle({ width: '48px' })
+    await expect(line?.getBoundingClientRect().right).toBeCloseTo(
+      row?.right ?? 0,
+      0,
+    )
+  },
+}
+
+export const RightToLeft: Story = {
+  render: () => ({
+    template: `<div dir="rtl" lang="ar">
+  <div style="align-items: center; display: flex; gap: 1rem">
+    <hn-skeleton shape="circle" />
+    <hn-skeleton style="inline-size: 50%" />
+  </div>
+</div>`,
+  }),
+}

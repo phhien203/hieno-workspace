@@ -1,6 +1,7 @@
 /*
  * Contract:
- *   .hn-input           a native text <input>, or a <textarea> with textarea.css
+ *   .hn-input           a native text <input>, a <textarea> with textarea.css, or a <select>
+ *                       with native-select.css
  *     :disabled         a disabled input
  *     [readonly]        an input whose value can be read and copied, not changed
  *     [aria-invalid]    "true" while the error is visible

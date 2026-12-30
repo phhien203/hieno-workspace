@@ -50,12 +50,20 @@
   }
 
   /* A disabled button must not cover the edge of the one next to it. */
-  .hn-button-group > .hn-button:not(:disabled, [aria-disabled='true']) {
+  .hn-button-group > .hn-button:not(:where(:disabled, [aria-disabled='true'])) {
     z-index: 1;
   }
 
-  /* The whole focus indicator is visible on top of the other buttons. */
-  .hn-button-group > .hn-button:is(:focus-visible, :active) {
+  /* An edge that changes is visible on every side. */
+  .hn-button-group
+    > .hn-button:is(:hover, :active):not(
+      :where(:disabled, [aria-disabled='true'])
+    ) {
     z-index: 2;
+  }
+
+  /* So is the whole focus indicator, also on a disabled button that can take focus. */
+  .hn-button-group > .hn-button:focus-visible {
+    z-index: 3;
   }
 }

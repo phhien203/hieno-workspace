@@ -105,19 +105,30 @@ describe('HnCodeBlock', () => {
     expect(writeText).toHaveBeenCalledExactlyOnceWith('const a = 1')
   })
 
-  it('says when copying fails, until people try again', async () => {
+  it('says each result again when people try again', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
     const page = await setup()
     writeText.mockRejectedValueOnce(new Error('Not allowed'))
     await page.copy()
     expect(page.status()).toBe('Could not copy')
 
+    const copyAgain = async () => {
+      await page.copy()
+      // A live region says only what changes, so the text disappears first.
+      expect(page.status()).toBe('')
+      vi.advanceTimersByTime(300)
+      page.fixture.detectChanges()
+    }
+
     // A page without HTTPS has no clipboard.
     vi.stubGlobal('navigator', {})
-    await page.copy()
+    await copyAgain()
     expect(page.status()).toBe('Could not copy')
 
     vi.stubGlobal('navigator', { clipboard: { writeText } })
-    await page.copy()
+    await copyAgain()
+    expect(page.status()).toBe('Copied')
+    await copyAgain()
     expect(page.status()).toBe('Copied')
   })
 

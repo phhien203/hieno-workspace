@@ -5,14 +5,19 @@
  *   .hn-text         a text
  *     [data-size]    small, medium, large
  *     [data-muted]   less important
- *   .hn-prose        holds a longer text. It styles the native elements without a class
+ *   .hn-prose        holds a longer text. It styles the native elements without a class,
+ *                    but not those inside another component
  *
  * Headings and texts have no margins. Apps can set --hn-heading-color and --hn-text-color,
  * which also change .hn-prose. The names that start with --_ are private.
  */
 @layer hieno {
   .hn-heading,
-  .hn-prose :where(h1, h2, h3, h4, h5, h6):not([class]) {
+  .hn-prose
+    :where(h1, h2, h3, h4, h5, h6):not(
+      [class],
+      :where(.hn-prose [class*='hn-'] *)
+    ) {
     --_size: var(--hn-heading-font-size-xs);
 
     color: var(
@@ -29,25 +34,25 @@
 
   h1.hn-heading,
   .hn-heading[data-size='xl'],
-  .hn-prose h1:not([class]) {
+  .hn-prose h1:not([class], :where(.hn-prose [class*='hn-'] *)) {
     --_size: var(--hn-heading-font-size-xl);
   }
 
   h2.hn-heading,
   .hn-heading[data-size='l'],
-  .hn-prose h2:not([class]) {
+  .hn-prose h2:not([class], :where(.hn-prose [class*='hn-'] *)) {
     --_size: var(--hn-heading-font-size-l);
   }
 
   h3.hn-heading,
   .hn-heading[data-size='m'],
-  .hn-prose h3:not([class]) {
+  .hn-prose h3:not([class], :where(.hn-prose [class*='hn-'] *)) {
     --_size: var(--hn-heading-font-size-m);
   }
 
   h4.hn-heading,
   .hn-heading[data-size='s'],
-  .hn-prose h4:not([class]) {
+  .hn-prose h4:not([class], :where(.hn-prose [class*='hn-'] *)) {
     --_size: var(--hn-heading-font-size-s);
   }
 
@@ -97,62 +102,94 @@
   }
 
   /* More space above a heading than below it, because it belongs to what follows. */
-  .hn-prose > * + :is(h1, h2, h3, h4, h5, h6):not([class]) {
+  .hn-prose
+    > *
+    + :is(h1, h2, h3, h4, h5, h6):not(
+      [class],
+      :where(.hn-prose [class*='hn-'] *)
+    ) {
     margin-block-start: var(--hn-spacing-block-gap);
   }
 
-  .hn-prose :where(ul, ol):not([class]) {
+  .hn-prose :where(ul, ol):not([class], :where(.hn-prose [class*='hn-'] *)) {
     padding-inline-start: var(--hn-spacing-block-gap);
   }
 
-  .hn-prose :where(li):not([class]) + li,
-  .hn-prose li > :where(ul, ol):not([class]) {
+  .hn-prose :where(li):not([class], :where(.hn-prose [class*='hn-'] *)) + li,
+  .hn-prose
+    li
+    > :where(ul, ol):not([class], :where(.hn-prose [class*='hn-'] *)) {
     margin-block-start: var(--hn-spacing-inline-gap);
   }
 
-  .hn-prose :where(a):not([class]) {
+  .hn-prose :where(a):not([class], :where(.hn-prose [class*='hn-'] *)) {
     color: var(--hn-color-link);
     text-decoration-thickness: var(--hn-link-underline-width);
     text-underline-offset: 0.15em;
   }
 
-  .hn-prose :where(a):not([class]):hover {
+  .hn-prose :where(a):not([class], :where(.hn-prose [class*='hn-'] *)):hover {
     text-decoration-thickness: var(--hn-link-underline-width-hover);
   }
 
-  .hn-prose :where(a):not([class]):focus-visible {
+  .hn-prose
+    :where(a):not([class], :where(.hn-prose [class*='hn-'] *)):focus-visible {
     outline: var(--hn-focus-width) solid var(--hn-color-focus);
     outline-offset: 0;
   }
 
-  .hn-prose :where(blockquote):not([class]) {
+  .hn-prose
+    :where(blockquote):not([class], :where(.hn-prose [class*='hn-'] *)) {
     border-inline-start: var(--hn-accent-width) solid var(--hn-color-action);
     margin-inline: 0;
     padding-inline-start: var(--hn-spacing-stack-gap);
   }
 
-  .hn-prose :where(blockquote):not([class]) > :first-child {
+  .hn-prose
+    :where(blockquote):not([class], :where(.hn-prose [class*='hn-'] *))
+    > :first-child {
     margin-block-start: 0;
   }
 
-  .hn-prose :where(blockquote):not([class]) > :last-child {
+  .hn-prose
+    :where(blockquote):not([class], :where(.hn-prose [class*='hn-'] *))
+    > :last-child {
     margin-block-end: 0;
   }
 
-  .hn-prose :where(hr):not([class]) {
+  .hn-prose :where(hr):not([class], :where(.hn-prose [class*='hn-'] *)) {
     border: 0;
     border-block-start: var(--hn-divider-width) solid var(--hn-color-divider);
     inline-size: 100%;
   }
 
+  .hn-prose
+    :where(img, video):not([class], :where(.hn-prose [class*='hn-'] *)) {
+    block-size: auto;
+    max-inline-size: 100%;
+  }
+
+  .hn-prose :where(figure):not([class], :where(.hn-prose [class*='hn-'] *)) {
+    margin-inline: 0;
+  }
+
+  /* Long lines wrap, so that people can read them without scrolling. */
+  .hn-prose :where(pre):not([class], :where(.hn-prose [class*='hn-'] *)) {
+    font-family: var(--hn-code-font-family);
+    font-size: var(--hn-code-font-size);
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+
   /* An edge, because forced colours remove the background. */
-  .hn-prose :where(code):not([class], pre *, .hn-code-block *) {
+  .hn-prose
+    :where(code):not([class], :where(pre *, .hn-prose [class*='hn-'] *)) {
     background-color: var(--hn-color-surface-muted);
     border: var(--hn-divider-width) solid var(--hn-color-divider);
     color: var(--hn-color-text);
     font-family: var(--hn-code-font-family);
     font-size: 0.875em;
     overflow-wrap: anywhere;
-    padding-inline: var(--hn-field-gap);
+    padding-inline: var(--hn-code-inline-padding);
   }
 }

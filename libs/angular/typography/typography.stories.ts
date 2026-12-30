@@ -4,6 +4,7 @@ import {
   moduleMetadata,
 } from '@storybook/angular-vite'
 import { expect, userEvent, within } from 'storybook/test'
+import { HnItem, HnItemGroup, HnItemHeading } from '@hieno/angular/item'
 import { HnHeading, HnProse, HnText } from './typography'
 
 const meta: Meta<HnHeading> = {
@@ -152,5 +153,44 @@ export const RightToLeft: Story = {
       borderRightWidth: '8px',
       borderLeftWidth: '0px',
     })
+  },
+}
+
+export const LinkHover: Story = {
+  parameters: { pseudo: { hover: true } },
+  render: () => ({
+    template: `<div hnProse><p>The library is for everyone. <a href="#card">Get a card</a> to borrow books.</p></div>`,
+  }),
+}
+
+export const LinkFocus: Story = {
+  parameters: { pseudo: { focusVisible: true } },
+  render: () => ({
+    template: `<div hnProse><p>The library is for everyone. <a href="#card">Get a card</a> to borrow books.</p></div>`,
+  }),
+}
+
+/** Other components keep their own styles inside a longer text. */
+export const ProseWithComponents: Story = {
+  decorators: [
+    moduleMetadata({
+      imports: [HnItem, HnItemGroup, HnItemHeading],
+    }),
+  ],
+  render: () => ({
+    template: `<div hnProse>
+  <p>These services are free.</p>
+  <ul hnItemGroup aria-label="Services">
+    <li><a hnItem href="#rooms"><span hnItemHeading>Book a room</span></a></li>
+    <li><a hnItem href="#tools"><span hnItemHeading>Borrow tools</span></a></li>
+  </ul>
+  <pre>pnpm --filter @hieno/angular exec playwright install --with-deps --only-shell chromium</pre>
+</div>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const [, second] = within(canvasElement).getAllByRole('listitem')
+    await expect(second).toHaveStyle({ marginTop: '0px' })
+    const pre = canvasElement.querySelector('pre')
+    await expect(pre?.scrollWidth).toBe(pre?.clientWidth)
   },
 }

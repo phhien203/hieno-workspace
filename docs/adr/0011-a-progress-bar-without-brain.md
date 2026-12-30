@@ -6,5 +6,5 @@ A native `<progress>` keeps the value between the limits itself, takes its name 
 
 ## Consequences
 
-- The rule of [ADR 0008](0008-an-accordion-without-brain.md) stays: use Brain for complex behaviour. A progress bar has none.
+- The rule of [ADR 0008](0008-an-accordion-without-brain.md) stays: use Brain for complex behaviour. A progress bar has none. Neither has a separator, which only sets a role and a direction.
 - The CSS has to style the parts that each browser draws itself.

@@ -2,8 +2,9 @@ import {
   ChangeDetectionStrategy,
   Component,
   ViewEncapsulation,
+  booleanAttribute,
+  input,
 } from '@angular/core'
-import { BrnSeparator } from '@spartan-ng/brain/separator'
 
 /** The direction of a separator. */
 export type HnSeparatorOrientation = 'horizontal' | 'vertical'
@@ -26,9 +27,19 @@ export type HnSeparatorOrientation = 'horizontal' | 'vertical'
   ],
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  hostDirectives: [
-    { directive: BrnSeparator, inputs: ['decorative', 'orientation'] },
-  ],
-  host: { class: 'hn-separator' },
+  host: {
+    class: 'hn-separator',
+    '[attr.role]': 'decorative() ? "none" : "separator"',
+    // A separator is horizontal when it does not say otherwise.
+    '[attr.aria-orientation]':
+      '!decorative() && orientation() === "vertical" ? "vertical" : null',
+    '[attr.data-orientation]': 'orientation()',
+  },
 })
-export class HnSeparator {}
+export class HnSeparator {
+  /** The direction of the line. */
+  readonly orientation = input<HnSeparatorOrientation>('horizontal')
+
+  /** Whether the line has no meaning, so that screen readers skip it. */
+  readonly decorative = input(true, { transform: booleanAttribute })
+}

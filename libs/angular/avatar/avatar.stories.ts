@@ -63,12 +63,9 @@ export const BrokenPhoto: Story = {
     template: `<hn-avatar name="Ada Lovelace"><img hnAvatarImage src="data:image/png;base64,none"></hn-avatar>`,
   }),
   play: async ({ canvasElement }) => {
-    await waitFor(() =>
-      expect(canvasElement.querySelector('hn-avatar')).toHaveAttribute(
-        'data-status',
-        'error',
-      ),
-    )
+    const photo = canvasElement.querySelector('img')
+    await waitFor(() => expect(photo?.complete).toBe(true))
+    await expect(photo).not.toBeVisible()
     await expect(within(canvasElement).getByText('AL')).toBeVisible()
   },
 }
@@ -111,4 +108,15 @@ export const WithName: Story = {
   play: async ({ canvasElement }) => {
     await expect(within(canvasElement).queryByRole('img')).toBeNull()
   },
+}
+
+export const RightToLeft: Story = {
+  render: () => ({
+    template: `<div dir="rtl" lang="ar">
+  <div style="align-items: center; display: flex; font-family: var(--hn-body-font-family); gap: 0.5rem">
+    <hn-avatar name="ليلى حداد" aria-hidden="true" />
+    ليلى حداد
+  </div>
+</div>`,
+  }),
 }

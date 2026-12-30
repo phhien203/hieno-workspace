@@ -42,6 +42,12 @@ test('the display components work after hydration', async ({
   // The photo failed before the page became interactive.
   await expect(page.getByText('AL', { exact: true })).toBeVisible()
 
+  // This one loaded before that.
+  const photo = page.getByRole('img', { name: 'Tove Jansson' }).locator('img')
+  await expect(photo).toBeVisible()
+  await expect(photo).toHaveCSS('position', 'absolute')
+  await expect(page.getByText('TJ', { exact: true })).toBeHidden()
+
   await page.getByRole('button', { name: 'Copy Terminal' }).click()
   await expect(page.locator('.hn-code-block-status')).toHaveText('Copied')
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(

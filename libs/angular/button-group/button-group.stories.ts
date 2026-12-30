@@ -3,7 +3,7 @@ import {
   type StoryObj,
   moduleMetadata,
 } from '@storybook/angular-vite'
-import { expect, userEvent, within } from 'storybook/test'
+import { expect, fn, userEvent, within } from 'storybook/test'
 import { HnButton } from '@hieno/angular/button'
 import { HnButtonGroup } from './button-group'
 
@@ -48,7 +48,14 @@ export const Default: Story = {
     for (const button of buttons) {
       await userEvent.tab()
       await expect(button).toHaveFocus()
-      await expect(button).toHaveStyle({ outlineStyle: 'solid', zIndex: '2' })
+      await expect(button).toHaveStyle({ outlineStyle: 'solid', zIndex: '3' })
+      const pressed = fn()
+      button.addEventListener('click', pressed, { once: true })
+      await userEvent.keyboard('{Enter}')
+      await expect(pressed).toHaveBeenCalledTimes(1)
+      button.addEventListener('click', pressed, { once: true })
+      await userEvent.keyboard(' ')
+      await expect(pressed).toHaveBeenCalledTimes(2)
     }
     buttons.at(-1)?.blur()
   },
@@ -97,6 +104,28 @@ export const Disabled: Story = {
     template: `<div hnButtonGroup aria-label="Pages">
   <button hnButton type="button" variant="secondary" disabled>Previous</button>
   <button hnButton type="button" variant="secondary">Next</button>
+</div>`,
+  }),
+}
+
+export const Hover: Story = {
+  parameters: { pseudo: { hover: ['#middle'] } },
+  render: () => ({
+    template: `<div hnButtonGroup aria-label="Loan">
+  <button hnButton type="button" variant="secondary">Renew</button>
+  <button hnButton type="button" variant="secondary" id="middle">Return</button>
+  <button hnButton type="button" variant="secondary">Report a problem</button>
+</div>`,
+  }),
+}
+
+export const Active: Story = {
+  parameters: { pseudo: { active: ['#middle'], hover: ['#middle'] } },
+  render: () => ({
+    template: `<div hnButtonGroup aria-label="Loan">
+  <button hnButton type="button" variant="secondary">Renew</button>
+  <button hnButton type="button" variant="secondary" id="middle">Return</button>
+  <button hnButton type="button" variant="secondary">Report a problem</button>
 </div>`,
   }),
 }

@@ -18,6 +18,12 @@ import { HN_CODE_BLOCK_TEXTS, type HnCodeBlockTexts } from './code-block-texts'
 const COPIED_DURATION = 4000
 
 /**
+ * How long the text is away before it comes back, in milliseconds. Screen readers say only
+ * what changes, so they would skip the same text.
+ */
+const REPEAT_DELAY = 200
+
+/**
  * Several lines of code, with a button that copies them. Content inside it replaces the code
  * that people see, for example with highlighted code.
  *
@@ -97,16 +103,32 @@ export class HnCodeBlock {
   }
 
   protected async copy() {
+    const result = await this.write()
     clearTimeout(this.timer)
+    if (this.result()) {
+      this.result.set(undefined)
+      this.timer = setTimeout(() => this.show(result), REPEAT_DELAY)
+    } else {
+      this.show(result)
+    }
+  }
+
+  private async write() {
     try {
       // Without HTTPS, there is no clipboard, and this fails too.
       await this.document.defaultView?.navigator.clipboard.writeText(
         this.code(),
       )
-      this.result.set('copied')
-      this.timer = setTimeout(() => this.result.set(undefined), COPIED_DURATION)
+      return 'copied'
     } catch {
-      this.result.set('failed')
+      return 'failed'
+    }
+  }
+
+  private show(result: 'copied' | 'failed') {
+    this.result.set(result)
+    if (result === 'copied') {
+      this.timer = setTimeout(() => this.result.set(undefined), COPIED_DURATION)
     }
   }
 }

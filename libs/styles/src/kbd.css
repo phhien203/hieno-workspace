@@ -11,7 +11,7 @@
     border: var(--hn-divider-width) solid
       var(--hn-kbd-border-color, var(--hn-color-border));
     /* A thicker lower edge looks like the side of a key. */
-    border-block-end-width: var(--hn-focus-width);
+    border-block-end-width: var(--hn-kbd-edge-width);
     box-sizing: border-box;
     color: var(--hn-kbd-color, var(--hn-color-text));
     display: inline-flex;

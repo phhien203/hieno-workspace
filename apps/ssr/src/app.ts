@@ -525,6 +525,9 @@ import { HnTab, HnTabs } from '@hieno/angular/tabs'
         <div style="inline-size: 160px">
           <div hnAspectRatio><img alt="Lake" [src]="photo" /></div>
         </div>
+        <hn-avatar name="Tove Jansson">
+          <img hnAvatarImage [src]="photo" />
+        </hn-avatar>
         <hr hnSeparator />
         <hn-skeleton />
         <progress

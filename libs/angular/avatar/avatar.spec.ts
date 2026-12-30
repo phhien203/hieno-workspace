@@ -79,6 +79,8 @@ describe('HnAvatar', () => {
     await fixture.whenStable()
     expect(isFallbackShown()).toBe(true)
     expect(image().alt).toBe('')
+    // An app can change the place and size with a class.
+    expect(image().getAttribute('style')).toBe('visibility: hidden;')
 
     image().dispatchEvent(new Event('load'))
     await fixture.whenStable()

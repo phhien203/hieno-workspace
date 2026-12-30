@@ -21,7 +21,7 @@ The initials are the first letters of the first and the last word of `name`.
 
 ## Photo
 
-Put an `<img hnAvatarImage>` inside. It is a native image, so `srcset`, `loading` and `NgOptimizedImage` work. People see the initials until the photo has loaded, and when it cannot load.
+Put an `<img hnAvatarImage>` inside. It is a native image, so `srcset`, `loading` and `NgOptimizedImage` work. People see the initials until the photo has loaded, and when it cannot load. With server rendering, they see the initials until the page is interactive.
 
 <Canvas of={Stories.Photo} />
 <Canvas of={Stories.BrokenPhoto} />
@@ -43,6 +43,10 @@ Put an `<img hnAvatarImage>` inside. It is a native image, so `srcset`, `loading
 The automatic checks do not replace a test with a screen reader.
 
 <Canvas of={Stories.WithName} />
+
+## Right to left
+
+<Canvas of={Stories.RightToLeft} />
 
 ## Overrides
 

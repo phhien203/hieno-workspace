@@ -34,6 +34,8 @@ test('a native select works with the keyboard, and a press on its icon', async (
   await select.focus()
   await page.keyboard.press('s')
   await expect(select).toHaveValue('Swedish')
+  await page.keyboard.press('ArrowDown')
+  await expect(select).toHaveValue('English')
 
   // The icon does not cover the select.
   const isSelect = await select.evaluate((element) => {
@@ -42,6 +44,16 @@ test('a native select works with the keyboard, and a press on its icon', async (
     return document.elementFromPoint(box.right - 28, y) === element
   })
   expect(isSelect).toBe(true)
+})
+
+test('the area of an aspect ratio does not cut off a focus indicator', async ({
+  page,
+}) => {
+  await openStory(page, 'components-aspect-ratio--default')
+  await expect(page.locator('.hn-aspect-ratio')).toHaveCSS(
+    'overflow',
+    'visible',
+  )
 })
 
 test('an item reacts to a real pointer', async ({ page }) => {
@@ -101,10 +113,13 @@ test('forced colours keep edges, bars and icons', async ({ page }) => {
     ['skeleton--default', '.hn-skeleton'],
     ['separator--default', '.hn-separator'],
     ['progress--default', '.hn-progress'],
+    ['empty--border', '.hn-empty'],
+    ['button-group--variants', '.hn-button >> nth=0'],
+    ['typography--prose', '.hn-prose code'],
   ] as const) {
     await openStory(page, `components-${story}`)
     const element = page.locator(selector)
-    await expect(element, story).toHaveCSS('border-top-style', 'solid')
+    await expect(element, story).not.toHaveCSS('border-top-style', 'none')
     const canvas = await style(page.locator('body'), 'background-color')
     expect(await style(element, 'border-top-color'), story).not.toBe(canvas)
   }

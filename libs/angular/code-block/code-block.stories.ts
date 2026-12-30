@@ -90,15 +90,37 @@ export const Failed: Story = {
     const writeText = spyOn(navigator.clipboard, 'writeText').mockRejectedValue(
       new Error('Not allowed'),
     )
-    const button = canvas.getByRole('button')
+    const button = canvas.getByRole('button', { name: 'Copy Terminal' })
 
     await userEvent.tab()
+    await expect(button).toHaveFocus()
     await userEvent.keyboard(' ')
     await waitFor(() =>
       expect(canvas.getByRole('status')).toHaveTextContent('Could not copy'),
     )
     writeText.mockRestore()
     button.blur()
+  },
+}
+
+export const Hover: Story = {
+  parameters: { pseudo: { hover: true } },
+  render: () => ({
+    template: `<hn-code-block label="Terminal" code="pnpm install" />`,
+  }),
+}
+
+/** Both the button and the code, which people can scroll. */
+export const Focus: Story = {
+  parameters: { pseudo: { focusVisible: true } },
+  render: () => ({
+    props: { code: LONG_CODE },
+    template: `<div style="max-inline-size: 24rem">
+  <hn-code-block label="Terminal" [code]="code" />
+</div>`,
+  }),
+  play: async ({ canvasElement }) => {
+    await within(canvasElement).findByRole('region', { name: 'Terminal' })
   },
 }
 
