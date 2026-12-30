@@ -121,7 +121,8 @@ test('the controls hydrate and work', async ({ page }) => {
   const filter = page.getByRole('combobox', { name: 'Filter the options' })
   await expect(filter).toBeFocused()
   await page.keyboard.type('fin')
-  await expect(page.getByRole('listbox').getByRole('option')).toHaveCount(1)
+  const list = page.getByRole('listbox', { name: 'Other languages' })
+  await expect(list.getByRole('option')).toHaveCount(1)
   await page.keyboard.press('Enter')
   await page.keyboard.press('Escape')
   await expect(

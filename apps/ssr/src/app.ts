@@ -4,7 +4,14 @@ import {
   inject,
   signal,
 } from '@angular/core'
-import { FormField, email, form, required } from '@angular/forms/signals'
+import {
+  FormField,
+  email,
+  form,
+  max,
+  min,
+  required,
+} from '@angular/forms/signals'
 import { HnAccordion } from '@hieno/angular/accordion'
 import { HnButton } from '@hieno/angular/button'
 import { HnCard, HnCardHeading } from '@hieno/angular/card'
@@ -120,6 +127,34 @@ import {
 import { HnStepByStep, HnStepByStepHeading } from '@hieno/angular/step-by-step'
 import { HnStepper, type HnStep } from '@hieno/angular/stepper'
 import { HnTab, HnTabs } from '@hieno/angular/tabs'
+import { HnCollapsible, HnCollapsibleFor } from '@hieno/angular/collapsible'
+import {
+  HnCommand,
+  HnCommandGroup,
+  HnCommandItem,
+} from '@hieno/angular/command'
+import { HnContextMenuFor } from '@hieno/angular/context-menu'
+import { HnDrawer } from '@hieno/angular/drawer'
+import { HnMenu, HnMenuFor, HnMenuItem } from '@hieno/angular/dropdown-menu'
+import { HnHoverCard, HnHoverCardFor } from '@hieno/angular/hover-card'
+import { HnInputOtp } from '@hieno/angular/input-otp'
+import { HnMenubar, HnMenubarItem } from '@hieno/angular/menubar'
+import {
+  HnNavigationMenu,
+  HnNavigationMenuLink,
+  HnNavigationMenuPanel,
+} from '@hieno/angular/navigation-menu'
+import { HnPopover, HnPopoverFor } from '@hieno/angular/popover'
+import {
+  HnResizable,
+  HnResizableEnd,
+  HnResizableStart,
+} from '@hieno/angular/resizable'
+import { HnScrollArea } from '@hieno/angular/scroll-area'
+import { HnSheet } from '@hieno/angular/sheet'
+import { HnSlider } from '@hieno/angular/slider'
+import { HnToggle } from '@hieno/angular/toggle'
+import { HnToggleGroup, HnToggleGroupItem } from '@hieno/angular/toggle-group'
 
 @Component({
   selector: 'app-root',
@@ -136,14 +171,21 @@ import { HnTab, HnTabs } from '@hieno/angular/tabs'
     HnCardHeading,
     HnCheckbox,
     HnCodeBlock,
+    HnCollapsible,
+    HnCollapsibleFor,
     HnColumns,
+    HnCommand,
+    HnCommandGroup,
+    HnCommandItem,
     HnContainer,
+    HnContextMenuFor,
     HnCookieBanner,
     HnCookieSettings,
     HnDateInput,
     HnDatePicker,
     HnDialog,
     HnDialogActions,
+    HnDrawer,
     HnEmpty,
     HnEmptyHeading,
     HnField,
@@ -173,8 +215,11 @@ import { HnTab, HnTabs } from '@hieno/angular/tabs'
     HnHeroTitle,
     HnHighlight,
     HnHighlightText,
+    HnHoverCard,
+    HnHoverCardFor,
     HnImageWithCard,
     HnInput,
+    HnInputOtp,
     HnItem,
     HnItemActions,
     HnItemGroup,
@@ -189,27 +234,43 @@ import { HnTab, HnTabs } from '@hieno/angular/tabs'
     HnLinkboxHeading,
     HnLinkboxLink,
     HnLoadingSpinner,
+    HnMenu,
+    HnMenubar,
+    HnMenubarItem,
+    HnMenuFor,
+    HnMenuItem,
     HnMultiSelect,
     HnNativeSelect,
     HnNativeSelectControl,
+    HnNavigationMenu,
+    HnNavigationMenuLink,
+    HnNavigationMenuPanel,
     HnNotification,
     HnNumberInput,
     HnPagination,
     HnPasswordInput,
     HnPhoneInput,
+    HnPopover,
+    HnPopoverFor,
     HnProgress,
     HnProse,
     HnRadioButton,
+    HnResizable,
+    HnResizableEnd,
+    HnResizableStart,
+    HnScrollArea,
     HnSearchInput,
     HnSection,
     HnSelect,
     HnSelectionGroup,
     HnSeparator,
+    HnSheet,
     HnSideNavigation,
     HnSideNavigationGroup,
     HnSideNavigationLink,
     HnSkeleton,
     HnSkipLink,
+    HnSlider,
     HnStatusLabel,
     HnStepByStep,
     HnStepByStepHeading,
@@ -226,6 +287,9 @@ import { HnTab, HnTabs } from '@hieno/angular/tabs'
     HnText,
     HnTextarea,
     HnTimeInput,
+    HnToggle,
+    HnToggleGroup,
+    HnToggleGroupItem,
     HnTooltip,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -577,6 +641,98 @@ import { HnTab, HnTabs } from '@hieno/angular/tabs'
         </hn-field>
         <p>Order: {{ order.delivery().value() }}</p>
       </section>
+
+      <section aria-labelledby="interactive">
+        <h2 id="interactive">Interactive</h2>
+        <nav hnNavigationMenu aria-label="Library">
+          <ul>
+            <li>
+              <hn-navigation-menu-panel label="Collections">
+                <ul>
+                  <li><a hnNavigationMenuLink href="#top">Films</a></li>
+                </ul>
+              </hn-navigation-menu-panel>
+            </li>
+          </ul>
+        </nav>
+        <div hnMenubar aria-label="Editor">
+          <button hnMenubarItem type="button" [hnMenuFor]="actions">
+            File
+          </button>
+          <button hnMenubarItem type="button" [hnMenuFor]="actions">
+            Edit
+          </button>
+        </div>
+        <button hnButton type="button" [hnMenuFor]="actions">Actions</button>
+        <div [hnContextMenuFor]="actions">Right button here</div>
+        <ng-template #actions>
+          <div hnMenu aria-label="Things to do">
+            <button hnMenuItem type="button" (click)="action.set('renamed')">
+              Rename
+            </button>
+          </div>
+        </ng-template>
+        <p>Action: {{ action() }}</p>
+
+        <button hnButton type="button" [hnPopoverFor]="popover">Hours</button>
+        <hn-popover #popover heading="Opening hours">Every day</hn-popover>
+        <a href="#top" [hnHoverCardFor]="card">Reading group</a>
+        <hn-hover-card #card>Every Tuesday</hn-hover-card>
+        <button hnButton type="button" (click)="isSheetOpen.set(true)">
+          Filters
+        </button>
+        <hn-sheet heading="Choose filters" [(open)]="isSheetOpen">
+          Open now
+        </hn-sheet>
+        <button hnButton type="button" (click)="isDrawerOpen.set(true)">
+          Share
+        </button>
+        <hn-drawer heading="Share the list" [(open)]="isDrawerOpen">
+          Links
+        </hn-drawer>
+
+        <hn-command label="Commands">
+          <hn-command-group label="Loans">
+            <hn-command-item (chosen)="action.set('renewed')">
+              Renew loans
+            </hn-command-item>
+          </hn-command-group>
+        </hn-command>
+
+        <button hnToggle type="button">Bold</button>
+        <div hnToggleGroup aria-label="View" [(value)]="view">
+          <button hnToggle hnToggleGroupItem="list" type="button">List</button>
+          <button hnToggle hnToggleGroupItem="map" type="button">Map</button>
+        </div>
+        <hn-field>
+          <label hnLabel>Distance</label>
+          <input type="range" hnSlider [formField]="search.distance" />
+        </hn-field>
+        <hn-field>
+          <label hnLabel>Code</label>
+          <input hnInputOtp [formField]="search.code" />
+        </hn-field>
+        <p>
+          Search: {{ search.distance().value() }} {{ search.code().value() }}
+        </p>
+
+        <button hnButton type="button" [hnCollapsibleFor]="more">
+          More libraries
+        </button>
+        <div hnCollapsible #more="hnCollapsible">Rovaniemi</div>
+        <hn-scroll-area
+          aria-label="Rules"
+          style="--hn-scroll-area-max-size: 3rem"
+        >
+          <p>Rule 1</p>
+          <p>Rule 2</p>
+          <p>Rule 3</p>
+        </hn-scroll-area>
+        <hn-resizable label="Width of the list" [size]="40">
+          <div hnResizableStart>List</div>
+          <div hnResizableEnd>Message</div>
+        </hn-resizable>
+      </section>
     </main>
     <footer hnFooter>
       <p hnFooterTitle>Hieno</p>
@@ -636,6 +792,18 @@ export class App {
 
   protected readonly order = form(signal({ delivery: 'pickup' }))
   protected readonly progress = signal<number | null>(40)
+
+  protected readonly action = signal('none')
+  protected readonly isSheetOpen = signal(false)
+  protected readonly isDrawerOpen = signal(false)
+  protected readonly view = signal<readonly string[]>(['list'])
+  protected readonly search = form(
+    signal({ distance: 25, code: '4829' }),
+    (path) => {
+      min(path.distance, 0)
+      max(path.distance, 50)
+    },
+  )
 
   protected readonly photo =
     'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2 1"/%3E'
