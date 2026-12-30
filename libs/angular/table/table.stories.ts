@@ -230,7 +230,7 @@ export const Selected: Story = {
 }
 
 export const Hover: Story = {
-  parameters: { pseudo: { hover: true } },
+  globals: { pseudo: { hover: true } },
   render: () => ({
     template: `<hn-table [selection]="['a']" [sort]="{ column: 'name', order: 'ascending' }">
   <table aria-label="Libraries">
@@ -248,7 +248,7 @@ export const Hover: Story = {
 }
 
 export const Focus: Story = {
-  parameters: { pseudo: { focusVisible: true } },
+  globals: { pseudo: { focusVisible: true } },
   render: () => ({
     template: `<hn-table [selection]="['a']" [sort]="{ column: 'name', order: 'ascending' }">
   <table aria-label="Libraries">

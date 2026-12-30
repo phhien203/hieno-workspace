@@ -109,7 +109,7 @@ export const Disabled: Story = {
 }
 
 export const Hover: Story = {
-  parameters: { pseudo: { hover: ['#middle'] } },
+  globals: { pseudo: { hover: ['#middle'] } },
   render: () => ({
     template: `<div hnButtonGroup aria-label="Loan">
   <button hnButton type="button" variant="secondary">Renew</button>
@@ -120,7 +120,7 @@ export const Hover: Story = {
 }
 
 export const Active: Story = {
-  parameters: { pseudo: { active: ['#middle'], hover: ['#middle'] } },
+  globals: { pseudo: { active: ['#middle'], hover: ['#middle'] } },
   render: () => ({
     template: `<div hnButtonGroup aria-label="Loan">
   <button hnButton type="button" variant="secondary">Renew</button>
@@ -131,7 +131,7 @@ export const Active: Story = {
 }
 
 export const Focus: Story = {
-  parameters: { pseudo: { focusVisible: ['#middle'] } },
+  globals: { pseudo: { focusVisible: ['#middle'] } },
   render: () => ({
     template: `<div hnButtonGroup aria-label="Loan">
   <button hnButton type="button" variant="secondary">Renew</button>

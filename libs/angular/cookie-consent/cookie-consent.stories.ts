@@ -212,7 +212,7 @@ export const Settings: Story = {
 }
 
 export const Focus: Story = {
-  parameters: { pseudo: { focusVisible: true } },
+  globals: { pseudo: { focusVisible: true } },
   render: () => ({
     template: `<hn-cookie-banner>
   <p><a hnLink href="#privacy">Read more about your privacy</a></p>

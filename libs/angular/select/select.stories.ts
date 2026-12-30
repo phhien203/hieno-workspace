@@ -243,7 +243,7 @@ export const MultipleOpen: Story = {
 }
 
 export const Hover: Story = {
-  parameters: { pseudo: { hover: true } },
+  globals: { pseudo: { hover: true } },
   render: () => ({
     props: { places: PLACES },
     template: `<hn-field>
@@ -254,7 +254,7 @@ export const Hover: Story = {
 }
 
 export const Focus: Story = {
-  parameters: { pseudo: { focus: true, focusVisible: true } },
+  globals: { pseudo: { focus: true, focusVisible: true } },
   render: () => ({
     props: { places: PLACES },
     template: `<hn-field>

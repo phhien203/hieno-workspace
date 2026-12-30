@@ -404,7 +404,7 @@ export const SkipLink: Story = {
 }
 
 export const Hover: Story = {
-  parameters: { pseudo: { hover: true } },
+  globals: { pseudo: { hover: true } },
   render: () => ({
     template: `<header hnHeader>
   <a hnHeaderLogo href="#home">
@@ -456,7 +456,7 @@ export const Hover: Story = {
 }
 
 export const Focus: Story = {
-  parameters: { pseudo: { focusVisible: true } },
+  globals: { pseudo: { focusVisible: true } },
   render: () => ({
     template: `<header hnHeader>
   <a hnHeaderLogo href="#home">

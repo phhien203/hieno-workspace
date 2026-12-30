@@ -61,7 +61,7 @@ export const WithoutCurrentPage: Story = {
 }
 
 export const Hover: Story = {
-  parameters: { pseudo: { hover: true } },
+  globals: { pseudo: { hover: true } },
   render: () => ({
     template: `<nav hnBreadcrumb>
   <ol>
@@ -75,7 +75,7 @@ export const Hover: Story = {
 }
 
 export const Focus: Story = {
-  parameters: { pseudo: { focusVisible: true } },
+  globals: { pseudo: { focusVisible: true } },
   render: () => ({
     template: `<nav hnBreadcrumb>
   <ol>

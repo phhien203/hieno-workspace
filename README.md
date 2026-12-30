@@ -79,7 +79,7 @@ Use Node.js 24 and pnpm, then run `pnpm install`.
 Every component has these checks. `libs/angular/button` is the example to follow, `libs/angular/input` for form controls, and `libs/angular/number-input` for an input with buttons.
 
 - **Unit tests**, in `<name>.spec.ts`, cover inputs, outputs, state and the attributes that `@hieno/styles` depends on.
-- **Stories** cover every variant, size and state. Show hover, focus and active with `parameters: { pseudo: { hover: true } }`. `pnpm test-storybook` runs each story with its `play` function and axe. A violation of the WCAG 2.2 AA or best-practice rules fails.
+- **Stories** cover every variant, size and state. Show hover, focus and active with `globals: { pseudo: { hover: true } }`, not with `parameters`, which would change every other story too. `pnpm test-storybook` runs each story with its `play` function and axe. A violation of the WCAG 2.2 AA or best-practice rules fails.
 - **Visual baselines**, in `libs/angular/e2e/baselines`, exist for every story. After an intended change, push it and run `gh workflow run update-visual.yml --ref <branch>`, or start **Update visual baselines** on the Actions page. It commits the new images to that branch and starts CI. Pull the commit and look at the images. Fonts can render differently on your computer, so `pnpm test-visual` may report differences there that CI does not, and images from `pnpm update-visual` may not match CI. When CI fails, its `visual-report` artifact shows the differences.
 - **Browser tests**, in `libs/angular/e2e/<name>.e2e.ts`, or in one file for similar components, cover what a story cannot do: a real pointer, forced colours and reduced motion. `pnpm test-visual` runs them too.
 

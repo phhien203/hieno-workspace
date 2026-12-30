@@ -157,14 +157,14 @@ export const RightToLeft: Story = {
 }
 
 export const LinkHover: Story = {
-  parameters: { pseudo: { hover: true } },
+  globals: { pseudo: { hover: true } },
   render: () => ({
     template: `<div hnProse><p>The library is for everyone. <a href="#card">Get a card</a> to borrow books.</p></div>`,
   }),
 }
 
 export const LinkFocus: Story = {
-  parameters: { pseudo: { focusVisible: true } },
+  globals: { pseudo: { focusVisible: true } },
   render: () => ({
     template: `<div hnProse><p>The library is for everyone. <a href="#card">Get a card</a> to borrow books.</p></div>`,
   }),

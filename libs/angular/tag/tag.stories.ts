@@ -118,7 +118,7 @@ export const Icons: Story = {
 }
 
 export const Hover: Story = {
-  parameters: { pseudo: { hover: true } },
+  globals: { pseudo: { hover: true } },
   render: () => ({
     template: `<div style="display: flex; flex-wrap: wrap; gap: 1rem">
   <a hnTag href="#music">Music</a>
@@ -129,7 +129,7 @@ export const Hover: Story = {
 }
 
 export const Focus: Story = {
-  parameters: { pseudo: { focusVisible: true } },
+  globals: { pseudo: { focusVisible: true } },
   render: () => ({
     template: `<div style="display: flex; flex-wrap: wrap; gap: 1rem">
   <a hnTag href="#music">Music</a>

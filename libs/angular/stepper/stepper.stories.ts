@@ -104,7 +104,7 @@ export const Many: Story = {
 }
 
 export const Hover: Story = {
-  parameters: { pseudo: { hover: true } },
+  globals: { pseudo: { hover: true } },
   render: () => ({
     props: { steps: STEPS },
     template: `<hn-stepper [steps]="steps" [selected]="1" />`,
@@ -112,7 +112,7 @@ export const Hover: Story = {
 }
 
 export const Focus: Story = {
-  parameters: { pseudo: { focusVisible: true } },
+  globals: { pseudo: { focusVisible: true } },
   render: () => ({
     props: { steps: STEPS },
     template: `<hn-stepper [steps]="steps" [selected]="1" />`,

@@ -110,7 +110,7 @@ export const WithText: Story = {
 }
 
 export const Hover: Story = {
-  parameters: { pseudo: { hover: true } },
+  globals: { pseudo: { hover: true } },
   render: () => ({
     template: `<hn-field>
   <label hnLabel>Search the site</label>
@@ -122,7 +122,7 @@ export const Hover: Story = {
 }
 
 export const Focus: Story = {
-  parameters: { pseudo: { focus: true, focusVisible: true } },
+  globals: { pseudo: { focus: true, focusVisible: true } },
   render: () => ({
     template: `<hn-field>
   <label hnLabel>Search the site</label>

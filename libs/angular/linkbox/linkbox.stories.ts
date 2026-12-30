@@ -117,7 +117,7 @@ export const Links: Story = {
 }
 
 export const Hover: Story = {
-  parameters: { pseudo: { hover: true } },
+  globals: { pseudo: { hover: true } },
   render: () => ({
     template: `<div style="background: var(--hn-color-surface-muted); display: grid; gap: 1rem; padding: 1rem; max-inline-size: 20rem">
 <div hnLinkbox border>
@@ -129,7 +129,7 @@ export const Hover: Story = {
 }
 
 export const Focus: Story = {
-  parameters: { pseudo: { focusVisible: true } },
+  globals: { pseudo: { focusVisible: true } },
   render: () => ({
     template: `<div style="background: var(--hn-color-surface-muted); display: grid; gap: 1rem; padding: 1rem; max-inline-size: 20rem">
 <div hnLinkbox border>

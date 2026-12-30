@@ -100,7 +100,7 @@ export const OnlyPages: Story = {
 }
 
 export const Hover: Story = {
-  parameters: { pseudo: { hover: true } },
+  globals: { pseudo: { hover: true } },
   render: () => ({
     props: { page: 5 },
     template: `<hn-pagination [pageCount]="9" [(page)]="page" />`,
@@ -108,7 +108,7 @@ export const Hover: Story = {
 }
 
 export const Focus: Story = {
-  parameters: { pseudo: { focusVisible: true } },
+  globals: { pseudo: { focusVisible: true } },
   render: () => ({
     props: { page: 5 },
     template: `<hn-pagination [pageCount]="9" [(page)]="page" />`,

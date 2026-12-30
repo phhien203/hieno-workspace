@@ -247,7 +247,7 @@ export const Link: Story = {
 
 export const Hover: Story = {
   args: { variants: VARIANTS },
-  parameters: { pseudo: { hover: true } },
+  globals: { pseudo: { hover: true } },
   render: (args) => ({
     props: args,
     template: `<div style="display: flex; flex-wrap: wrap; gap: 1rem">
@@ -260,7 +260,7 @@ export const Hover: Story = {
 
 export const Focus: Story = {
   args: { variants: VARIANTS },
-  parameters: { pseudo: { focusVisible: true } },
+  globals: { pseudo: { focusVisible: true } },
   render: (args) => ({
     props: args,
     template: `<div style="display: flex; flex-wrap: wrap; gap: 1rem">
@@ -273,7 +273,7 @@ export const Focus: Story = {
 
 export const Active: Story = {
   args: { variants: VARIANTS },
-  parameters: { pseudo: { active: true } },
+  globals: { pseudo: { active: true } },
   render: (args) => ({
     props: args,
     template: `<div style="display: flex; flex-wrap: wrap; gap: 1rem">

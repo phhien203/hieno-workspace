@@ -200,14 +200,14 @@ export const Autofocus: Story = {
 }
 
 export const Hover: Story = {
-  parameters: { pseudo: { hover: true } },
+  globals: { pseudo: { hover: true } },
   render: () => ({
     template: `<hn-notification label="New opening hours" dismissible><p>The library closes at 18 on Fridays.</p></hn-notification>`,
   }),
 }
 
 export const Focus: Story = {
-  parameters: { pseudo: { focusVisible: true } },
+  globals: { pseudo: { focusVisible: true } },
   render: () => ({
     template: `<hn-notification label="New opening hours" dismissible><p>The library closes at 18 on Fridays.</p></hn-notification>`,
   }),

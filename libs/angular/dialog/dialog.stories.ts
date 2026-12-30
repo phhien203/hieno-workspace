@@ -154,14 +154,16 @@ export const Form: Story = {
 }
 
 export const Hover: Story = {
-  parameters: { pseudo: { hover: true, rootSelector: 'body' } },
+  globals: { pseudo: { hover: true } },
+  parameters: { pseudo: { rootSelector: 'body' } },
   render: () => ({
     template: `<hn-dialog heading="Renew your loans?" [open]="true"><p>You can keep the books for four more weeks.</p></hn-dialog>`,
   }),
 }
 
 export const Focus: Story = {
-  parameters: { pseudo: { focusVisible: true, rootSelector: 'body' } },
+  globals: { pseudo: { focusVisible: true } },
+  parameters: { pseudo: { rootSelector: 'body' } },
   render: () => ({
     template: `<hn-dialog heading="Renew your loans?" [open]="true"><p>You can keep the books for four more weeks.</p></hn-dialog>`,
   }),

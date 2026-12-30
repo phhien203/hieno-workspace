@@ -117,7 +117,7 @@ export const SeveralLists: Story = {
 }
 
 export const Hover: Story = {
-  parameters: { pseudo: { hover: true } },
+  globals: { pseudo: { hover: true } },
   render: () => ({
     template: `<div style="inline-size: 18rem">
 <hn-side-navigation label="Library">
@@ -140,7 +140,7 @@ export const Hover: Story = {
 }
 
 export const Focus: Story = {
-  parameters: { pseudo: { focusVisible: true } },
+  globals: { pseudo: { focusVisible: true } },
   render: () => ({
     template: `<div style="inline-size: 18rem">
 <hn-side-navigation label="Library">

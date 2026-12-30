@@ -106,7 +106,7 @@ export const Many: Story = {
 }
 
 export const Hover: Story = {
-  parameters: { pseudo: { hover: true } },
+  globals: { pseudo: { hover: true } },
   render: () => ({
     template: `<hn-tabs aria-label="Services for children">
   <hn-tab key="daycare" label="Daycare"><p>Places for children under seven.</p></hn-tab>
@@ -117,7 +117,7 @@ export const Hover: Story = {
 }
 
 export const Focus: Story = {
-  parameters: { pseudo: { focusVisible: true } },
+  globals: { pseudo: { focusVisible: true } },
   render: () => ({
     template: `<hn-tabs aria-label="Services for children">
   <hn-tab key="daycare" label="Daycare"><p>Places for children under seven.</p></hn-tab>

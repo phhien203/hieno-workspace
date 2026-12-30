@@ -63,14 +63,14 @@ export const Open: Story = {
 }
 
 export const Hover: Story = {
-  parameters: { pseudo: { hover: true } },
+  globals: { pseudo: { hover: true } },
   render: () => ({
     template: `<hn-tooltip label="About the reference number">It is at the top of the letter.</hn-tooltip>`,
   }),
 }
 
 export const Focus: Story = {
-  parameters: { pseudo: { focusVisible: true } },
+  globals: { pseudo: { focusVisible: true } },
   render: () => ({
     template: `<div style="padding: 0.5rem"><hn-tooltip label="About the reference number">It is at the top of the letter.</hn-tooltip></div>`,
   }),

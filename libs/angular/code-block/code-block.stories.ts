@@ -104,7 +104,7 @@ export const Failed: Story = {
 }
 
 export const Hover: Story = {
-  parameters: { pseudo: { hover: true } },
+  globals: { pseudo: { hover: true } },
   render: () => ({
     template: `<hn-code-block label="Terminal" code="pnpm install" />`,
   }),
@@ -112,7 +112,7 @@ export const Hover: Story = {
 
 /** Both the button and the code, which people can scroll. */
 export const Focus: Story = {
-  parameters: { pseudo: { focusVisible: true } },
+  globals: { pseudo: { focusVisible: true } },
   render: () => ({
     props: { code: LONG_CODE },
     template: `<div style="max-inline-size: 24rem">

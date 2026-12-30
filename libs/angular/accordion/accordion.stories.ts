@@ -98,14 +98,14 @@ export const Sizes: Story = {
 }
 
 export const Hover: Story = {
-  parameters: { pseudo: { hover: true } },
+  globals: { pseudo: { hover: true } },
   render: () => ({
     template: `<hn-accordion heading="Loans" [open]="true"><p>You can keep a book for four weeks.</p></hn-accordion>`,
   }),
 }
 
 export const Focus: Story = {
-  parameters: { pseudo: { focusVisible: true } },
+  globals: { pseudo: { focusVisible: true } },
   render: () => ({
     template: `<div style="padding: 0.5rem">
   <hn-accordion card border heading="Loans" [open]="true"><p>You can keep a book for four weeks.</p></hn-accordion>

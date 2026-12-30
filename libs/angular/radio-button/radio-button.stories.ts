@@ -98,7 +98,7 @@ export const Default: Story = {
 }
 
 export const Hover: Story = {
-  parameters: { pseudo: { hover: true } },
+  globals: { pseudo: { hover: true } },
   render: () => ({
     template: `<fieldset hnSelectionGroup>
   <legend hnLegend>Delivery</legend>
@@ -115,7 +115,7 @@ export const Hover: Story = {
 }
 
 export const Focus: Story = {
-  parameters: { pseudo: { focus: true, focusVisible: true } },
+  globals: { pseudo: { focus: true, focusVisible: true } },
   render: () => ({
     template: `<fieldset hnSelectionGroup>
   <legend hnLegend>Delivery</legend>

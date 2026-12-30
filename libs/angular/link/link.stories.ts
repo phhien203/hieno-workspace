@@ -93,14 +93,14 @@ export const Icons: Story = {
 }
 
 export const Hover: Story = {
-  parameters: { pseudo: { hover: true } },
+  globals: { pseudo: { hover: true } },
   render: () => ({
     template: `<a hnLink size="medium" href="#hours">Opening hours</a>`,
   }),
 }
 
 export const Focus: Story = {
-  parameters: { pseudo: { focusVisible: true } },
+  globals: { pseudo: { focusVisible: true } },
   render: () => ({
     template: `<div style="padding: 0.5rem"><a hnLink size="medium" href="#hours">Opening hours</a></div>`,
   }),

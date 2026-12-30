@@ -220,7 +220,7 @@ export const Colours: Story = {
 }
 
 export const Hover: Story = {
-  parameters: { pseudo: { hover: true } },
+  globals: { pseudo: { hover: true } },
   render: () => ({
     template: `<footer hnFooter>
   <h2 hnFooterTitle>Hieno Library</h2>
@@ -280,7 +280,7 @@ export const Hover: Story = {
 }
 
 export const Focus: Story = {
-  parameters: { pseudo: { focusVisible: true } },
+  globals: { pseudo: { focusVisible: true } },
   render: () => ({
     template: `<footer hnFooter>
   <h2 hnFooterTitle>Hieno Library</h2>
