@@ -1,0 +1,106 @@
+/*
+ * Contract:
+ *   .hn-resizable            holds two panels with the handle between them
+ *     [data-orientation]     horizontal, vertical
+ *     --hn-resizable-size    the size of the first panel, in per cent. The implementation sets it
+ *   .hn-resizable-panel      scrolls when its content does not fit
+ *   .hn-resizable-handle     role="separator"
+ *
+ * Give a vertical one a height. Apps can set --hn-resizable-color, which is the colour of the
+ * handle. The names that start with --_ are private.
+ */
+@layer hieno {
+  .hn-resizable {
+    --_first: calc(
+      (100% - var(--hn-resizable-handle-size)) * var(--hn-resizable-size) / 100
+    );
+    --_tracks: minmax(0, var(--_first)) var(--hn-resizable-handle-size)
+      minmax(0, 1fr);
+
+    box-sizing: border-box;
+    display: grid;
+    grid-template: minmax(0, 1fr) / var(--_tracks);
+  }
+
+  .hn-resizable[data-orientation='vertical'] {
+    grid-template: var(--_tracks) / minmax(0, 1fr);
+  }
+
+  .hn-resizable-panel {
+    overflow: auto;
+    overflow-wrap: anywhere;
+  }
+
+  .hn-resizable-handle {
+    --_color: var(
+      --hn-resizable-color,
+      var(--hn-surface-color, var(--hn-color-border))
+    );
+
+    align-items: center;
+    cursor: col-resize;
+    display: flex;
+    justify-content: center;
+    position: relative;
+    /* Otherwise the page scrolls while people drag on a touch screen. */
+    touch-action: none;
+    user-select: none;
+  }
+
+  .hn-resizable[data-orientation='vertical'] > .hn-resizable-handle {
+    cursor: row-resize;
+  }
+
+  /* The line. */
+  .hn-resizable-handle::before {
+    background-color: var(--_color);
+    content: '';
+    inline-size: var(--hn-divider-width);
+    inset-block: 0;
+    position: absolute;
+  }
+
+  .hn-resizable[data-orientation='vertical'] > .hn-resizable-handle::before {
+    block-size: var(--hn-divider-width);
+    inline-size: auto;
+    inset-block: auto;
+    inset-inline: 0;
+  }
+
+  /* The grip, which shows that people can move the line. */
+  .hn-resizable-handle::after {
+    background-color: var(--_color);
+    block-size: var(--hn-resizable-grip-length);
+    content: '';
+    inline-size: var(--hn-resizable-grip-width);
+    position: absolute;
+  }
+
+  .hn-resizable[data-orientation='vertical'] > .hn-resizable-handle::after {
+    block-size: var(--hn-resizable-grip-width);
+    inline-size: var(--hn-resizable-grip-length);
+  }
+
+  .hn-resizable-handle:hover,
+  .hn-resizable-handle:active {
+    --_color: var(--hn-resizable-color, var(--hn-color-action));
+  }
+
+  .hn-resizable-panel:focus-visible,
+  .hn-resizable-handle:focus-visible {
+    outline: var(--hn-focus-width) solid var(--hn-color-focus);
+    outline-offset: calc(-1 * var(--hn-focus-width));
+  }
+
+  @media (forced-colors: active) {
+    .hn-resizable-handle::before,
+    .hn-resizable-handle::after {
+      background-color: ButtonText;
+    }
+
+    .hn-resizable-handle:hover::after,
+    .hn-resizable-handle:active::after {
+      background-color: Highlight;
+    }
+  }
+}

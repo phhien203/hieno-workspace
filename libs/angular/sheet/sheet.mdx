@@ -1,0 +1,56 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './sheet.stories'
+
+<Meta of={Stories} />
+
+# Sheet
+
+A sheet is a dialog at one side of the window, as high as the window. People cannot use the page until they close it.
+
+```ts
+import { HnDialogActions } from '@hieno/angular/dialog'
+import { HnSheet } from '@hieno/angular/sheet'
+```
+
+<Canvas of={Stories.Default} />
+
+Use it for more content than fits in a [Dialog](?path=/docs/components-dialog--docs), such as filters or the details of a row in a table. For a short choice on a phone, use a [Drawer](?path=/docs/components-drawer--docs).
+
+## API
+
+| Name               | Kind  | Type                     | Default  | Purpose                                                                |
+| ------------------ | ----- | ------------------------ | -------- | ---------------------------------------------------------------------- |
+| `heading`          | Input | `string`                 | Required | The heading, which is also the name                                    |
+| `open`             | Model | `boolean`                | `false`  | Whether the sheet is open                                              |
+| `side`             | Input | `start`, `end`           | `end`    | The side, in the direction of the text                                 |
+| `dismissible`      | Input | `boolean`                | `true`   | Whether people can close it with the button in the corner and `Escape` |
+| `aria-describedby` | Input | `string`                 | None     | The id of a short text in the sheet                                    |
+| `texts`            | Input | `Partial<HnDialogTexts>` | `{}`     | Built-in texts to replace in this sheet                                |
+
+`hnDialogActions` holds the buttons, and has to be directly inside the sheet. The button in the corner has the name "Close". Replace it with `texts`, or for the whole app with `hnProvideDialogTexts` of [Dialog](?path=/docs/components-dialog--docs).
+
+<Canvas of={Stories.Open} />
+<Canvas of={Stories.Start} />
+
+## Long texts and right to left
+
+<Canvas of={Stories.LongTexts} />
+<Canvas of={Stories.RightToLeft} />
+
+## Accessibility
+
+- **Keyboard and focus:** the same as for [Dialog](?path=/docs/components-dialog--docs): focus moves to the heading, stays in the sheet, and goes back when it closes. `Escape` closes it.
+- **Outside:** a press outside does not close it, so that nobody loses what they wrote.
+- **Small screens:** the sheet is as wide as the screen. The content scrolls, and the heading and the buttons stay visible.
+- **Motion:** it appears at once, without sliding in.
+- **Forced colours:** the sheet has an edge.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+A sheet has no custom properties of its own. It is at the end of the page, not inside your component. To change it, set tokens on `:root`, or use the class `hn-sheet` in global CSS. Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+## Design
+
+Sheet is a Hieno Original. It is a [Dialog](?path=/docs/components-dialog--docs) in another place, with the line of a dialog on the side of the page.

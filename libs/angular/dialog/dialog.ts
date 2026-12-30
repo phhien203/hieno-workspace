@@ -36,8 +36,8 @@ let nextId = 0
       brnDialog
       [aria-describedby]="describedBy()"
       [aria-labelledby]="id"
-      [autoFocus]="'#' + id"
-      [closeOnOutsidePointerEvents]="false"
+      [autoFocus]="initialFocus() ?? '#' + id"
+      [closeOnOutsidePointerEvents]="closesOutside() && dismissible()"
       [disableClose]="!dismissible()"
       [state]="open() ? 'open' : 'closed'"
       (stateChanged)="open.set($event === 'open')"
@@ -46,10 +46,13 @@ let nextId = 0
       <div
         *brnDialogContent
         class="hn-dialog"
+        [class]="panelClass()"
+        [attr.data-side]="panelSide()"
         [attr.data-variant]="variant()"
         [attr.dir]="context.direction()"
         [attr.lang]="context.language()"
       >
+        <ng-content select="[hnDialogHandle]" />
         <div class="hn-dialog-header">
           <h2 class="hn-dialog-heading" tabindex="-1" [id]="id">
             {{ heading() }}
@@ -109,6 +112,16 @@ export class HnDialog {
   readonly describedBy = input<string | null>(null, {
     alias: 'aria-describedby',
   })
+
+  /** A CSS selector for the element that gets focus instead of the heading, such as `input`. */
+  readonly initialFocus = input<string>()
+
+  /** @internal A sheet and a drawer are dialogs in another place. */
+  readonly panelClass = input('')
+  /** @internal */
+  readonly panelSide = input<string>()
+  /** @internal */
+  readonly closesOutside = input(false)
 
   /** Built-in texts to replace in this component. The others stay the same. */
   readonly texts = input<Partial<HnDialogTexts>>({})

@@ -49,7 +49,7 @@ export abstract class HnTypedInput implements FormValueControl<string> {
     parse: (text) => {
       if (!text.trim()) return { value: '' }
 
-      const value = this.parse(toAsciiDigits(text.trim()))
+      const value = this.parse(hnToAsciiDigits(text.trim()))
       return value === undefined
         ? { value: '', error: this.error() }
         : { value }
@@ -85,8 +85,8 @@ export abstract class HnTypedInput implements FormValueControl<string> {
   }
 }
 
-/** Arabic and Persian keyboards have their own digits. */
-function toAsciiDigits(text: string): string {
+/** Arabic and Persian keyboards have their own digits. @internal */
+export function hnToAsciiDigits(text: string): string {
   return text.replace(/[\u0660-\u0669\u06f0-\u06f9]/g, (digit) =>
     String(digit.charCodeAt(0) & 0xf),
   )

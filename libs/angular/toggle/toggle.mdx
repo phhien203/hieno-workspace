@@ -1,0 +1,70 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './toggle.stories'
+
+<Meta of={Stories} />
+
+# Toggle
+
+A toggle is a button that stays pressed until people press it again, such as Bold in a text editor.
+
+```ts
+import { HnToggle } from '@hieno/angular/toggle'
+```
+
+<Canvas of={Stories.Default} />
+
+It is not a [Switch](?path=/docs/components-switch--docs). A switch turns a setting on or off, and has a label next to it. A toggle changes what people work with now, and its text is in the button.
+
+## API
+
+| Name       | Kind  | Type      | Default | Purpose                        |
+| ---------- | ----- | --------- | ------- | ------------------------------ |
+| `pressed`  | Model | `boolean` | `false` | Whether it is pressed          |
+| `disabled` | Input | `boolean` | `false` | Whether people cannot press it |
+
+For toggles that belong together, use a [Toggle Group](?path=/docs/components-toggle-group--docs).
+
+## Icons
+
+Add `hnIconStart` to an icon inside the button.
+
+<Canvas of={Stories.Icons} />
+
+## States
+
+<Canvas of={Stories.Pressed} />
+<Canvas of={Stories.Hover} />
+<Canvas of={Stories.Focus} />
+<Canvas of={Stories.Disabled} />
+
+## Long texts and right to left
+
+<Canvas of={Stories.LongTexts} />
+<Canvas of={Stories.RightToLeft} />
+
+## Accessibility
+
+- **Keyboard:** `Tab` moves focus to the toggle. `Enter` and `Space` press and release it.
+- **Name:** the text says what the toggle does when it is pressed. Do not change it with the state: "Bold, pressed" is clear, and "Not bold, pressed" is not. Without a visible text, give it an `aria-label`.
+- **State:** `aria-pressed` tells screen readers whether it is pressed.
+- **Target size:** at least 44 by 44 pixels.
+- **Motion:** there are no transitions or animations.
+- **Forced colours:** a pressed toggle has the colour of a selection, because its own background is replaced.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+Set these custom properties on a toggle or on any element around it:
+
+| Custom property                  | Changes                        |
+| -------------------------------- | ------------------------------ |
+| `--hn-toggle-background-pressed` | Background of a pressed toggle |
+| `--hn-toggle-color-pressed`      | Text of a pressed toggle       |
+| `--hn-toggle-border-color`       | Edge of a released toggle      |
+
+Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+## Design
+
+Toggle is a Hieno Original. HDS calls a switch a toggle button, so the two names never mix here. It has the size and the text of a small [Button](?path=/docs/components-button--docs).

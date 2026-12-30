@@ -1,0 +1,36 @@
+/*
+ * Contract, together with dialog.css:
+ *   .hn-sheet-host   the element in the page, which shows nothing
+ *   .hn-sheet        with .hn-dialog, the panel
+ *     [data-side]    start, end
+ */
+@layer hieno {
+  .hn-sheet-host {
+    display: contents;
+  }
+
+  /* Two classes, because the browser can load dialog.css after this file. */
+  .hn-dialog.hn-sheet {
+    block-size: 100dvh;
+    border-block-start: 0;
+    inline-size: min(var(--hn-sheet-width), 100vw);
+    inset-block: 0;
+    max-block-size: none;
+    position: fixed;
+  }
+
+  .hn-dialog.hn-sheet[data-side='start'] {
+    border-inline-end: var(--hn-accent-width) solid var(--hn-color-action);
+    inset-inline: 0 auto;
+  }
+
+  .hn-dialog.hn-sheet[data-side='end'] {
+    border-inline-start: var(--hn-accent-width) solid var(--hn-color-action);
+    inset-inline: auto 0;
+  }
+
+  /* The buttons stay at the bottom. */
+  .hn-sheet > .hn-dialog-content {
+    flex-grow: 1;
+  }
+}

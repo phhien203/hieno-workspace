@@ -1,0 +1,39 @@
+/*
+ * Contract:
+ *   .hn-hover-card-host   the element in the page, which shows nothing
+ *   .hn-hover-card        the card, at the end of the page. It gets custom properties from the
+ *                         root of the page, not from the elements around the link
+ */
+@layer hieno {
+  .hn-hover-card-host {
+    display: none;
+  }
+
+  .hn-hover-card {
+    background-color: var(--hn-color-surface);
+    border: var(--hn-control-border-width) solid var(--hn-color-border-hover);
+    box-shadow: var(--hn-shadow-overlay);
+    box-sizing: border-box;
+    color: var(--hn-color-text);
+    font-family: var(--hn-body-font-family);
+    font-size: var(--hn-body-font-size);
+    inline-size: min(var(--hn-popover-width), 100vw);
+    line-height: var(--hn-body-line-height);
+    overflow-wrap: anywhere;
+    padding: var(--hn-popover-padding);
+  }
+
+  .hn-hover-card > :first-child {
+    margin-block-start: 0;
+  }
+
+  .hn-hover-card > :last-child {
+    margin-block-end: 0;
+  }
+
+  .hn-hover-card > :is(img, svg) {
+    block-size: auto;
+    display: block;
+    max-inline-size: 100%;
+  }
+}

@@ -1,0 +1,54 @@
+/*
+ * Contract:
+ *   .hn-scroll-area           scrolls when its content does not fit, and has [tabindex="0"] then
+ *   .hn-scroll-area-content   holds all of the content
+ *
+ * Apps can set --hn-scroll-area-max-size, which is its largest height, and
+ * --hn-scroll-area-color, which is the colour of the scroll bar.
+ */
+@layer hieno {
+  .hn-scroll-area {
+    border-block: var(--hn-divider-width) solid transparent;
+    box-sizing: border-box;
+    display: block;
+    max-block-size: var(--hn-scroll-area-max-size, var(--hn-scroll-area-size));
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-color: var(
+        --hn-scroll-area-color,
+        var(--hn-surface-color, var(--hn-color-border))
+      )
+      transparent;
+    scrollbar-width: thin;
+  }
+
+  /* The lines show that there is more. */
+  .hn-scroll-area[tabindex] {
+    border-color: var(--hn-surface-color, var(--hn-color-divider));
+  }
+
+  .hn-scroll-area:focus-visible {
+    outline: var(--hn-focus-width) solid var(--hn-color-focus);
+    outline-offset: 0;
+  }
+
+  /* As wide as the content, so that a change of its width is noticed. */
+  .hn-scroll-area-content {
+    inline-size: fit-content;
+    min-inline-size: 100%;
+  }
+
+  .hn-scroll-area-content > :first-child {
+    margin-block-start: 0;
+  }
+
+  .hn-scroll-area-content > :last-child {
+    margin-block-end: 0;
+  }
+
+  @media (forced-colors: active) {
+    .hn-scroll-area {
+      scrollbar-color: auto;
+    }
+  }
+}

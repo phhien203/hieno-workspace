@@ -1,0 +1,49 @@
+/*
+ * Contract, together with dialog.css:
+ *   .hn-drawer-host     the element in the page, which shows nothing
+ *   .hn-drawer          with .hn-dialog, the panel
+ *   .hn-drawer-handle   optional, the area at the top that people drag
+ */
+@layer hieno {
+  .hn-drawer-host {
+    display: contents;
+  }
+
+  /* Two classes, because the browser can load dialog.css after this file. */
+  .hn-dialog.hn-drawer {
+    inline-size: min(var(--hn-dialog-width), 100vw);
+    inset-block-end: 0;
+    inset-inline: 0;
+    margin-inline: auto;
+    /* A part of the page stays visible. */
+    max-block-size: calc(100dvh - var(--hn-spacing-section-gap));
+    position: fixed;
+  }
+
+  .hn-drawer-handle {
+    cursor: grab;
+    flex-shrink: 0;
+    padding-block-start: var(--hn-spacing-stack-gap);
+    /* Otherwise the page scrolls while people drag on a touch screen. */
+    touch-action: none;
+  }
+
+  .hn-drawer-handle:active {
+    cursor: grabbing;
+  }
+
+  .hn-drawer-handle::before {
+    background-color: var(--hn-color-border);
+    block-size: var(--hn-drawer-handle-height);
+    content: '';
+    display: block;
+    inline-size: var(--hn-drawer-handle-width);
+    margin-inline: auto;
+  }
+
+  @media (forced-colors: active) {
+    .hn-drawer-handle::before {
+      background-color: CanvasText;
+    }
+  }
+}

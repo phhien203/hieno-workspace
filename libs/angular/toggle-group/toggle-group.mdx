@@ -1,0 +1,64 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './toggle-group.stories'
+
+<Meta of={Stories} />
+
+# Toggle Group
+
+A toggle group holds toggles that belong together, and remembers which of them are pressed.
+
+```ts
+import { HnToggle } from '@hieno/angular/toggle'
+import { HnToggleGroup, HnToggleGroupItem } from '@hieno/angular/toggle-group'
+```
+
+<Canvas of={Stories.Default} />
+
+In a form, use [Radio Button](?path=/docs/components-radio-button--docs) or [Checkbox](?path=/docs/components-checkbox--docs) instead. To show another part of a page, use [Tabs](?path=/docs/components-tabs--docs).
+
+## API
+
+`hnToggleGroup`:
+
+| Name         | Kind      | Type                | Default  | Purpose                                 |
+| ------------ | --------- | ------------------- | -------- | --------------------------------------- |
+| `aria-label` | Attribute | `string`            | Required | What the toggles are for                |
+| `value`      | Model     | `readonly string[]` | `[]`     | The values of the pressed toggles       |
+| `multiple`   | Input     | `boolean`           | `false`  | Whether several can be pressed          |
+| `required`   | Input     | `boolean`           | `false`  | Whether one always stays pressed        |
+| `disabled`   | Input     | `boolean`           | `false`  | Whether people cannot press any of them |
+
+Each toggle has `hnToggle` and `hnToggleGroupItem`, which is its value. The group decides what is pressed, so do not use `pressed` there.
+
+## Several toggles
+
+<Canvas of={Stories.Multiple} />
+
+## States
+
+<Canvas of={Stories.Disabled} />
+
+[Toggle](?path=/docs/components-toggle--docs) shows the other states.
+
+## Long texts and right to left
+
+<Canvas of={Stories.LongTexts} />
+<Canvas of={Stories.RightToLeft} />
+
+## Accessibility
+
+- **Keyboard:** `Tab` moves to each toggle, and `Enter` and `Space` press it. The toggles are ordinary buttons, so the arrow keys do nothing.
+- **Name:** the group needs an `aria-label` or `aria-labelledby`. Screen readers say it before the first toggle.
+- **One choice:** a press releases the other toggles. With `required`, a press on the only pressed toggle changes nothing.
+- **Motion:** there are no transitions or animations.
+- **Forced colours:** the same as for [Toggle](?path=/docs/components-toggle--docs).
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+A toggle group has no custom properties of its own. Set those of [Toggle](?path=/docs/components-toggle--docs) on the group. Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+## Design
+
+Toggle Group is a Hieno Original. The space between the toggles keeps the focus outline and the edges apart.

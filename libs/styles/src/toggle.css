@@ -1,0 +1,120 @@
+/*
+ * Contract:
+ *   .hn-toggle          a <button>
+ *     [aria-pressed]    "true" while it is pressed
+ *     :disabled         people cannot press it
+ *   .hn-toggle-icon     optional, before the text; hidden when empty
+ *
+ * Apps can set --hn-toggle-background-pressed, --hn-toggle-color-pressed and
+ * --hn-toggle-border-color.
+ */
+@layer hieno {
+  .hn-toggle {
+    align-items: center;
+    appearance: none;
+    background-color: transparent;
+    border: var(--hn-control-border-width) solid
+      var(
+        --hn-toggle-border-color,
+        var(--hn-surface-color, var(--hn-color-border))
+      );
+    border-radius: 0;
+    box-sizing: border-box;
+    color: var(--hn-surface-color, var(--hn-color-text));
+    column-gap: var(--hn-spacing-inline-gap);
+    cursor: pointer;
+    display: inline-flex;
+    font-family: var(--hn-control-font-family);
+    font-size: var(--hn-control-font-size);
+    font-weight: var(--hn-control-font-weight);
+    justify-content: center;
+    line-height: var(--hn-control-line-height);
+    margin: 0;
+    min-block-size: var(--hn-control-small-min-size);
+    min-inline-size: var(--hn-control-small-min-size);
+    overflow-wrap: anywhere;
+    padding: 0 var(--hn-spacing-inline-gap);
+    text-align: center;
+    vertical-align: top;
+  }
+
+  .hn-toggle:hover {
+    background-color: var(--hn-surface-hover, var(--hn-color-surface-muted));
+  }
+
+  .hn-toggle[aria-pressed='true'] {
+    background-color: var(
+      --hn-toggle-background-pressed,
+      var(--hn-color-action)
+    );
+    border-color: var(--hn-toggle-background-pressed, var(--hn-color-action));
+    color: var(--hn-toggle-color-pressed, var(--hn-color-on-action));
+  }
+
+  .hn-toggle[aria-pressed='true']:hover {
+    background-color: var(
+      --hn-toggle-background-pressed,
+      var(--hn-color-action-hover)
+    );
+  }
+
+  .hn-toggle:focus-visible {
+    outline: var(--hn-focus-width) solid var(--hn-color-focus);
+    outline-offset: var(--hn-focus-offset);
+  }
+
+  .hn-toggle:disabled {
+    background-color: transparent;
+    border-color: var(--hn-color-text-disabled);
+    color: var(--hn-color-text-disabled);
+    cursor: not-allowed;
+  }
+
+  .hn-toggle[aria-pressed='true']:disabled {
+    background-color: var(--hn-color-surface-disabled);
+  }
+
+  .hn-toggle-icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    font-size: var(--hn-control-icon-size);
+    line-height: 1;
+  }
+
+  .hn-toggle-icon:empty {
+    display: none;
+  }
+
+  .hn-toggle-icon > :is(svg, img) {
+    block-size: 1em;
+    inline-size: 1em;
+  }
+
+  /* Forced colours replace the background, which is the only sign of a pressed toggle. */
+  @media (forced-colors: active) {
+    .hn-toggle:hover {
+      border-color: Highlight;
+    }
+
+    .hn-toggle[aria-pressed='true']:not(:disabled) {
+      background-color: Highlight;
+      border-color: Highlight;
+      color: HighlightText;
+      forced-color-adjust: none;
+    }
+
+    .hn-toggle[aria-pressed='true']:focus-visible {
+      outline-color: CanvasText;
+    }
+
+    .hn-toggle:disabled {
+      border-color: GrayText;
+      color: GrayText;
+    }
+
+    .hn-toggle[aria-pressed='true']:disabled {
+      border-style: double;
+      border-width: calc(2 * var(--hn-control-border-width));
+    }
+  }
+}

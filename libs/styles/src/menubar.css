@@ -1,0 +1,65 @@
+/*
+ * Contract, together with menu.css:
+ *   .hn-menubar          a row with role="menubar"
+ *   .hn-menubar-item     a <button> with role="menuitem"
+ *     [aria-expanded]    "true" while its menu is open
+ *     [aria-disabled]    "true" on a button that people cannot use
+ */
+@layer hieno {
+  .hn-menubar {
+    border: var(--hn-divider-width) solid
+      var(--hn-surface-color, var(--hn-color-divider));
+    box-sizing: border-box;
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .hn-menubar-item {
+    appearance: none;
+    background-color: transparent;
+    border: 0;
+    border-radius: 0;
+    box-sizing: border-box;
+    color: var(--hn-surface-color, var(--hn-color-text));
+    cursor: pointer;
+    font-family: var(--hn-control-font-family);
+    font-size: var(--hn-control-font-size);
+    font-weight: var(--hn-control-font-weight);
+    line-height: var(--hn-control-line-height);
+    margin: 0;
+    min-block-size: var(--hn-control-small-min-size);
+    min-inline-size: var(--hn-control-small-min-size);
+    padding: 0 var(--hn-field-padding-inline);
+  }
+
+  .hn-menubar-item:is(:hover, [aria-expanded='true']) {
+    background-color: var(--hn-surface-hover, var(--hn-color-surface-muted));
+  }
+
+  /* Inside, because the buttons touch each other. */
+  .hn-menubar-item:focus-visible {
+    outline: var(--hn-focus-width) solid var(--hn-color-focus);
+    outline-offset: calc(-1 * var(--hn-focus-width));
+  }
+
+  .hn-menubar-item[aria-disabled='true'] {
+    background-color: transparent;
+    color: var(--hn-color-text-disabled);
+    cursor: not-allowed;
+  }
+
+  @media (forced-colors: active) {
+    .hn-menubar-item:is(:hover, [aria-expanded='true']) {
+      outline: var(--hn-control-border-width) solid ButtonText;
+      outline-offset: calc(-1 * var(--hn-control-border-width));
+    }
+
+    .hn-menubar-item:focus-visible {
+      outline: var(--hn-focus-width) solid Highlight;
+    }
+
+    .hn-menubar-item[aria-disabled='true'] {
+      color: GrayText;
+    }
+  }
+}

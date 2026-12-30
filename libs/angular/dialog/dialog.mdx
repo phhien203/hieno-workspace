@@ -22,9 +22,10 @@ import { HnDialog, HnDialogActions } from '@hieno/angular/dialog'
 | `variant`          | Input | `primary`, `danger`      | `primary` | Whether it is about something dangerous                                |
 | `dismissible`      | Input | `boolean`                | `true`    | Whether people can close it with the button in the corner and `Escape` |
 | `aria-describedby` | Input | `string`                 | None      | The id of a short text in the dialog                                   |
+| `initialFocus`     | Input | `string`                 | None      | A CSS selector for the element that gets focus instead of the heading  |
 | `texts`            | Input | `Partial<HnDialogTexts>` | `{}`      | Built-in texts to replace in this dialog                               |
 
-Use it only when people really have to stop. For a message without a question, use a [Notification](?path=/docs/components-notification--docs).
+Use it only when people really have to stop. For something small that does not have to stop them, use a [Popover](?path=/docs/components-popover--docs). For a message without a question, use a [Notification](?path=/docs/components-notification--docs).
 
 Open it with `[(open)]`, because people can close it too. `hnDialogActions` holds the buttons, and has to be directly inside the dialog.
 
@@ -57,12 +58,12 @@ Put the form in the content, and the button in `hnDialogActions` with the `form`
 
 ## Replace the built-in text
 
-The button in the corner has the name "Close". Replace it for one dialog with `[texts]="{ close: '…' }"`, or for the whole app with `hnProvideDialogTexts`.
+The button in the corner has the name "Close". Replace it for one dialog with `[texts]="{ close: '…' }"`, or for the whole app with `hnProvideDialogTexts`. That also replaces it in [Sheet](?path=/docs/components-sheet--docs), [Drawer](?path=/docs/components-drawer--docs) and [Popover](?path=/docs/components-popover--docs).
 
 ## Accessibility
 
 - **Keyboard:** `Escape` closes the dialog. `Tab` moves through it and does not leave it.
-- **Focus:** it moves to the heading when the dialog opens, so that people hear what it is about. After closing, it goes back to where it was. When that element has gone, move focus yourself.
+- **Focus:** it moves to the heading when the dialog opens, so that people hear what it is about. Use `initialFocus` only when people open the dialog to type at once, such as in a [Command](?path=/docs/components-command--docs). After closing, it goes back to where it was. When that element has gone, move focus yourself.
 - **Description:** give `aria-describedby` the id of a short text in the dialog, and screen readers say it after the heading. Leave it out for long content.
 - **Outside:** a press outside does not close it, so that nobody loses what they wrote.
 - **Actions:** the buttons say what happens, such as "Delete", not "Yes".

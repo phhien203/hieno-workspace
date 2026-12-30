@@ -1,0 +1,116 @@
+/*
+ * Contract:
+ *   .hn-input-otp             an <input> that draws a box for each character
+ *     --hn-input-otp-length   the number of characters. The implementation sets it
+ *     [dir="ltr"]             a code has the same direction in every language
+ *     :disabled               a disabled input
+ *     [aria-invalid]          "true" while the error is visible
+ *
+ * Apps can set --hn-input-background, --hn-input-border-color,
+ * --hn-input-border-color-hover and --hn-input-color. The names that start with --_ are
+ * private.
+ *
+ * Every character of the font has the same width, 1ch. The space between two of them puts
+ * each one in the middle of its box.
+ */
+@layer hieno {
+  .hn-input-otp {
+    --_edge: var(--hn-input-border-color, var(--hn-color-border));
+    --_edge-width: var(--hn-control-border-width);
+    --_fill: var(--hn-input-background, var(--hn-color-surface));
+    --_gap: var(--hn-spacing-inline-gap);
+    --_length: var(--hn-input-otp-length, 6);
+    /* Smaller on a small screen, so that the code stays on one line. */
+    --_box: min(
+      var(--hn-control-small-min-size),
+      (100vw - 4 * var(--hn-spacing-page-margin)) / var(--_length) - var(--_gap)
+    );
+    --_step: calc(var(--_box) + var(--_gap));
+    --_boxes: calc(var(--_length) * var(--_step));
+    /* Room for the cursor after the last character. The next element does not notice it. */
+    --_room: var(--_box);
+    --_row: repeating-linear-gradient(
+      to right,
+      var(--_edge) 0 var(--_box),
+      transparent var(--_box) var(--_step)
+    );
+    --_columns: repeating-linear-gradient(
+      to right,
+      var(--_edge) 0 var(--_edge-width),
+      var(--_fill) var(--_edge-width) calc(var(--_box) - var(--_edge-width)),
+      var(--_edge) calc(var(--_box) - var(--_edge-width)) var(--_box),
+      transparent var(--_box) var(--_step)
+    );
+
+    appearance: none;
+    background:
+      var(--_row) 0 0 / var(--_boxes) var(--_edge-width) no-repeat,
+      var(--_row) 0 100% / var(--_boxes) var(--_edge-width) no-repeat,
+      var(--_columns) 0 0 / var(--_boxes) 100% no-repeat;
+    block-size: var(--hn-control-min-size);
+    border: 0;
+    border-radius: 0;
+    box-sizing: border-box;
+    color: var(--hn-input-color, var(--hn-color-text));
+    display: block;
+    font-family: var(--hn-code-font-family);
+    font-size: var(--hn-input-otp-font-size);
+    inline-size: calc(var(--_boxes) + var(--_room));
+    letter-spacing: calc(var(--_step) - 1ch);
+    margin: 0;
+    margin-inline-end: calc(-1 * var(--_room));
+    max-inline-size: none;
+    padding: 0;
+    padding-inline-start: calc((var(--_box) - 1ch) / 2);
+  }
+
+  .hn-input-otp:hover,
+  .hn-input-otp:focus {
+    --_edge: var(--hn-input-border-color-hover, var(--hn-color-border-hover));
+  }
+
+  .hn-input-otp[aria-invalid='true'] {
+    --_edge: var(--hn-color-error);
+  }
+
+  /* The boxes show the focus, because an outline would also go around the room after them. */
+  .hn-input-otp:focus-visible {
+    --_edge: var(--hn-color-focus);
+    --_edge-width: calc(var(--hn-focus-width) + var(--hn-divider-width));
+
+    outline: none;
+  }
+
+  .hn-input-otp:disabled {
+    --_edge: var(--hn-color-surface-disabled);
+    --_fill: var(--hn-color-surface-disabled);
+
+    color: var(--hn-color-text-disabled);
+    cursor: not-allowed;
+    opacity: 1;
+    /* Safari sets this property, which would win over the colour. */
+    -webkit-text-fill-color: currentcolor;
+  }
+
+  /* Forced colours would remove the boxes. */
+  @media (forced-colors: active) {
+    .hn-input-otp,
+    .hn-input-otp:hover {
+      --_edge: FieldText;
+      --_fill: Field;
+
+      color: FieldText;
+      forced-color-adjust: none;
+    }
+
+    .hn-input-otp:focus-visible {
+      --_edge: Highlight;
+    }
+
+    .hn-input-otp:disabled {
+      --_edge: GrayText;
+
+      color: GrayText;
+    }
+  }
+}

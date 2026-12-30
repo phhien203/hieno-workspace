@@ -1,0 +1,31 @@
+/*
+ * Contract, together with dialog.css:
+ *   .hn-popover       with .hn-dialog, the panel, with role="dialog". It is at the end of the
+ *                     page, and gets custom properties from its root
+ *   .hn-popover-end   an empty element that takes focus, before and after the content
+ */
+@layer hieno {
+  /* Two classes, because the browser can load dialog.css after this file. */
+  .hn-dialog.hn-popover {
+    --_padding: var(--hn-popover-padding);
+
+    border: var(--hn-control-border-width) solid var(--hn-color-border-hover);
+    box-shadow: var(--hn-shadow-overlay);
+    inline-size: min(var(--hn-popover-width), 100vw);
+  }
+
+  .hn-popover > .hn-dialog-header {
+    padding-block-end: 0;
+  }
+
+  .hn-popover-end {
+    block-size: 0;
+    outline: none;
+  }
+
+  @media (forced-colors: active) {
+    .hn-dialog.hn-popover {
+      border-color: CanvasText;
+    }
+  }
+}

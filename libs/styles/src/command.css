@@ -1,0 +1,40 @@
+/*
+ * Contract, together with input.css and option-list.css:
+ *   .hn-command           holds the next two, and an .hn-option-list
+ *   .hn-command-input     with .hn-input, the search box
+ *   .hn-command-results   a live region that says how many commands match
+ *   .hn-command-group     with .hn-option-group
+ *   .hn-command-item      with .hn-option and .hn-suggestion
+ */
+@layer hieno {
+  .hn-command {
+    color: var(--hn-color-text);
+    display: block;
+    font-family: var(--hn-body-font-family);
+    font-size: var(--hn-body-font-size);
+    line-height: var(--hn-body-line-height);
+    overflow-wrap: anywhere;
+  }
+
+  .hn-command-group {
+    display: block;
+  }
+
+  /* As high as a line, also without a text, so that the list does not move. */
+  .hn-command-results {
+    color: var(--hn-surface-color, var(--hn-color-text-muted));
+    font-size: var(--hn-body-font-size-small);
+    margin: var(--hn-field-gap) 0;
+    min-block-size: calc(1em * var(--hn-body-line-height));
+  }
+
+  .hn-command > .hn-option-list {
+    background-color: var(--hn-color-surface);
+  }
+
+  /* A shortcut, at the end. */
+  .hn-command-item > kbd {
+    flex-shrink: 0;
+    margin-inline-start: auto;
+  }
+}

@@ -1,0 +1,44 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './collapsible.stories'
+
+<Meta of={Stories} />
+
+# Collapsible
+
+A collapsible shows and hides content with a button of your own.
+
+```ts
+import { HnCollapsible, HnCollapsibleFor } from '@hieno/angular/collapsible'
+```
+
+<Canvas of={Stories.Default} />
+
+Use an [Accordion](?path=/docs/components-accordion--docs) when the content has a heading. A collapsible has no appearance, and its button can be anywhere, such as below a list that shows only its first rows.
+
+## API
+
+| Name               | Kind  | Type            | Default  | Purpose                                                  |
+| ------------------ | ----- | --------------- | -------- | -------------------------------------------------------- |
+| `open`             | Model | `boolean`       | `false`  | Whether people see the content                           |
+| `hnCollapsibleFor` | Input | `HnCollapsible` | Required | On the button: the content, from `#more="hnCollapsible"` |
+
+<Canvas of={Stories.Open} />
+
+## Accessibility
+
+- **Keyboard:** `Enter` and `Space` on the button show and hide the content.
+- **State:** the button has `aria-expanded` and `aria-controls`.
+- **Order:** put the button before the content when you can. After it, people have to go back to read what appeared.
+- **Search:** the search of the browser finds a text in closed content and opens it, in browsers that support `hidden="until-found"`. Others hide the content.
+- **Before the app runs:** the server sends closed content closed, and the button works after the app starts.
+- **Motion:** there are no transitions or animations.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+A collapsible has no custom properties, because it has no appearance. A margin or an edge on the content itself disappears while it is closed. Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+## Design
+
+Collapsible is a Hieno Original. It hides content in the same way as the accordion.

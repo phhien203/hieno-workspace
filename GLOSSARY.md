@@ -52,6 +52,26 @@ _Avoid_: Toggle button
 A button that stays pressed until it is pressed again, such as Bold in a text editor.
 _Avoid_: Toggle button, switch
 
+**Dialog**:
+Something on top of the page that people have to close before they go on. A **Sheet** and a **Drawer** are dialogs in another place.
+_Avoid_: Modal, pop-up
+
+**Sheet**:
+A **Dialog** at one side of the window, as high as the window.
+_Avoid_: Side panel, sidebar
+
+**Drawer**:
+A **Dialog** at the bottom of the window, which people can also drag down to close.
+_Avoid_: Bottom sheet
+
+**Popover**:
+A panel next to its button. People can go on with the page while it is open.
+_Avoid_: Dropdown, non-modal dialog
+
+**Menu**:
+A list of things that people can do. A list of pages is a navigation, never a menu, except in the name Navigation Menu.
+_Avoid_: Dropdown, options
+
 **Selection Group**:
 Checkboxes or radio buttons that answer one question, with one legend, helper text and error.
 _Avoid_: Radio group, checkbox group

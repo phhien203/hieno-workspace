@@ -1,0 +1,49 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './hover-card.stories'
+
+<Meta of={Stories} />
+
+# Hover Card
+
+A hover card shows a preview of a link while the pointer rests on it, or while it has keyboard focus.
+
+```ts
+import { HnHoverCard, HnHoverCardFor } from '@hieno/angular/hover-card'
+```
+
+<Canvas of={Stories.Default} />
+
+It does not open on a touch screen, so everything in it must also be on the page behind the link. For a text that people need, use a [Tooltip](?path=/docs/components-tooltip--docs), or put it on the page.
+
+## API
+
+| Name             | Kind  | Type          | Default  | Purpose                             |
+| ---------------- | ----- | ------------- | -------- | ----------------------------------- |
+| `hnHoverCardFor` | Input | `HnHoverCard` | Required | On the link: the card, from `#card` |
+
+Several links can have the same card. The content is text and images. Do not put links or buttons in it, because people cannot reach them with the keyboard.
+
+<Canvas of={Stories.Open} />
+
+## Right to left
+
+<Canvas of={Stories.RightToLeft} />
+
+## Accessibility
+
+- **Keyboard:** the card opens half a second after the link gets focus, and closes when focus leaves it.
+- **Escape:** it closes the card, without moving the pointer or focus.
+- **Pointer:** people can move the pointer to the card, for example to read it with a magnifier. It stays open as long as the pointer is on it.
+- **Screen readers:** the card is the description of the link, so they say its text after the link. Keep it short.
+- **Motion:** there are no transitions or animations.
+- **Forced colours:** the card has an edge.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+A hover card has no custom properties of its own. It is at the end of the page, not inside your component. To change it, set tokens on `:root`, or use the class `hn-hover-card` in global CSS. Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+## Design
+
+Hover Card is a Hieno Original. It looks like a [Popover](?path=/docs/components-popover--docs) without a header.

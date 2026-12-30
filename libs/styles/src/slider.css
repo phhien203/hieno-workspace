@@ -1,0 +1,108 @@
+/*
+ * Contract:
+ *   .hn-slider               an <input type="range">
+ *     :disabled              a disabled slider
+ *     --hn-slider-position   where the thumb is, from 0 to 1. The implementation sets it
+ *
+ * Apps can set --hn-slider-color and --hn-slider-track-color. The names that start with --_
+ * are private.
+ */
+@layer hieno {
+  .hn-slider {
+    --_color: var(--hn-slider-color, var(--hn-color-action));
+    --_thumb: var(--hn-slider-thumb-size);
+    --_to: right;
+    --_track: var(
+      --hn-slider-track-color,
+      var(--hn-surface-color, var(--hn-color-border))
+    );
+    /* The middle of the thumb, which stays inside the slider. */
+    --_middle: calc(
+      var(--_thumb) / 2 + var(--hn-slider-position, 0) * (100% - var(--_thumb))
+    );
+    --_line: linear-gradient(
+      to var(--_to),
+      var(--_color) var(--_middle),
+      var(--_track) var(--_middle)
+    );
+
+    appearance: none;
+    background-color: transparent;
+    block-size: var(--hn-control-small-min-size);
+    box-sizing: border-box;
+    cursor: pointer;
+    display: block;
+    inline-size: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+  .hn-slider:dir(rtl) {
+    --_to: left;
+  }
+
+  .hn-slider:hover {
+    --_color: var(--hn-slider-color, var(--hn-color-action-hover));
+  }
+
+  .hn-slider:focus-visible {
+    outline: var(--hn-focus-width) solid var(--hn-color-focus);
+    outline-offset: 0;
+  }
+
+  .hn-slider:disabled {
+    --_color: var(--hn-color-text-disabled);
+    --_track: var(--hn-color-surface-disabled);
+
+    cursor: not-allowed;
+  }
+
+  /* A browser ignores a rule with a part that it does not know, so each has its own. */
+  .hn-slider::-webkit-slider-runnable-track {
+    background: var(--_line);
+    block-size: var(--hn-slider-track-size);
+  }
+
+  .hn-slider::-moz-range-track {
+    background: var(--_line);
+    block-size: var(--hn-slider-track-size);
+  }
+
+  .hn-slider::-webkit-slider-thumb {
+    appearance: none;
+    background-color: var(--_color);
+    block-size: var(--_thumb);
+    border: 0;
+    border-radius: 0;
+    inline-size: var(--_thumb);
+    margin-block-start: calc((var(--hn-slider-track-size) - var(--_thumb)) / 2);
+  }
+
+  .hn-slider::-moz-range-thumb {
+    background-color: var(--_color);
+    block-size: var(--_thumb);
+    border: 0;
+    border-radius: 0;
+    inline-size: var(--_thumb);
+  }
+
+  /* Forced colours remove the backgrounds, and with them the line and the thumb. */
+  @media (forced-colors: active) {
+    .hn-slider,
+    .hn-slider:hover {
+      --_color: Highlight;
+      --_track: CanvasText;
+
+      forced-color-adjust: none;
+    }
+
+    .hn-slider:focus-visible {
+      outline-color: CanvasText;
+    }
+
+    .hn-slider:disabled {
+      --_color: GrayText;
+      --_track: GrayText;
+    }
+  }
+}

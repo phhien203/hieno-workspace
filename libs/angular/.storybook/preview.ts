@@ -3,6 +3,9 @@ import '@fontsource/inter/latin-400.css'
 import '@fontsource/inter/latin-500.css'
 import '@fontsource/inter/latin-700.css'
 import type { Preview } from '@storybook/angular-vite'
+import { addKeyCodes } from './key-codes'
+
+addKeyCodes()
 
 const preview: Preview = {
   tags: ['autodocs'],

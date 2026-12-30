@@ -18,6 +18,7 @@ import {
         aria-describedby="consequence"
         [variant]="variant()"
         [dismissible]="dismissible()"
+        [initialFocus]="initialFocus()"
         [(open)]="open"
       >
         <p id="consequence">You cannot undo this.</p>
@@ -32,6 +33,7 @@ class Host {
   readonly open = signal(false)
   readonly variant = signal<HnDialogVariant>('primary')
   readonly dismissible = signal(true)
+  readonly initialFocus = signal<string | undefined>(undefined)
   readonly direction = signal('rtl')
   readonly language = signal('ar')
 }
@@ -102,6 +104,13 @@ describe('HnDialog', () => {
     await expect.poll(dialog).toBeNull()
     expect(app.open()).toBe(false)
     expect(document.activeElement).toBe(opener)
+  })
+
+  it('moves focus to another element when the app asks for it', async () => {
+    const { app, show } = await setup()
+    app.initialFocus.set('[hnDialogActions] button')
+    await show()
+    expect(document.activeElement).toBe(named('Keep it'))
   })
 
   it('closes with its button and with Escape, and tells the app', async () => {

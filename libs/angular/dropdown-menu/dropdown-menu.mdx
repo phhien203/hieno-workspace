@@ -1,0 +1,76 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './dropdown-menu.stories'
+
+<Meta of={Stories} />
+
+# Dropdown Menu
+
+A dropdown menu shows a list of things that people can do, after they press a button.
+
+```ts
+import {
+  HnMenu,
+  HnMenuFor,
+  HnMenuGroup,
+  HnMenuItem,
+  HnMenuItemCheckbox,
+  HnMenuItemRadio,
+  HnMenuRadioGroup,
+} from '@hieno/angular/dropdown-menu'
+```
+
+<Canvas of={Stories.Default} />
+
+When there is space for the buttons, show them, for example in a [Button Group](?path=/docs/components-button-group--docs). In a form, use [Select](?path=/docs/components-select--docs). For the pages of a site, use [Navigation Menu](?path=/docs/components-navigation-menu--docs).
+
+## API
+
+The menu is in an `<ng-template>`, and `[hnMenuFor]` on a button opens it.
+
+| Directive            | Element           | Inputs and models     | Purpose                                                          |
+| -------------------- | ----------------- | --------------------- | ---------------------------------------------------------------- |
+| `hnMenuFor`          | `<button>`        | The template          | Opens a menu, or a submenu when it is on an item                 |
+| `hnMenu`             | `<div>`           | `aria-label`          | The menu. Its name is the text of its button, unless you set one |
+| `hnMenuItem`         | `<button>`, `<a>` | `disabled`            | Something that people can do. Listen to `(click)`                |
+| `hnMenuItemCheckbox` | `<button>`        | `checked`, `disabled` | Something that is on or off                                      |
+| `hnMenuGroup`        | `<div>`           | `label`               | Items that belong together                                       |
+| `hnMenuRadioGroup`   | `<div>`           | `label`, `value`      | Items of which one is chosen                                     |
+| `hnMenuItemRadio`    | `<button>`        | Its value, `disabled` | One of these items                                               |
+
+An `<hr>` between items draws a line. Add `hnIconStart` to an icon in an `hnMenuItem`, and put a shortcut in a [Kbd](?path=/docs/components-kbd--docs) at the end. The menu only shows the shortcut; your app has to listen to the keys.
+
+<Canvas of={Stories.Items} />
+
+## Choices
+
+<Canvas of={Stories.Choices} />
+
+## States
+
+<Canvas of={Stories.Hover} />
+
+## Long texts and right to left
+
+<Canvas of={Stories.LongTexts} />
+<Canvas of={Stories.RightToLeft} />
+
+## Accessibility
+
+- **Keyboard:** `Enter`, `Space` and the down arrow open the menu at its first item, and the up arrow at its last. The arrow keys, `Home`, `End` and letters move in it. The arrow in the direction of the text opens a submenu, and the other one closes it. `Escape` closes the menu.
+- **Focus:** it moves into the menu, and goes back to the button when the menu closes. `Tab` closes the menu too.
+- **Dialogs:** when an item opens a dialog, focus goes back to the button after the dialog closes.
+- **Disabled items:** people can find them, and hear that they are not available.
+- **Content:** a menu has only items. Screen readers do not find other texts or controls in it.
+- **Target size:** each item is at least 44 pixels high.
+- **Motion:** there are no transitions or animations.
+- **Forced colours:** items have an edge under the pointer and with focus, and the marks use system colours.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+A menu has no custom properties of its own. It is at the end of the page, not inside your component. To change it, set tokens on `:root`, or use the classes `hn-menu` and `hn-menu-item` in global CSS. Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+## Design
+
+Dropdown Menu is a Hieno Original. The items have the height, the marks and the colours of the options in [Select](?path=/docs/components-select--docs).

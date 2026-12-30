@@ -11,10 +11,13 @@ const stories = Object.entries(index.entries)
   .filter(([, entry]) => entry.type === 'story')
   .map(([id]) => id)
 
+const OVERLAYS =
+  /^components-(command--in-dialog|(context-menu|cookie-consent|dialog|drawer|dropdown-menu|hover-card|menubar|popover|sheet)--)/
+
 for (const id of stories) {
   test(`${id} looks the same`, async ({ page }) => {
-    // Dialogs and cookie banners depend on the height of the window, not of the page.
-    if (/^components-(cookie-consent|dialog)-/.test(id)) {
+    // Overlays depend on the height of the window, not of the page.
+    if (OVERLAYS.test(id)) {
       await page.setViewportSize({ width: 900, height: 600 })
     }
     // The other stories of the header show how it looks on a small screen.

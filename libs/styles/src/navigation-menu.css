@@ -1,0 +1,156 @@
+/*
+ * Contract:
+ *   .hn-navigation-menu         a <nav> with a <ul>
+ *   .hn-navigation-menu-link    an <a href>, or the <button aria-expanded> of a panel
+ *     [aria-current]            the page that is open
+ *   .hn-navigation-menu-group   holds that button and its panel
+ *   .hn-navigation-menu-panel   after that button, [hidden] while it is closed. It holds a <ul>
+ *   .hn-navigation-menu-text    more about a page, in its link in a panel
+ *
+ * Apps can set --hn-navigation-menu-indicator-color. The names that start with --_ are
+ * private. The icon is Lucide chevron-down.
+ */
+@layer hieno {
+  .hn-navigation-menu {
+    --_indicator: var(
+      --hn-navigation-menu-indicator-color,
+      var(--hn-surface-color, var(--hn-color-action))
+    );
+
+    display: block;
+    font-family: var(--hn-body-font-family);
+    font-size: var(--hn-body-font-size);
+    line-height: var(--hn-body-line-height);
+    position: relative;
+  }
+
+  .hn-navigation-menu ul {
+    display: flex;
+    flex-wrap: wrap;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* An inline element would lie on top of the button, and take the presses. */
+  .hn-navigation-menu-group {
+    display: block;
+  }
+
+  .hn-navigation-menu-link {
+    align-items: center;
+    appearance: none;
+    background-color: transparent;
+    border: 0;
+    border-radius: 0;
+    box-sizing: border-box;
+    color: var(--hn-surface-color, var(--hn-color-text));
+    column-gap: var(--hn-spacing-inline-gap);
+    cursor: pointer;
+    display: flex;
+    font: inherit;
+    font-weight: var(--hn-control-font-weight);
+    margin: 0;
+    min-block-size: var(--hn-control-small-min-size);
+    overflow-wrap: anywhere;
+    padding: var(--hn-spacing-inline-gap) var(--hn-field-padding-inline);
+    text-align: start;
+    text-decoration: none;
+  }
+
+  .hn-navigation-menu-link:is(:hover, [aria-expanded='true']) {
+    background-color: var(--hn-surface-hover, var(--hn-color-surface-muted));
+  }
+
+  /* A line, not only a colour. */
+  .hn-navigation-menu-link[aria-current] {
+    box-shadow: inset 0 calc(-1 * var(--hn-tabs-small-indicator-width))
+      var(--_indicator);
+  }
+
+  /* Inside, because the links touch each other. */
+  .hn-navigation-menu-link:focus-visible {
+    outline: var(--hn-focus-width) solid var(--hn-color-focus);
+    outline-offset: calc(-1 * var(--hn-focus-width));
+  }
+
+  .hn-navigation-menu-link[aria-expanded]::after {
+    --_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+
+    background-color: currentcolor;
+    block-size: var(--hn-control-icon-size);
+    content: '';
+    flex-shrink: 0;
+    inline-size: var(--hn-control-icon-size);
+    mask: var(--_icon) center / contain no-repeat;
+  }
+
+  .hn-navigation-menu-link[aria-expanded='true']::after {
+    scale: 1 -1;
+  }
+
+  /* Below the whole row, also when that has several lines. */
+  .hn-navigation-menu-panel {
+    background-color: var(--hn-color-surface);
+    border: var(--hn-control-border-width) solid var(--hn-color-border-hover);
+    box-shadow: var(--hn-shadow-overlay);
+    box-sizing: border-box;
+    color: var(--hn-color-text);
+    inset-block-start: 100%;
+    inset-inline: 0;
+    max-block-size: 75vh;
+    overflow-y: auto;
+    position: absolute;
+    z-index: 4;
+  }
+
+  .hn-navigation-menu-panel[hidden] {
+    display: none;
+  }
+
+  .hn-navigation-menu-panel ul {
+    display: grid;
+    grid-template-columns: repeat(
+      auto-fill,
+      minmax(min(var(--hn-navigation-menu-column-width), 100%), 1fr)
+    );
+  }
+
+  .hn-navigation-menu-panel .hn-navigation-menu-link {
+    block-size: 100%;
+    color: var(--hn-color-text);
+    display: block;
+    padding: var(--hn-item-padding);
+  }
+
+  .hn-navigation-menu-panel .hn-navigation-menu-link:hover {
+    background-color: var(--hn-color-surface-muted);
+  }
+
+  .hn-navigation-menu-text {
+    color: var(--hn-color-text-muted);
+    display: block;
+    font-size: var(--hn-body-font-size-small);
+    font-weight: var(--hn-body-font-weight);
+  }
+
+  /* Forced colours remove the backgrounds and the shadow. */
+  @media (forced-colors: active) {
+    .hn-navigation-menu-link:is(:hover, [aria-expanded='true']) {
+      outline: var(--hn-control-border-width) solid LinkText;
+      outline-offset: calc(-1 * var(--hn-control-border-width));
+    }
+
+    .hn-navigation-menu-link:focus-visible {
+      outline: var(--hn-focus-width) solid Highlight;
+    }
+
+    .hn-navigation-menu-link[aria-current] {
+      border-block-end: var(--hn-tabs-small-indicator-width) solid Highlight;
+    }
+
+    .hn-navigation-menu-link[aria-expanded]::after {
+      background-color: ButtonText;
+    }
+  }
+}

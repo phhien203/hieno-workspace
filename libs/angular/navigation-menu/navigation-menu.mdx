@@ -1,0 +1,72 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './navigation-menu.stories'
+
+<Meta of={Stories} />
+
+# Navigation Menu
+
+A navigation menu is a row of links to the parts of a site or an app. Some of them open a panel with more links.
+
+```ts
+import {
+  HnNavigationMenu,
+  HnNavigationMenuLink,
+  HnNavigationMenuPanel,
+  HnNavigationMenuText,
+} from '@hieno/angular/navigation-menu'
+```
+
+<Canvas of={Stories.Default} />
+
+A [Header](?path=/docs/components-header--docs) has a navigation of its own, for the main pages of a site. Use this one for a part of a site, or in an app without that header. For things that people do, use a [Dropdown Menu](?path=/docs/components-dropdown-menu--docs).
+
+## API
+
+| Directive or component     | Inputs and models          | Purpose                                     |
+| -------------------------- | -------------------------- | ------------------------------------------- |
+| `nav[hnNavigationMenu]`    | `aria-label` (attribute)   | Holds a `<ul>`. The name is required        |
+| `a[hnNavigationMenuLink]`  | `aria-current` (attribute) | A link in the row or in a panel             |
+| `hn-navigation-menu-panel` | `label`, `open`            | A button with a panel, which holds a `<ul>` |
+| `hnNavigationMenuText`     |                            | A short text in a link of a panel           |
+
+Set `aria-current="page"` on the page that is open. With the Angular Router, `ariaCurrentWhenActive="page"` of `routerLinkActive` does that.
+
+<Canvas of={Stories.Open} />
+
+## States
+
+<Canvas of={Stories.Hover} />
+<Canvas of={Stories.Focus} />
+
+## Long texts and right to left
+
+<Canvas of={Stories.LongTexts} />
+<Canvas of={Stories.RightToLeft} />
+
+## Accessibility
+
+- **Keyboard:** `Tab` moves through the row and the open panel. `Enter` and `Space` open and close a panel, and `Escape` closes it and goes back to its button.
+- **Pointer:** a panel opens with a press, not when the pointer passes, so it works in the same way for everybody.
+- **Closing:** a panel closes when people follow a link, press outside, or move focus out of it.
+- **Screen readers:** these are links in lists, not a menu, so all the usual keys work. The name of the navigation tells it apart from others on the page.
+- **Current page:** a line shows it, not only a colour.
+- **Small screens:** the row goes to the next line, and the panel is as wide as the whole navigation.
+- **Target size:** each link in the row is at least 44 pixels high.
+- **Motion:** there are no transitions or animations.
+- **Forced colours:** the line and the icons use system colours.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+Set this custom property on a navigation menu or on any element around it:
+
+| Custom property                        | Changes                     |
+| -------------------------------------- | --------------------------- |
+| `--hn-navigation-menu-indicator-color` | Line below the current page |
+
+Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+## Design
+
+Navigation Menu is a Hieno Original. The panel opens in the same way as in the [Header](?path=/docs/components-header--docs), and its links have the spacing of an [Item](?path=/docs/components-item--docs).

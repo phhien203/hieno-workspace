@@ -1,0 +1,13 @@
+/*
+ * Contract:
+ *   .hn-toggle-group   holds .hn-toggle elements, see toggle.css
+ */
+@layer hieno {
+  .hn-toggle-group {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: var(--hn-field-gap);
+    max-inline-size: 100%;
+    vertical-align: top;
+  }
+}

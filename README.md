@@ -1,6 +1,6 @@
 # Hieno Design System
 
-Hieno is an Angular design system. It takes its spacing, sizing, interaction states and error patterns from the [Helsinki Design System](https://hds.hel.fi) (HDS), and has its own brand, component API and tokens. Behaviour comes from [Spartan](https://www.spartan.ng) Brain, and appearance is plain CSS, so apps do not need Tailwind.
+Hieno is an Angular design system. It takes its spacing, sizing, interaction states and error patterns from the [Helsinki Design System](https://hds.hel.fi) (HDS), and has its own brand, component API and tokens. Behaviour comes from [Spartan](https://www.spartan.ng) Brain and the Angular CDK, and appearance is plain CSS, so apps do not need Tailwind.
 
 **Hieno is an unofficial project. It is not affiliated with, or endorsed by, the City of Helsinki.**
 

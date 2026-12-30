@@ -1,0 +1,69 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './resizable.stories'
+
+<Meta of={Stories} />
+
+# Resizable
+
+A resizable has two panels, and people decide how much of the space each one gets.
+
+```ts
+import {
+  HnResizable,
+  HnResizableEnd,
+  HnResizableStart,
+} from '@hieno/angular/resizable'
+```
+
+<Canvas of={Stories.Default} />
+
+Use it in an app where people work for a long time, such as next to a list of messages. On a small screen, show the panels below each other without it.
+
+## API
+
+| Name          | Kind  | Type                     | Default      | Purpose                                            |
+| ------------- | ----- | ------------------------ | ------------ | -------------------------------------------------- |
+| `label`       | Input | `string`                 | Required     | What the handle changes                            |
+| `size`        | Model | `number`                 | `50`         | The size of the first panel, in per cent           |
+| `min`, `max`  | Input | `number`                 | `10`, `90`   | The limits of `size`                               |
+| `orientation` | Input | `horizontal`, `vertical` | `horizontal` | Whether the panels are next to or below each other |
+
+`hnResizableStart` and `hnResizableEnd` hold the panels. For three panels, put another `hn-resizable` in one of them. Save `size` if people should find it again on their next visit.
+
+<Canvas of={Stories.Vertical} />
+
+## States
+
+<Canvas of={Stories.Hover} />
+<Canvas of={Stories.Focus} />
+
+## Long texts and right to left
+
+<Canvas of={Stories.LongTexts} />
+<Canvas of={Stories.RightToLeft} />
+
+## Accessibility
+
+- **Keyboard:** `Tab` moves focus to the handle. The arrow keys move it by 5 per cent, and `Home` and `End` move it to its limits.
+- **Without dragging:** a press on the handle goes to the next of three sizes: the first one, the largest and the smallest.
+- **Name and value:** the handle is a separator with a name, and its value is the size of the first panel in per cent.
+- **Scrolling:** a panel scrolls when its content does not fit, and people can reach it with `Tab` then.
+- **Target size:** the handle is 24 pixels wide, over the whole length of the panels.
+- **Motion:** there are no transitions or animations.
+- **Forced colours:** the handle uses system colours.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+Set this custom property on a resizable or on any element around it:
+
+| Custom property        | Changes              |
+| ---------------------- | -------------------- |
+| `--hn-resizable-color` | Colour of the handle |
+
+Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+## Design
+
+Resizable is a Hieno Original. The handle has the line of a [Separator](?path=/docs/components-separator--docs), and a mark that shows that people can move it.
