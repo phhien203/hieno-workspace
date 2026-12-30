@@ -2,4 +2,69 @@
   display: grid;
   gap: var(--hn-spacing-l);
   grid-template-columns: minmax(0, 1fr);
+  max-inline-size: 60rem;
+}
+
+.top,
+.actions,
+.photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--hn-spacing-s);
+}
+
+.top {
+  align-items: center;
+  justify-content: space-between;
+}
+
+dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--hn-spacing-s) var(--hn-spacing-l);
+  margin: 0;
+}
+
+dt,
+.about {
+  color: var(--hn-color-text-muted);
+}
+
+dd {
+  font-weight: var(--hn-font-weight-medium);
+  margin: 0;
+}
+
+ul {
+  list-style: none;
+  margin: var(--hn-spacing-s) 0 0;
+  padding: 0;
+}
+
+li {
+  border-block-start: var(--hn-divider-width) solid var(--hn-color-divider);
+  display: grid;
+  gap: var(--hn-spacing-3-xs);
+  padding-block: var(--hn-spacing-s);
+}
+
+.inspection {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--hn-spacing-s);
+  justify-content: space-between;
+}
+
+.note {
+  font-weight: var(--hn-font-weight-medium);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+img {
+  background-color: var(--hn-color-surface-muted);
+  block-size: 8rem;
+  inline-size: 8rem;
+  object-fit: cover;
 }

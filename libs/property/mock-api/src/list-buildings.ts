@@ -1,6 +1,6 @@
 import type { Building, BuildingPage } from '@property/api-contract'
+import { pageOf } from './page-of'
 
-const PAGE_SIZE = 10
 const collator = new Intl.Collator('fi')
 
 /** Searches, sorts and pages, as the database will do later. */
@@ -24,13 +24,5 @@ export function listBuildings(
       collator.compare(a.name, b.name),
   )
 
-  const pageCount = Math.max(1, Math.ceil(found.length / PAGE_SIZE))
-  const wanted = Math.trunc(Number(query.get('page') ?? 1)) || 1
-  const page = Math.min(Math.max(1, wanted), pageCount)
-  return {
-    items: found.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE),
-    page,
-    pageCount,
-    total: found.length,
-  }
+  return pageOf(found, query)
 }

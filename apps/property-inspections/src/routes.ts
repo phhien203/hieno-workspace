@@ -16,6 +16,11 @@ function home(): string {
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: home },
   { path: 'sign-in', component: SignIn, title: 'Sign in' },
+  {
+    path: 'sign-out',
+    loadComponent: () => import('./pages/sign-out').then((m) => m.SignOut),
+    title: 'Sign out',
+  },
   { path: 'no-access', component: NoAccess, title: 'No access' },
   {
     path: 't/:tenant',
@@ -27,6 +32,11 @@ export const routes: Routes = [
         path: 'buildings',
         loadChildren: () =>
           import('@property/buildings').then((m) => m.BUILDING_ROUTES),
+      },
+      {
+        path: 'inspections',
+        loadChildren: () =>
+          import('@property/inspection-pages').then((m) => m.INSPECTION_ROUTES),
       },
     ],
   },

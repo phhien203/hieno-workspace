@@ -1,0 +1,48 @@
+:host {
+  display: grid;
+  gap: var(--hn-spacing-l);
+  grid-template-columns: minmax(0, 1fr);
+  max-inline-size: 44rem;
+}
+
+/* People see the state of their work wherever they are in the list. */
+.progress {
+  background-color: var(--hn-color-surface);
+  border-block-end: var(--hn-divider-width) solid var(--hn-color-divider);
+  display: grid;
+  gap: var(--hn-spacing-2-xs);
+  inset-block-start: 0;
+  padding-block: var(--hn-spacing-xs);
+  position: sticky;
+  z-index: 1;
+}
+
+.counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--hn-spacing-s);
+  justify-content: space-between;
+}
+
+.saved {
+  color: var(--hn-color-text-muted);
+}
+
+form {
+  display: grid;
+  gap: var(--hn-spacing-l);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* The progress must not cover what gets focus. */
+form :is(input, textarea, button) {
+  scroll-margin-block: 8rem 2rem;
+}
+
+h2 {
+  margin-block-end: var(--hn-spacing-s);
+}
+
+.submit {
+  justify-self: start;
+}

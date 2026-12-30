@@ -1,0 +1,79 @@
+<fieldset hnSelectionGroup class="results" direction="horizontal">
+  <legend hnLegend>{{ question() }}</legend>
+  @for (result of results; track result[0]) {
+  <hn-field>
+    <input
+      hnRadioButton
+      type="radio"
+      [formField]="field().result"
+      [value]="result[0]"
+    />
+    <label hnLabel>{{ result[1] }}</label>
+  </hn-field>
+  }
+  <hn-field-error />
+</fieldset>
+
+@if (hasDetails()) {
+<hn-field>
+  <label hnLabel>Note</label>
+  <textarea
+    hnTextarea
+    rows="3"
+    [attr.aria-label]="'Note: ' + question()"
+    [formField]="field().note"
+  ></textarea>
+  <hn-field-error />
+</hn-field>
+
+@if (photos().length > 0) {
+<ul class="photos">
+  @for (photo of photos(); track photo.id; let index = $index) {
+  <li>
+    <img [alt]="'Photo ' + (index + 1) + ': ' + question()" [src]="photo.url" />
+    <button
+      hnButton
+      size="small"
+      type="button"
+      variant="supplementary"
+      [attr.aria-label]="'Remove photo ' + (index + 1) + ': ' + question()"
+      (click)="removePhoto(photo.id)"
+    >
+      Remove
+    </button>
+  </li>
+  }
+</ul>
+} @if (photos().length < maxPhotos) {
+<hn-field>
+  <label hnLabel>Photos</label>
+  <hn-file-input>
+    <input
+      hnFile
+      accept="image/*"
+      multiple
+      type="file"
+      [attr.aria-label]="'Photos: ' + question()"
+      [value]="files()"
+      (valueChange)="addPhotos($event)"
+    />
+  </hn-file-input>
+  <hn-helper-text>Up to {{ maxPhotos }} photos.</hn-helper-text>
+</hn-field>
+}
+<p class="photo-status" role="status">
+  {{ uploads() > 0 ? 'Adding photos…' : photoProblem() }}
+</p>
+} @else if (answer().result) {
+<button
+  hnButton
+  class="add"
+  size="small"
+  type="button"
+  variant="supplementary"
+  [attr.aria-label]="'Add a note or photo: ' + question()"
+  (click)="open()"
+>
+  Add a note or photo
+</button>
+}

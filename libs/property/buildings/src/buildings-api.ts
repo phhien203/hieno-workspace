@@ -5,6 +5,10 @@ import type {
   BuildingInput,
   BuildingPage,
   BuildingSort,
+  BuildingUpdate,
+  Fault,
+  Inspection,
+  InspectionPage,
   SortOrder,
 } from '@property/api-contract'
 import { CurrentTenant } from '@property/tenancy'
@@ -42,8 +46,34 @@ export class BuildingsApi {
     )
   }
 
-  update(id: string, building: BuildingInput): Promise<Building> {
+  update(id: string, building: BuildingUpdate): Promise<Building> {
     return firstValueFrom(this.http.put<Building>(this.urlOf(id), building))
+  }
+
+  /** The newest inspections of a building. Call it in an injection context. */
+  inspections(buildingId: () => string) {
+    return httpResource<InspectionPage>(() => ({
+      url: this.current.apiUrl('inspections'),
+      params: { buildingId: buildingId() },
+    }))
+  }
+
+  /** Call it in an injection context. */
+  faults(buildingId: () => string) {
+    return httpResource<Fault[]>(() => `${this.urlOf(buildingId())}/faults`)
+  }
+
+  /** Starts an inspection, or gives the draft that this person has. */
+  startInspection(buildingId: string): Promise<Inspection> {
+    return firstValueFrom(
+      this.http.post<Inspection>(this.current.apiUrl('inspections'), {
+        buildingId,
+      }),
+    )
+  }
+
+  photoUrl(photoId: string): string {
+    return this.current.apiUrl(`photos/${encodeURIComponent(photoId)}`)
   }
 
   private urlOf(id: string): string {

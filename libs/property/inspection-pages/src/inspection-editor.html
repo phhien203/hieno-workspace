@@ -1,0 +1,132 @@
+<div class="progress">
+  <div class="counts">
+    <label for="inspection-progress"
+      >{{ answered() }} of {{ inspection().itemCount }} answered</label
+    >
+    <span class="saved"
+      >{{ saveState() === 'saved' ? 'All answers saved' : saveState() ===
+      'saving' ? 'Saving…' : 'Not saved' }}</span
+    >
+  </div>
+  <progress
+    hnProgress
+    id="inspection-progress"
+    [max]="inspection().itemCount"
+    [value]="answered()"
+  ></progress>
+
+  <div role="alert">
+    @switch (saveState()) { @case ('failed') {
+    <hn-notification
+      label="We could not save your answers"
+      size="small"
+      variant="error"
+    >
+      <p>Keep this page open. We try again by ourselves.</p>
+      <button hnButton size="small" type="button" (click)="saveNow()">
+        Try now
+      </button>
+    </hn-notification>
+    } @case ('conflict') {
+    <hn-notification
+      label="This inspection changed somewhere else"
+      size="small"
+      variant="error"
+    >
+      <p>
+        Perhaps you have it open in another tab. Your last change is not saved.
+        Copy it if you need it, and load the latest version.
+      </p>
+      <button hnButton size="small" type="button" (click)="reload.emit()">
+        Load the latest version
+      </button>
+    </hn-notification>
+    } @case ('refused') {
+    <hn-notification
+      label="You can no longer change this inspection"
+      size="small"
+      variant="error"
+    >
+      <p>Your last change is not saved.</p>
+      <button hnButton size="small" type="button" (click)="reload.emit()">
+        Load the latest version
+      </button>
+    </hn-notification>
+    } }
+  </div>
+</div>
+
+<form novalidate (submit)="check($event)">
+  @for (section of sections(); track section.id) {
+  <section [attr.aria-labelledby]="'section-' + section.id">
+    <h2 hnHeading size="m" [id]="'section-' + section.id">
+      {{ section.title }}
+    </h2>
+    @for (item of section.items; track item.itemId) {
+    <property-answer-fields
+      [field]="item.field"
+      [inspectionId]="inspection().id"
+      [question]="item.question"
+      (uploading)="countUploads($event)"
+    />
+    }
+  </section>
+  }
+
+  <div role="alert">
+    @if (submitProblem(); as text) {
+    <hn-notification label="We could not submit the inspection" variant="error">
+      {{ text }}
+    </hn-notification>
+    }
+  </div>
+  <button
+    hnButton
+    class="submit"
+    type="submit"
+    [attr.aria-disabled]="isSubmitting() ? 'true' : null"
+  >
+    {{ isSubmitting() ? 'Submitting…' : 'Submit inspection' }}
+  </button>
+</form>
+
+<hn-dialog
+  aria-describedby="about-submitting"
+  heading="Submit the inspection?"
+  [(open)]="isConfirming"
+>
+  <p id="about-submitting">
+    {{ faults() === 0 ? 'You found no faults.' : faults() === 1 ? 'You found 1
+    fault.' : 'You found ' + faults() + ' faults.' }} Nobody can change the
+    answers after this.
+  </p>
+  <div hnDialogActions>
+    <button hnButton type="button" (click)="send()">Submit</button>
+    <button
+      hnButton
+      type="button"
+      variant="secondary"
+      (click)="isConfirming.set(false)"
+    >
+      Go on with the inspection
+    </button>
+  </div>
+</hn-dialog>
+
+<hn-dialog
+  aria-describedby="about-leaving"
+  heading="Leave without saving?"
+  variant="danger"
+  [open]="isLeaving()"
+  (openChange)="leave(false)"
+>
+  <p id="about-leaving">Your last changes are not saved. You lose them.</p>
+  <div hnDialogActions>
+    <button hnButton type="button" variant="danger" (click)="leave(true)">
+      Leave
+    </button>
+    <button hnButton type="button" variant="secondary" (click)="leave(false)">
+      Stay
+    </button>
+  </div>
+</hn-dialog>

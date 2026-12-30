@@ -12,6 +12,11 @@ export const BUILDING_ROUTES: Routes = [
     loadComponent: () => import('./new-building').then((m) => m.NewBuilding),
   },
   {
+    path: ':buildingId',
+    title: 'Building',
+    loadComponent: () => import('./building-page').then((m) => m.BuildingPage),
+  },
+  {
     path: ':buildingId/edit',
     title: 'Edit building',
     canActivate: [permissionGuard('building.update')],

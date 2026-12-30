@@ -1,6 +1,6 @@
 # Property Inspections plan
 
-Status: Milestone 1 is built and waits for the owner's review. Milestone 2 is next.
+Status: Milestones 1 and 2 are built and reviewed. Milestone 3 is next.
 
 This file records what we discussed and decided, so work can go on in a later session. Update it when a decision changes or a milestone ends. The reasons behind the tenancy design are in [ADR 0017](../adr/0017-one-component-tree-for-each-company.md).
 
@@ -23,8 +23,8 @@ A multi-tenant SaaS platform that shows the owner's experience, built with the H
 | Role       | A name to show, such as Admin. Code never checks it                                          |
 | Permission | What code checks, such as `building.create`                                                  |
 | Building   | What a company looks after                                                                   |
-| Inspection | One visit to a building with a checklist (Milestone 2)                                       |
-| Fault      | A problem that an inspection found (Milestone 2)                                             |
+| Inspection | One visit to a building with a checklist. A draft until somebody submits it                  |
+| Fault      | A failed item of a submitted inspection                                                      |
 | Brand      | The logo and colours of a company, on top of the design system                               |
 
 ## Decisions
@@ -50,20 +50,33 @@ A sidebar as high as the window, with the company and its switcher at the top, t
 
 ### Projects
 
-| Project                      | Tag                | Contents                                            |
-| ---------------------------- | ------------------ | --------------------------------------------------- |
-| `apps/property-inspections`  | `type:app`         | Routes, sign-in and error pages, browser tests      |
-| `libs/property/shell`        | `type:feature`     | The layout                                          |
-| `libs/property/buildings`    | `type:feature`     | The pages about buildings                           |
-| `libs/property/tenancy`      | `type:data-access` | Session, current company, guards, brand, page title |
-| `libs/property/mock-api`     | `type:mock`        | The mock backend, with its data                     |
-| `libs/property/api-contract` | `type:contract`    | OpenAPI and its types                               |
+| Project                          | Tag                | Contents                                               |
+| -------------------------------- | ------------------ | ------------------------------------------------------ |
+| `apps/property-inspections`      | `type:app`         | Routes, sign-in and error pages, browser tests         |
+| `libs/property/shell`            | `type:feature`     | The layout                                             |
+| `libs/property/buildings`        | `type:feature`     | The pages about buildings                              |
+| `libs/property/inspection-pages` | `type:feature`     | The list of inspections, the checklist and the summary |
+| `libs/property/tenancy`          | `type:data-access` | Session, current company, guards, brand, page title    |
+| `libs/property/mock-api`         | `type:mock`        | The mock backend, with its data                        |
+| `libs/property/api-contract`     | `type:contract`    | OpenAPI and its types                                  |
 
 ESLint enforces the direction: app → feature → data-access → contract. Features do not know each other. Only the app knows the mock backend. The design system knows none of these.
 
 The libraries have no build of their own. The app compiles their source.
 
 The app uses the Angular CLI from its own folder, like `apps/ssr`, because pnpm installs packages there and not in the root. `prebundle` is off in `angular.json`: with it, the dev server cannot find the packages that the libraries use, and takes our TypeScript source for finished packages.
+
+### Inspections
+
+- Admins and inspectors can both inspect. Only the person who started a draft changes it. Others with permission read it.
+- A person has one draft for each building. "Start inspection" opens it again.
+- An inspection keeps its own copy of the questions, so a later checklist does not change old answers.
+- A failed item needs a note. It becomes a fault when the inspection is submitted, and nobody can change the inspection after that.
+- Answers save by themselves, one request at a time. Each save sends the version that it read, and the backend refuses an old one with `409`. A second try has the same `saveId`, so a save that arrived without its answer coming back is not a conflict.
+- After a lost connection the app tries again by itself. Leaving the page saves first, and asks when that fails. Sign-out is a page for this reason: the page before it can save while the session still exists.
+- Building edits use the same versions.
+- The browser makes photos smaller, which also removes the place where they were taken. For now they are in the session storage, with room for only a few. Real uploads come with the backend.
+- The building page shows inspections and faults through its own API calls, because features do not know each other.
 
 ### White labelling
 
@@ -75,7 +88,7 @@ The app uses the Angular CLI from its own folder, like `apps/ssr`, because pnpm 
 
 ## Milestones
 
-### 1. Companies and buildings — built, waits for review
+### 1. Companies and buildings — built
 
 - [x] App, libraries, contract and MSW with demo data
 - [x] Demo sign-in without a password
@@ -85,15 +98,15 @@ The app uses the Angular CLI from its own folder, like `apps/ssr`, because pnpm 
 - [x] Loading, empty, error, no-access and not-found states
 - [x] Browser tests, with axe on every page
 
-### 2. Inspections — next
+### 2. Inspections — built
 
-- [ ] Start an inspection from a building, with one ready-made checklist
-- [ ] Answer pass, fail or not applicable, with a note and a photo
-- [ ] Save a draft and go on later
-- [ ] A failed answer makes a fault
-- [ ] Submit, then read a summary
+- [x] Start an inspection from a building, with one ready-made checklist
+- [x] Answer pass, fail or not applicable, with a note and a photo
+- [x] Save a draft and go on later
+- [x] A failed answer makes a fault
+- [x] Submit, then read a summary
 
-### 3. Ready to show
+### 3. Ready to show — next
 
 - [ ] Branding settings: choose one colour, make the four steps, check contrast, preview, publish
 - [ ] An inspection report to print, with the brand
@@ -114,8 +127,11 @@ Not planned: microservices, a database for each company, a mobile app and AI fea
 
 ## Known gaps
 
-- Two people who edit the same building overwrite each other. The contract needs a version for each building.
-- The form does not warn about unsaved changes, also when people switch company.
+- Inspections do not work offline. Closing the tab without a connection loses answers that are not saved, after a warning from the browser.
+- After a conflict, people load the latest version and enter their last change again.
+- A photo that is uploaded, but never saved in an answer, stays in the storage. The backend has to clean these up.
+- Faults have no status. Closing them comes with repair jobs.
+- The building form does not warn about unsaved changes, also when people switch company.
 - The demo data is in the session storage, so each tab has its own.
 - The app has no deployment. Its host has to answer unknown paths with `index.html`.
 - The screen texts are only in English.

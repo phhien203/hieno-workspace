@@ -1,0 +1,34 @@
+{
+  "name": "@property/inspection-pages",
+  "version": "0.0.0",
+  "description": "The pages about inspections",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "@angular/cdk": "catalog:",
+    "@angular/common": "catalog:",
+    "@angular/core": "catalog:",
+    "@angular/forms": "catalog:",
+    "@angular/router": "catalog:",
+    "@hieno/angular": "workspace:^",
+    "@ng-icons/core": "catalog:",
+    "@ng-icons/lucide": "catalog:",
+    "@property/api-contract": "workspace:^",
+    "@property/tenancy": "workspace:^",
+    "rxjs": "catalog:"
+  },
+  "devDependencies": {
+    "@angular/compiler": "catalog:",
+    "@angular/compiler-cli": "catalog:",
+    "@angular/platform-browser": "catalog:",
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

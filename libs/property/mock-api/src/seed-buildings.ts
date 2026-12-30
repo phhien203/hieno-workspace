@@ -186,6 +186,7 @@ function toBuildings(prefix: string, rows: readonly Row[]): Building[] {
       postalCode,
       city,
       lastInspectedOn,
+      version: 1,
     }),
   )
 }

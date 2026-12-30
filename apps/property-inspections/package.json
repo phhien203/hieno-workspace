@@ -16,6 +16,7 @@
     "@hieno/angular": "workspace:^",
     "@property/api-contract": "workspace:^",
     "@property/buildings": "workspace:^",
+    "@property/inspection-pages": "workspace:^",
     "@property/mock-api": "workspace:^",
     "@property/shell": "workspace:^",
     "@property/tenancy": "workspace:^",

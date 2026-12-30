@@ -1,0 +1,94 @@
+<h1 hnHeading id="inspections-heading" size="l">Inspections</h1>
+
+<hn-field class="filter">
+  <label hnLabel>Show</label>
+  <hn-native-select>
+    <select
+      hnNativeSelectControl
+      [value]="status()"
+      (change)="filterBy($event)"
+    >
+      <option value="" [selected]="status() === ''">All inspections</option>
+      <option value="draft" [selected]="status() === 'draft'">Drafts</option>
+      <option value="submitted" [selected]="status() === 'submitted'">
+        Submitted
+      </option>
+    </select>
+  </hn-native-select>
+</hn-field>
+
+<p class="status" role="status">{{ message() }}</p>
+
+@if (result.error()) {
+<div role="alert">
+  <hn-notification label="We could not load the inspections" variant="error">
+    <p>Check your connection, and try again.</p>
+    <button hnButton size="small" type="button" (click)="result.reload()">
+      Try again
+    </button>
+  </hn-notification>
+</div>
+} @else if (shown(); as list) { @if (list.total > 0) {
+<hn-table aria-label="Inspections" [attr.aria-busy]="result.isLoading()">
+  <table aria-labelledby="inspections-heading">
+    <thead>
+      <tr>
+        <th>Building</th>
+        <th>Status</th>
+        <th>Inspector</th>
+        <th>Date</th>
+        <th>Result</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (inspection of list.items; track inspection.id) {
+      <tr>
+        <th scope="row">
+          <a hnLink [routerLink]="inspection.id" [visited]="false"
+            >{{ inspection.building.name }}</a
+          >
+        </th>
+        <td>
+          @if (inspection.status === 'draft') {
+          <span hnStatusLabel variant="info">Draft</span>
+          } @else {
+          <span hnStatusLabel variant="success">Submitted</span>
+          }
+        </td>
+        <td>{{ inspection.inspectorName }}</td>
+        <td>
+          {{ inspection.submittedAt ?? inspection.startedAt | date: 'd MMM y' }}
+        </td>
+        <td>
+          @if (inspection.status === 'draft') { {{ inspection.answeredCount }}
+          of {{ inspection.itemCount }} answered } @else if
+          (inspection.faultCount === 0) { No faults } @else { {{
+          inspection.faultCount }} {{ inspection.faultCount === 1 ? 'fault' :
+          'faults' }} }
+        </td>
+      </tr>
+      }
+    </tbody>
+  </table>
+</hn-table>
+@if (list.pageCount > 1) {
+<hn-pagination
+  aria-label="Pages of inspections"
+  [page]="list.page"
+  [pageCount]="list.pageCount"
+  [pageHref]="pageHref"
+  (pageChange)="open({ page: $event })"
+/>
+} } @else {
+<div hnEmpty border>
+  <h2 hnEmptyHeading>
+    {{ status() === 'draft' ? 'No drafts' : 'No inspections yet' }}
+  </h2>
+  <p>To start an inspection, open the building.</p>
+  <div hnEmptyActions>
+    <a hnButton variant="secondary" [routerLink]="current.link('buildings')"
+      >Show buildings</a
+    >
+  </div>
+</div>
+} }

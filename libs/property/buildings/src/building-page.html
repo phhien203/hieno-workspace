@@ -1,0 +1,158 @@
+@if (result.hasValue()) { @let building = result.value();
+<div class="top">
+  <h1 hnHeading size="l">{{ building.name }}</h1>
+  <div class="actions">
+    @if (canUpdate) {
+    <a hnButton routerLink="edit" variant="secondary">Edit building</a>
+    } @if (canInspect) {
+    <button
+      hnButton
+      type="button"
+      [attr.aria-disabled]="isStarting() ? 'true' : null"
+      (click)="start()"
+    >
+      {{ hasDraft() ? 'Continue inspection' : 'Start inspection' }}
+    </button>
+    }
+  </div>
+</div>
+
+<div role="alert">
+  @if (hasFailed()) {
+  <hn-notification label="We could not start the inspection" variant="error">
+    Check your connection, and try again.
+  </hn-notification>
+  }
+</div>
+
+<dl>
+  <div>
+    <dt>Type</dt>
+    <dd>{{ kindNames[building.kind] }}</dd>
+  </div>
+  <div>
+    <dt>Address</dt>
+    <dd>
+      {{ building.street }}, {{ building.postalCode }} {{ building.city }}
+    </dd>
+  </div>
+  <div>
+    <dt>Last inspected</dt>
+    <dd>
+      {{ building.lastInspectedOn ? (building.lastInspectedOn | date: 'd MMM y')
+      : 'Never' }}
+    </dd>
+  </div>
+</dl>
+
+<section aria-labelledby="faults-heading">
+  <h2 hnHeading id="faults-heading" size="m">Faults</h2>
+  @if (faults.hasValue()) {
+  <ul>
+    @for (fault of faults.value(); track fault.id) {
+    <li>
+      <div class="note">{{ fault.note }}</div>
+      <div class="about">
+        Expected: {{ fault.question }}. Found {{ fault.foundAt | date: 'd MMM y'
+        }}.
+      </div>
+      @if (fault.photoIds.length > 0) {
+      <div class="photos">
+        @for (id of fault.photoIds; track id; let index = $index) {
+        <img
+          [alt]="'Photo ' + (index + 1) + ': ' + fault.note"
+          [src]="api.photoUrl(id)"
+        />
+        }
+      </div>
+      }
+    </li>
+    } @empty {
+    <li>Inspections have found no faults.</li>
+    }
+  </ul>
+  } @else if (faults.error()) {
+  <p>
+    We could not load the faults.
+    <button
+      hnButton
+      size="small"
+      type="button"
+      variant="secondary"
+      aria-label="Load the faults again"
+      (click)="faults.reload()"
+    >
+      Try again
+    </button>
+  </p>
+  } @else {
+  <hn-loading-spinner size="small" />
+  }
+</section>
+
+<section aria-labelledby="inspections-heading">
+  <h2 hnHeading id="inspections-heading" size="m">Inspections</h2>
+  @if (inspections.hasValue()) {
+  <ul>
+    @for ( inspection of inspections.value().items; track inspection.id ) {
+    <li class="inspection">
+      <a
+        hnLink
+        [routerLink]="current.link('inspections', inspection.id)"
+        [visited]="false"
+        >{{ inspection.submittedAt ?? inspection.startedAt | date: 'd MMM y' }},
+        {{ inspection.inspectorName }}</a
+      >
+      @if (inspection.status === 'draft') {
+      <span hnStatusLabel variant="info">Draft</span>
+      } @else {
+      <span class="about"
+        >{{ inspection.faultCount === 0 ? 'No faults' : inspection.faultCount
+        === 1 ? '1 fault' : inspection.faultCount + ' faults' }}</span
+      >
+      }
+    </li>
+    } @empty {
+    <li>Nobody has inspected this building.</li>
+    }
+  </ul>
+  } @else if (inspections.error()) {
+  <p>
+    We could not load the inspections.
+    <button
+      hnButton
+      size="small"
+      type="button"
+      variant="secondary"
+      aria-label="Load the inspections again"
+      (click)="inspections.reload()"
+    >
+      Try again
+    </button>
+  </p>
+  } @else {
+  <hn-loading-spinner size="small" />
+  }
+</section>
+} @else {
+<h1 hnHeading size="l">Building</h1>
+@if (result.statusCode() === 404) {
+<div hnEmpty border>
+  <h2 hnEmptyHeading>We cannot find this building</h2>
+  <p>Somebody may have removed it, or the address is wrong.</p>
+  <div hnEmptyActions>
+    <a hnButton [routerLink]="current.link('buildings')">Show all buildings</a>
+  </div>
+</div>
+} @else if (result.error()) {
+<div role="alert">
+  <hn-notification label="We could not load the building" variant="error">
+    <p>Check your connection, and try again.</p>
+    <button hnButton size="small" type="button" (click)="result.reload()">
+      Try again
+    </button>
+  </hn-notification>
+</div>
+} @else {
+<hn-loading-spinner />
+} }

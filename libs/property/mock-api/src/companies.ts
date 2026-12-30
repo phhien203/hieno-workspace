@@ -26,8 +26,14 @@ export const TENANTS: readonly Tenant[] = [
 ]
 
 export const PERMISSIONS: Record<Role, readonly Permission[]> = {
-  admin: ['building.read', 'building.create', 'building.update'],
-  inspector: ['building.read'],
+  admin: [
+    'building.read',
+    'building.create',
+    'building.update',
+    'inspection.read',
+    'inspection.perform',
+  ],
+  inspector: ['building.read', 'inspection.read', 'inspection.perform'],
 }
 
 interface MockUser extends DemoUser {

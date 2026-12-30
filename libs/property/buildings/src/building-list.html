@@ -54,7 +54,11 @@
     <tbody>
       @for (building of list.items; track building.id) {
       <tr>
-        <th scope="row">{{ building.name }}</th>
+        <th scope="row">
+          <a hnLink [routerLink]="building.id" [visited]="false"
+            >{{ building.name }}</a
+          >
+        </th>
         <td>{{ kindNames[building.kind] }}</td>
         <td>{{ building.street }}</td>
         <td>{{ building.postalCode }} {{ building.city }}</td>

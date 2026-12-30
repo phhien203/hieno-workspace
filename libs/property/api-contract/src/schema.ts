@@ -78,13 +78,159 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/tenants/{tenant}/buildings/{buildingId}/faults": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The slug of the company. The answer is 403 when the person is not a member, also when the company does not exist. */
+                tenant: components["parameters"]["Tenant"];
+                buildingId: string;
+            };
+            cookie?: never;
+        };
+        /** The faults that submitted inspections found, the newest first */
+        get: operations["listFaults"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenants/{tenant}/inspections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The slug of the company. The answer is 403 when the person is not a member, also when the company does not exist. */
+                tenant: components["parameters"]["Tenant"];
+            };
+            cookie?: never;
+        };
+        /** Inspections, the newest first */
+        get: operations["listInspections"];
+        put?: never;
+        /** Start an inspection. A person has one draft for each building, and gets that one again. */
+        post: operations["startInspection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenants/{tenant}/inspections/{inspectionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The slug of the company. The answer is 403 when the person is not a member, also when the company does not exist. */
+                tenant: components["parameters"]["Tenant"];
+                inspectionId: components["parameters"]["Inspection"];
+            };
+            cookie?: never;
+        };
+        get: operations["getInspection"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenants/{tenant}/inspections/{inspectionId}/answers/{itemId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The slug of the company. The answer is 403 when the person is not a member, also when the company does not exist. */
+                tenant: components["parameters"]["Tenant"];
+                inspectionId: components["parameters"]["Inspection"];
+                itemId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Save one answer of a draft. Only the person who started it can do this. */
+        put: operations["saveAnswer"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenants/{tenant}/inspections/{inspectionId}/photos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The slug of the company. The answer is 403 when the person is not a member, also when the company does not exist. */
+                tenant: components["parameters"]["Tenant"];
+                inspectionId: components["parameters"]["Inspection"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload a photo. It belongs to an answer once that answer has its id. */
+        post: operations["addPhoto"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenants/{tenant}/photos/{photoId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The slug of the company. The answer is 403 when the person is not a member, also when the company does not exist. */
+                tenant: components["parameters"]["Tenant"];
+                photoId: string;
+            };
+            cookie?: never;
+        };
+        get: operations["getPhoto"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenants/{tenant}/inspections/{inspectionId}/submission": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The slug of the company. The answer is 403 when the person is not a member, also when the company does not exist. */
+                tenant: components["parameters"]["Tenant"];
+                inspectionId: components["parameters"]["Inspection"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Submit a draft. Nobody can change it after that, and each failed item is a fault. */
+        post: operations["submitInspection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         Problem: {
             /** @enum {string} */
-            code: "signed-out" | "forbidden" | "not-found" | "invalid" | "unavailable";
+            code: "signed-out" | "forbidden" | "not-found" | "conflict" | "invalid" | "unavailable";
             message: string;
         };
         DemoUser: {
@@ -118,7 +264,7 @@ export interface components {
          */
         Role: "admin" | "inspector";
         /** @enum {string} */
-        Permission: "building.read" | "building.create" | "building.update";
+        Permission: "building.read" | "building.create" | "building.update" | "inspection.read" | "inspection.perform";
         Membership: {
             tenant: components["schemas"]["Tenant"];
             role: components["schemas"]["Role"];
@@ -137,8 +283,14 @@ export interface components {
             postalCode: string;
             city: string;
         };
+        /** @description It changes with every save. Send the version that you read. The answer is 409 when somebody saved after that. */
+        Version: number;
+        BuildingUpdate: components["schemas"]["BuildingInput"] & {
+            version: components["schemas"]["Version"];
+        };
         Building: components["schemas"]["BuildingInput"] & {
             id: string;
+            version: components["schemas"]["Version"];
             /**
              * Format: date
              * @description Null when nobody has inspected it
@@ -154,6 +306,76 @@ export interface components {
             page: number;
             pageCount: number;
             total: number;
+        };
+        /** @enum {string} */
+        InspectionStatus: "draft" | "submitted";
+        /** @enum {string} */
+        AnswerResult: "pass" | "fail" | "not-applicable";
+        Answer: {
+            itemId: string;
+            /** @description Null before somebody chooses one */
+            result: components["schemas"]["AnswerResult"] | null;
+            /** @description A failed item needs one before the inspection is submitted */
+            note: string;
+            photoIds: string[];
+        };
+        AnswerUpdate: {
+            result: components["schemas"]["Answer"]["result"];
+            note: components["schemas"]["Answer"]["note"];
+            photoIds: components["schemas"]["Answer"]["photoIds"];
+            version: components["schemas"]["Version"];
+            /** @description Send the same id when you try a save again. If the first one arrived and only its answer was lost, this is not a conflict. */
+            saveId: string;
+        };
+        ChecklistItem: {
+            id: string;
+            question: string;
+        };
+        ChecklistSection: {
+            id: string;
+            title: string;
+            items: components["schemas"]["ChecklistItem"][];
+        };
+        InspectionSummary: {
+            id: string;
+            building: {
+                id: string;
+                name: string;
+            };
+            status: components["schemas"]["InspectionStatus"];
+            /** @description Whether the person who asks can change it */
+            editable: boolean;
+            inspectorName: string;
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: date-time */
+            submittedAt: string | null;
+            itemCount: number;
+            answeredCount: number;
+            faultCount: number;
+        };
+        Inspection: components["schemas"]["InspectionSummary"] & {
+            version: components["schemas"]["Version"];
+            /** @description A copy of the checklist at the start. Later changes do not reach it. */
+            sections: components["schemas"]["ChecklistSection"][];
+            /** @description One for each item, in the same order */
+            answers: components["schemas"]["Answer"][];
+        };
+        InspectionPage: {
+            items: components["schemas"]["InspectionSummary"][];
+            page: number;
+            pageCount: number;
+            total: number;
+        };
+        Fault: {
+            id: string;
+            inspectionId: string;
+            /** @description What should be true about the building */
+            question: string;
+            note: string;
+            photoIds: string[];
+            /** Format: date-time */
+            foundAt: string;
         };
     };
     responses: {
@@ -175,6 +397,15 @@ export interface components {
                 "application/json": components["schemas"]["Building"];
             };
         };
+        /** @description The inspection */
+        Inspection: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["Inspection"];
+            };
+        };
         /** @description Why it did not work */
         Problem: {
             headers: {
@@ -188,6 +419,7 @@ export interface components {
     parameters: {
         /** @description The slug of the company. The answer is 403 when the person is not a member, also when the company does not exist. */
         Tenant: string;
+        Inspection: string;
     };
     requestBodies: {
         Building: {
@@ -351,12 +583,243 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody: components["requestBodies"]["Building"];
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BuildingUpdate"];
+            };
+        };
         responses: {
             200: components["responses"]["Building"];
             401: components["responses"]["Problem"];
             403: components["responses"]["Problem"];
             404: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
+            422: components["responses"]["Problem"];
+        };
+    };
+    listFaults: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The slug of the company. The answer is 403 when the person is not a member, also when the company does not exist. */
+                tenant: components["parameters"]["Tenant"];
+                buildingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The faults */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Fault"][];
+                };
+            };
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+        };
+    };
+    listInspections: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["InspectionStatus"];
+                buildingId?: string;
+                /** @description The first page is 1. After the last page, the answer is the last page. */
+                page?: number;
+            };
+            header?: never;
+            path: {
+                /** @description The slug of the company. The answer is 403 when the person is not a member, also when the company does not exist. */
+                tenant: components["parameters"]["Tenant"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of inspections */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InspectionPage"];
+                };
+            };
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+        };
+    };
+    startInspection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The slug of the company. The answer is 403 when the person is not a member, also when the company does not exist. */
+                tenant: components["parameters"]["Tenant"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    buildingId: string;
+                };
+            };
+        };
+        responses: {
+            200: components["responses"]["Inspection"];
+            201: components["responses"]["Inspection"];
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+        };
+    };
+    getInspection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The slug of the company. The answer is 403 when the person is not a member, also when the company does not exist. */
+                tenant: components["parameters"]["Tenant"];
+                inspectionId: components["parameters"]["Inspection"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Inspection"];
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+        };
+    };
+    saveAnswer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The slug of the company. The answer is 403 when the person is not a member, also when the company does not exist. */
+                tenant: components["parameters"]["Tenant"];
+                inspectionId: components["parameters"]["Inspection"];
+                itemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnswerUpdate"];
+            };
+        };
+        responses: {
+            /** @description Saved, also when the same save arrives again */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        version: number;
+                    };
+                };
+            };
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
+            422: components["responses"]["Problem"];
+        };
+    };
+    addPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The slug of the company. The answer is 403 when the person is not a member, also when the company does not exist. */
+                tenant: components["parameters"]["Tenant"];
+                inspectionId: components["parameters"]["Inspection"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "image/jpeg": string;
+            };
+        };
+        responses: {
+            /** @description The id of the photo */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                    };
+                };
+            };
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+            422: components["responses"]["Problem"];
+            507: components["responses"]["Problem"];
+        };
+    };
+    getPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The slug of the company. The answer is 403 when the person is not a member, also when the company does not exist. */
+                tenant: components["parameters"]["Tenant"];
+                photoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The photo */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/jpeg": string;
+                };
+            };
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+        };
+    };
+    submitInspection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The slug of the company. The answer is 403 when the person is not a member, also when the company does not exist. */
+                tenant: components["parameters"]["Tenant"];
+                inspectionId: components["parameters"]["Inspection"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    version: number;
+                };
+            };
+        };
+        responses: {
+            200: components["responses"]["Inspection"];
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
             422: components["responses"]["Problem"];
         };
     };

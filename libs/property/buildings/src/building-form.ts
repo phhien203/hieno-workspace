@@ -112,13 +112,18 @@ export class BuildingForm {
           city: city.trim(),
         })
       } catch (error) {
-        this.problem.set(
-          error instanceof HttpErrorResponse && error.status === 403
-            ? 'You no longer have permission to do this.'
-            : 'Your changes are still here. Try again.',
-        )
+        this.problem.set(explain(error))
       }
     })
     this.building().errorSummary()[0]?.fieldTree().focusBoundControl()
   }
+}
+
+function explain(error: unknown): string {
+  const status = error instanceof HttpErrorResponse ? error.status : 0
+  if (status === 403) return 'You no longer have permission to do this.'
+  if (status === 409) {
+    return 'Somebody else changed it while you worked. Copy what you need, and load this page again.'
+  }
+  return 'Your changes are still here. Try again.'
 }

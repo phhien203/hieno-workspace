@@ -97,12 +97,191 @@ paths:
         '404': { $ref: '#/components/responses/Problem' }
     put:
       operationId: updateBuilding
-      requestBody: { $ref: '#/components/requestBodies/Building' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BuildingUpdate' }
       responses:
         '200': { $ref: '#/components/responses/Building' }
         '401': { $ref: '#/components/responses/Problem' }
         '403': { $ref: '#/components/responses/Problem' }
         '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /api/tenants/{tenant}/buildings/{buildingId}/faults:
+    parameters:
+      - $ref: '#/components/parameters/Tenant'
+      - name: buildingId
+        in: path
+        required: true
+        schema: { type: string }
+    get:
+      operationId: listFaults
+      summary: The faults that submitted inspections found, the newest first
+      responses:
+        '200':
+          description: The faults
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Fault' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /api/tenants/{tenant}/inspections:
+    parameters:
+      - $ref: '#/components/parameters/Tenant'
+    get:
+      operationId: listInspections
+      summary: Inspections, the newest first
+      parameters:
+        - name: status
+          in: query
+          schema: { $ref: '#/components/schemas/InspectionStatus' }
+        - name: buildingId
+          in: query
+          schema: { type: string }
+        - name: page
+          in: query
+          description: The first page is 1. After the last page, the answer is the last page.
+          schema: { type: integer, minimum: 1 }
+      responses:
+        '200':
+          description: One page of inspections
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/InspectionPage' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+    post:
+      operationId: startInspection
+      summary: Start an inspection. A person has one draft for each building, and gets that one again.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [buildingId]
+              properties:
+                buildingId: { type: string }
+      responses:
+        '200': { $ref: '#/components/responses/Inspection' }
+        '201': { $ref: '#/components/responses/Inspection' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /api/tenants/{tenant}/inspections/{inspectionId}:
+    parameters:
+      - $ref: '#/components/parameters/Tenant'
+      - $ref: '#/components/parameters/Inspection'
+    get:
+      operationId: getInspection
+      responses:
+        '200': { $ref: '#/components/responses/Inspection' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /api/tenants/{tenant}/inspections/{inspectionId}/answers/{itemId}:
+    parameters:
+      - $ref: '#/components/parameters/Tenant'
+      - $ref: '#/components/parameters/Inspection'
+      - name: itemId
+        in: path
+        required: true
+        schema: { type: string }
+    put:
+      operationId: saveAnswer
+      summary: Save one answer of a draft. Only the person who started it can do this.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AnswerUpdate' }
+      responses:
+        '200':
+          description: Saved, also when the same save arrives again
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [version]
+                properties:
+                  version: { type: integer }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /api/tenants/{tenant}/inspections/{inspectionId}/photos:
+    parameters:
+      - $ref: '#/components/parameters/Tenant'
+      - $ref: '#/components/parameters/Inspection'
+    post:
+      operationId: addPhoto
+      summary: Upload a photo. It belongs to an answer once that answer has its id.
+      requestBody:
+        required: true
+        content:
+          image/jpeg:
+            schema: { type: string, format: binary }
+      responses:
+        '201':
+          description: The id of the photo
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id]
+                properties:
+                  id: { type: string }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+        '507': { $ref: '#/components/responses/Problem' }
+  /api/tenants/{tenant}/photos/{photoId}:
+    parameters:
+      - $ref: '#/components/parameters/Tenant'
+      - name: photoId
+        in: path
+        required: true
+        schema: { type: string }
+    get:
+      operationId: getPhoto
+      responses:
+        '200':
+          description: The photo
+          content:
+            image/jpeg:
+              schema: { type: string, format: binary }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /api/tenants/{tenant}/inspections/{inspectionId}/submission:
+    parameters:
+      - $ref: '#/components/parameters/Tenant'
+      - $ref: '#/components/parameters/Inspection'
+    post:
+      operationId: submitInspection
+      summary: Submit a draft. Nobody can change it after that, and each failed item is a fault.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [version]
+              properties:
+                version: { type: integer }
+      responses:
+        '200': { $ref: '#/components/responses/Inspection' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
         '422': { $ref: '#/components/responses/Problem' }
 components:
   parameters:
@@ -113,6 +292,11 @@ components:
       description: >-
         The slug of the company. The answer is 403 when the person is not a member, also when the
         company does not exist.
+      schema: { type: string }
+    Inspection:
+      name: inspectionId
+      in: path
+      required: true
       schema: { type: string }
   requestBodies:
     Building:
@@ -131,6 +315,11 @@ components:
       content:
         application/json:
           schema: { $ref: '#/components/schemas/Building' }
+    Inspection:
+      description: The inspection
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Inspection' }
     Problem:
       description: Why it did not work
       content:
@@ -143,7 +332,8 @@ components:
       properties:
         code:
           type: string
-          enum: [signed-out, forbidden, not-found, invalid, unavailable]
+          enum:
+            [signed-out, forbidden, not-found, conflict, invalid, unavailable]
         message: { type: string }
     DemoUser:
       type: object
@@ -182,7 +372,12 @@ components:
       enum: [admin, inspector]
     Permission:
       type: string
-      enum: [building.read, building.create, building.update]
+      enum:
+        - building.read
+        - building.create
+        - building.update
+        - inspection.read
+        - inspection.perform
     Membership:
       type: object
       required: [tenant, role, permissions]
@@ -212,13 +407,26 @@ components:
         street: { type: string, minLength: 1, maxLength: 120 }
         postalCode: { type: string, pattern: '^\d{5}$' }
         city: { type: string, minLength: 1, maxLength: 80 }
+    Version:
+      type: integer
+      description: >-
+        It changes with every save. Send the version that you read. The answer is 409 when somebody
+        saved after that.
+    BuildingUpdate:
+      allOf:
+        - $ref: '#/components/schemas/BuildingInput'
+        - type: object
+          required: [version]
+          properties:
+            version: { $ref: '#/components/schemas/Version' }
     Building:
       allOf:
         - $ref: '#/components/schemas/BuildingInput'
         - type: object
-          required: [id, lastInspectedOn]
+          required: [id, version, lastInspectedOn]
           properties:
             id: { type: string }
+            version: { $ref: '#/components/schemas/Version' }
             lastInspectedOn:
               type: [string, 'null']
               format: date
@@ -239,3 +447,124 @@ components:
         page: { type: integer }
         pageCount: { type: integer }
         total: { type: integer }
+    InspectionStatus:
+      type: string
+      enum: [draft, submitted]
+    AnswerResult:
+      type: string
+      enum: [pass, fail, not-applicable]
+    Answer:
+      type: object
+      required: [itemId, result, note, photoIds]
+      properties:
+        itemId: { type: string }
+        result:
+          description: Null before somebody chooses one
+          oneOf:
+            - $ref: '#/components/schemas/AnswerResult'
+            - type: 'null'
+        note:
+          type: string
+          maxLength: 1000
+          description: A failed item needs one before the inspection is submitted
+        photoIds:
+          type: array
+          maxItems: 3
+          items: { type: string }
+    AnswerUpdate:
+      type: object
+      required: [result, note, photoIds, version, saveId]
+      properties:
+        result: { $ref: '#/components/schemas/Answer/properties/result' }
+        note: { $ref: '#/components/schemas/Answer/properties/note' }
+        photoIds: { $ref: '#/components/schemas/Answer/properties/photoIds' }
+        version: { $ref: '#/components/schemas/Version' }
+        saveId:
+          type: string
+          description: >-
+            Send the same id when you try a save again. If the first one arrived and only its answer
+            was lost, this is not a conflict.
+    ChecklistItem:
+      type: object
+      required: [id, question]
+      properties:
+        id: { type: string }
+        question: { type: string }
+    ChecklistSection:
+      type: object
+      required: [id, title, items]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/ChecklistItem' }
+    InspectionSummary:
+      type: object
+      required:
+        - id
+        - building
+        - status
+        - editable
+        - inspectorName
+        - startedAt
+        - submittedAt
+        - itemCount
+        - answeredCount
+        - faultCount
+      properties:
+        id: { type: string }
+        building:
+          type: object
+          required: [id, name]
+          properties:
+            id: { type: string }
+            name: { type: string }
+        status: { $ref: '#/components/schemas/InspectionStatus' }
+        editable:
+          type: boolean
+          description: Whether the person who asks can change it
+        inspectorName: { type: string }
+        startedAt: { type: string, format: date-time }
+        submittedAt: { type: [string, 'null'], format: date-time }
+        itemCount: { type: integer }
+        answeredCount: { type: integer }
+        faultCount: { type: integer }
+    Inspection:
+      allOf:
+        - $ref: '#/components/schemas/InspectionSummary'
+        - type: object
+          required: [version, sections, answers]
+          properties:
+            version: { $ref: '#/components/schemas/Version' }
+            sections:
+              type: array
+              description: A copy of the checklist at the start. Later changes do not reach it.
+              items: { $ref: '#/components/schemas/ChecklistSection' }
+            answers:
+              type: array
+              description: One for each item, in the same order
+              items: { $ref: '#/components/schemas/Answer' }
+    InspectionPage:
+      type: object
+      required: [items, page, pageCount, total]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/InspectionSummary' }
+        page: { type: integer }
+        pageCount: { type: integer }
+        total: { type: integer }
+    Fault:
+      type: object
+      required: [id, inspectionId, question, note, photoIds, foundAt]
+      properties:
+        id: { type: string }
+        inspectionId: { type: string }
+        question:
+          { type: string, description: What should be true about the building }
+        note: { type: string }
+        photoIds:
+          type: array
+          items: { type: string }
+        foundAt: { type: string, format: date-time }

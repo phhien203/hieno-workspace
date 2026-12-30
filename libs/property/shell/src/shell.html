@@ -5,16 +5,18 @@
 
   <hn-side-navigation class="pages" label="Pages">
     <ul>
+      @for (page of pages; track page.path) {
       <li>
         <a
           hnSideNavigationLink
           ariaCurrentWhenActive="page"
           routerLinkActive
-          [attr.title]="sidebar.isCollapsed() ? 'Buildings' : null"
-          [routerLink]="current.link('buildings')"
-          ><ng-icon hnIconStart name="lucideBuilding2" />Buildings</a
+          [attr.title]="sidebar.isCollapsed() ? page.name : null"
+          [routerLink]="current.link(page.path)"
+          ><ng-icon hnIconStart [name]="page.icon" />{{ page.name }}</a
         >
       </li>
+      }
     </ul>
   </hn-side-navigation>
 
@@ -29,7 +31,7 @@
       aria-label="Sign out"
       title="Sign out"
       type="button"
-      (click)="signOut()"
+      routerLink="/sign-out"
     >
       <ng-icon aria-hidden="true" name="lucideLogOut" />
     </button>
@@ -52,12 +54,5 @@
 </header>
 
 <main id="main" tabindex="-1">
-  <div role="alert">
-    @if (signOutFailed()) {
-    <hn-notification label="You are still signed in" variant="error">
-      We could not sign you out. Try again.
-    </hn-notification>
-    }
-  </div>
   <router-outlet />
 </main>

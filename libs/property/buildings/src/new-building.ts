@@ -17,7 +17,7 @@ import { BuildingsApi } from './buildings-api'
       [save]="save"
     />
   `,
-  styleUrl: './building-page.css',
+  styleUrl: './form-page.css',
 })
 export class NewBuilding {
   private readonly api = inject(BuildingsApi)

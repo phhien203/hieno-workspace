@@ -1,4 +1,9 @@
-import type { BuildingPage, Session } from '@property/api-contract'
+import type {
+  BuildingPage,
+  Inspection,
+  InspectionPage,
+  Session,
+} from '@property/api-contract'
 import { getResponse } from 'msw'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { createHandlers } from './handlers'
@@ -10,6 +15,14 @@ const BUILDING = {
   street: 'Uusitie 1',
   postalCode: '00100',
   city: 'Helsinki',
+}
+const UPDATE = { ...BUILDING, version: 1 }
+const ANSWER = {
+  result: 'pass',
+  note: '',
+  photoIds: [] as string[],
+  version: 1,
+  saveId: 'a',
 }
 
 let handlers: ReturnType<typeof createHandlers>
@@ -69,7 +82,15 @@ describe('requests about a company', () => {
     ['GET', '/buildings'],
     ['POST', '/buildings', BUILDING],
     ['GET', '/buildings/h-1'],
-    ['PUT', '/buildings/h-1', BUILDING],
+    ['PUT', '/buildings/h-1', UPDATE],
+    ['GET', '/buildings/h-1/faults'],
+    ['GET', '/inspections'],
+    ['POST', '/inspections', { buildingId: 'h-1' }],
+    ['GET', '/inspections/h-1-first'],
+    ['PUT', '/inspections/h-1-first/answers/roof', ANSWER],
+    ['POST', '/inspections/h-1-first/photos', {}],
+    ['POST', '/inspections/h-1-first/submission', { version: 1 }],
+    ['GET', '/photos/p'],
   ]
 
   it.each(REQUESTS)('need a session: %s %s', async (method, path, body) => {
@@ -143,5 +164,159 @@ describe('buildings', () => {
       postalCode: '123',
     })
     expect(response.status).toBe(422)
+  })
+})
+
+describe('a building that two people change', () => {
+  it('keeps the first change', async () => {
+    await signIn('aino')
+    const path = '/tenants/northside/buildings/n-1'
+    const first = await send('PUT', path, { ...UPDATE, name: 'First' })
+    const second = await send('PUT', path, { ...UPDATE, name: 'Second' })
+
+    expect([first.status, second.status]).toEqual([200, 409])
+    expect(await (await send('GET', path)).json()).toMatchObject({
+      name: 'First',
+      version: 2,
+    })
+  })
+})
+
+describe('inspections', () => {
+  const ALL = '/tenants/northside/inspections'
+
+  async function start(buildingId = 'n-4'): Promise<Inspection> {
+    return (await send('POST', ALL, { buildingId })).json()
+  }
+
+  /** Answers every item, and gives the version after that. */
+  async function answerAll({ id, answers, version }: Inspection) {
+    for (const [index, { itemId }] of answers.entries()) {
+      const failed = index === 0
+      const saved = await send('PUT', `${ALL}/${id}/answers/${itemId}`, {
+        ...ANSWER,
+        ...(failed && { result: 'fail', note: 'A hole' }),
+        version,
+        saveId: itemId,
+      })
+      version = (await saved.json()).version
+    }
+    return version
+  }
+
+  beforeEach(() => signIn('mikko'))
+
+  it('explain when each building was last inspected', async () => {
+    const { items }: InspectionPage = await (
+      await send('GET', `${ALL}?buildingId=n-1`)
+    ).json()
+    const building = await send('GET', '/tenants/northside/buildings/n-1')
+
+    expect(items).toHaveLength(1)
+    expect(items[0].submittedAt).toContain(
+      (await building.json()).lastInspectedOn,
+    )
+  })
+
+  it('have one draft for each person and building', async () => {
+    const mine = await start()
+    expect((await start()).id).toBe(mine.id)
+
+    await signIn('aino')
+    expect((await start()).id).not.toBe(mine.id)
+  })
+
+  it('can be read by others, but changed only by their inspector', async () => {
+    const { id } = await start()
+    await signIn('aino')
+
+    expect(await (await send('GET', `${ALL}/${id}`)).json()).toMatchObject({
+      editable: false,
+      inspectorName: 'Mikko Laine',
+    })
+    for (const [method, path, body] of [
+      ['PUT', 'answers/roof', ANSWER],
+      ['POST', 'photos', {}],
+      ['POST', 'submission', { version: 1 }],
+    ] as const) {
+      const response = await send(method, `${ALL}/${id}/${path}`, body)
+      expect(response.status).toBe(403)
+    }
+  })
+
+  it('refuse an old version, but accept the same save again', async () => {
+    const { id } = await start()
+    const path = `${ALL}/${id}/answers/roof`
+    const saved = await send('PUT', path, ANSWER)
+    const again = await send('PUT', path, ANSWER)
+    const old = await send('PUT', path, { ...ANSWER, saveId: 'b' })
+
+    expect(await saved.json()).toEqual({ version: 2 })
+    expect(await again.json()).toEqual({ version: 2 })
+    expect(old.status).toBe(409)
+  })
+
+  it('need every answer, and a note for each fault', async () => {
+    const draft = await start()
+    const submit = (version: number) =>
+      send('POST', `${ALL}/${draft.id}/submission`, { version })
+    expect((await submit(1)).status).toBe(422)
+
+    const version = await answerAll(draft)
+    const blank = await send('PUT', `${ALL}/${draft.id}/answers/roof`, {
+      ...ANSWER,
+      result: 'fail',
+      note: ' ',
+      version,
+    })
+    expect((await submit((await blank.json()).version)).status).toBe(422)
+  })
+
+  it('end with faults, a date and no more changes', async () => {
+    const draft = await start()
+    const faults = '/tenants/northside/buildings/n-4/faults'
+    const version = await answerAll(draft)
+    expect(await (await send('GET', faults)).json()).toEqual([])
+
+    const path = `${ALL}/${draft.id}`
+    await send('POST', `${path}/submission`, { version })
+
+    expect(await (await send('GET', faults)).json()).toMatchObject([
+      { note: 'A hole', inspectionId: draft.id },
+    ])
+    expect(
+      await (await send('GET', '/tenants/northside/buildings/n-4')).json(),
+    ).toMatchObject({
+      lastInspectedOn: new Date().toLocaleDateString('sv-SE'),
+      version: 1,
+    })
+    const late = await send('PUT', `${path}/answers/roof`, ANSWER)
+    expect(late.status).toBe(403)
+  })
+
+  it('keep photos inside their company, until an answer drops them', async () => {
+    const { id } = await start()
+    const added = await getResponse(
+      handlers,
+      new Request(`http://localhost/api${ALL}/${id}/photos`, {
+        method: 'POST',
+        body: new Uint8Array([0xff, 0xd8, 1]),
+      }),
+    )
+    if (!added) throw new Error('Nothing answers')
+    const photo = (await added.json()).id
+    const path = `${ALL}/${id}/answers/roof`
+    await send('PUT', path, { ...ANSWER, photoIds: [photo] })
+
+    await signIn('aino')
+    const status = async (tenant: string) =>
+      (await send('GET', `/tenants/${tenant}/photos/${photo}`)).status
+    expect([await status('northside'), await status('harbour')]).toEqual([
+      200, 404,
+    ])
+
+    await signIn('mikko')
+    await send('PUT', path, { ...ANSWER, version: 2, saveId: 'b' })
+    expect(await status('northside')).toBe(404)
   })
 })

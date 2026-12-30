@@ -120,3 +120,24 @@ test('a building of another company does not exist here', async ({ page }) => {
     page.getByRole('heading', { name: 'We cannot find this building' }),
   ).toBeVisible()
 })
+
+test('an admin does not overwrite the change of somebody else', async ({
+  page,
+}) => {
+  await signIn(page, 'Aino Virtanen', '/t/northside/buildings/n-1/edit')
+  await page.getByLabel('Name').fill('My name')
+  await page.evaluate(async () => {
+    const url = '/api/tenants/northside/buildings/n-1'
+    const building = await (await fetch(url)).json()
+    await fetch(url, {
+      method: 'PUT',
+      body: JSON.stringify({ ...building, name: 'Their name' }),
+    })
+  })
+  await page.getByRole('button', { name: 'Save building' }).click()
+
+  await expect(alert(page, 'Somebody else changed it')).toBeVisible()
+  await expect(page.getByLabel('Name')).toHaveValue('My name')
+  await page.reload()
+  await expect(page.getByLabel('Name')).toHaveValue('Their name')
+})

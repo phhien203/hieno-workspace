@@ -53,7 +53,7 @@ import { BuildingsApi } from './buildings-api'
       <hn-loading-spinner />
     }
   `,
-  styleUrl: './building-page.css',
+  styleUrl: './form-page.css',
 })
 export class EditBuilding {
   private readonly api = inject(BuildingsApi)
@@ -65,5 +65,10 @@ export class EditBuilding {
   protected readonly result = this.api.one(() => this.buildingId())
 
   protected readonly save = (building: BuildingInput) =>
-    this.editor.leave(this.api.update(this.buildingId(), building))
+    this.editor.leave(
+      this.api.update(this.buildingId(), {
+        ...building,
+        version: this.result.value()?.version ?? 0,
+      }),
+    )
 }
