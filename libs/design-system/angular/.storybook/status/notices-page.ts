@@ -3,8 +3,8 @@ import {
   Component,
   ViewEncapsulation,
 } from '@angular/core'
-import license from '../../../../LICENSE?raw'
-import notices from '../../../../THIRD_PARTY_NOTICES.md?raw'
+import license from '../../../../../LICENSE?raw'
+import notices from '../../../../../THIRD_PARTY_NOTICES.md?raw'
 
 /** Shows the license files of the repository, so that the built Storybook includes them. */
 @Component({

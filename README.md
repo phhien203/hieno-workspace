@@ -60,7 +60,7 @@ npx vercel@latest --prod   # production
 
 ### React
 
-The Storybook of React is at **https://hieno-react-design-system.vercel.app**, from the Vercel project `hieno-react-design-system`. Its root directory is `libs/react`, so it uses `libs/react/vercel.json`. The project is connected to this repository in the same way as the project of Angular.
+The Storybook of React is at **https://hieno-react-design-system.vercel.app**, from the Vercel project `hieno-react-design-system`. Its root directory is `libs/design-system/react`, so it uses `libs/design-system/react/vercel.json`. The project is connected to this repository in the same way as the project of Angular.
 
 To deploy it by hand, use a checkout that is not linked to the project of Angular, such as a Git worktree, and run these from the repository root:
 
@@ -103,12 +103,12 @@ Use Node.js 24 and pnpm, then run `pnpm install`.
 
 ### Test a component
 
-Every component has these checks. `libs/angular/button` is the example to follow, `libs/angular/input` for form controls, and `libs/angular/number-input` for an input with buttons.
+Every component has these checks. `libs/design-system/angular/button` is the example to follow, `libs/design-system/angular/input` for form controls, and `libs/design-system/angular/number-input` for an input with buttons.
 
 - **Unit tests**, in `<name>.spec.ts`, cover inputs, outputs, state and the attributes that `@hieno/styles` depends on.
 - **Stories** cover every variant, size and state. Show hover, focus and active with `globals: { pseudo: { hover: true } }`, not with `parameters`, which would change every other story too. `pnpm test-storybook` runs each story with its `play` function and axe. A violation of the WCAG 2.2 AA or best-practice rules fails.
-- **Visual baselines**, in `libs/angular/e2e/baselines`, exist for every story. After an intended change, push it and run `gh workflow run update-visual.yml --ref <branch>`, or start **Update visual baselines** on the Actions page. It commits the new images to that branch and starts CI. Pull the commit and look at the images. Fonts can render differently on your computer, so `pnpm test-visual` may report differences there that CI does not, and images from `pnpm update-visual` may not match CI. When CI fails, its `visual-report-angular` or `visual-report-react` artifact shows the differences.
-- **Browser tests**, in `libs/angular/e2e/<name>.e2e.ts`, or in one file for similar components, cover what a story cannot do: a real pointer, forced colours and reduced motion. `pnpm test-visual` runs them too.
+- **Visual baselines**, in `libs/design-system/angular/e2e/baselines`, exist for every story. After an intended change, push it and run `gh workflow run update-visual.yml --ref <branch>`, or start **Update visual baselines** on the Actions page. It commits the new images to that branch and starts CI. Pull the commit and look at the images. Fonts can render differently on your computer, so `pnpm test-visual` may report differences there that CI does not, and images from `pnpm update-visual` may not match CI. When CI fails, its `visual-report-angular` or `visual-report-react` artifact shows the differences.
+- **Browser tests**, in `libs/design-system/angular/e2e/<name>.e2e.ts`, or in one file for similar components, cover what a story cannot do: a real pointer, forced colours and reduced motion. `pnpm test-visual` runs them too.
 
 Write the template of a story in full, without `${}`. Storybook derives the example code from it and shows a warning sign when it cannot. An example that needs a class, such as a form, is a component in `<name>/examples`; the story shows its file as the example code, with `example()` from `.storybook/example.ts`. The `@import` tag of a component sets the import in that code.
 
@@ -141,29 +141,29 @@ play: async ({ canvasElement }) => {
 
 ### React components
 
-`libs/react/button` is the example to follow, `libs/react/input` for form controls, and `libs/react/dialog` for a component with parts. [ADR 0018](docs/adr/0018-a-react-package-on-base-ui.md) has the conventions.
+`libs/design-system/react/button` is the example to follow, `libs/design-system/react/input` for form controls, and `libs/design-system/react/dialog` for a component with parts. [ADR 0018](docs/adr/0018-a-react-package-on-base-ui.md) has the conventions.
 
 - A story has the same title and name as the one of Angular. Only `SignalForms` is `NativeForm` in React, and `ReactiveForms` is `ReactHookForm`.
-- `pnpm test-visual` compares each story with the **baseline of Angular**, and also runs the browser tests of `libs/angular/e2e` against the Storybook of React. After an intended change to the CSS, update the baselines of Angular.
+- `pnpm test-visual` compares each story with the **baseline of Angular**, and also runs the browser tests of `libs/design-system/angular/e2e` against the Storybook of React. After an intended change to the CSS, update the baselines of Angular.
 - Your computer can draw fonts differently. To compare on it, make baselines of Angular in another directory, and set `HN_BASELINES` to it.
-- `libs/react/shared/server.spec.tsx` renders every story on the server and hydrates it.
+- `libs/design-system/react/shared/server.spec.tsx` renders every story on the server and hydrates it.
 - Inside the package, import other components with a relative path. Stories and examples use `@hieno/react/...`, because the documentation shows them.
 
 ### How packages find each other
 
-Packages in `libs/*` and `apps/*` import each other through pnpm links, not through `paths` in `tsconfig.base.json`:
+Packages in `libs` and `apps` import each other through pnpm links, not through `paths` in `tsconfig.base.json`:
 
 - Declare every `@hieno/*` import in the importing package's `package.json` with `workspace:^`. `@hieno/angular` lists `@hieno/styles` and `@hieno/tokens` as development dependencies, because their CSS is compiled into its components.
 - `@hieno/tokens` and `@hieno/styles` point `exports` to their built output.
-- `@hieno/angular` points `exports` to its TypeScript entry points, which `@angular/build:library` compiles. `publishConfig.directory` makes pnpm link other packages to `libs/angular/dist`, so they use the built package.
-- `@hieno/react` points `exports` to its TypeScript entry points too, and `libs/react/build.mjs` builds them to `dist`. `@hieno/styles` and `@hieno/tokens` are normal dependencies, because the components import the CSS.
-- To add a component, create `libs/styles/src/<name>.css` and `libs/angular/<name>/index.ts`, and add each to `exports` in its package's `package.json`.
+- `@hieno/angular` points `exports` to its TypeScript entry points, which `@angular/build:library` compiles. `publishConfig.directory` makes pnpm link other packages to `libs/design-system/angular/dist`, so they use the built package.
+- `@hieno/react` points `exports` to its TypeScript entry points too, and `libs/design-system/react/build.mjs` builds them to `dist`. `@hieno/styles` and `@hieno/tokens` are normal dependencies, because the components import the CSS.
+- To add a component, create `libs/design-system/styles/src/<name>.css` and `libs/design-system/angular/<name>/index.ts`, and add each to `exports` in its package's `package.json`.
 - Do not use backticks in the CSS of `@hieno/styles`, not even in comments. The story tests put the CSS in a template literal without escaping it, and then fail with a syntax error.
-- To add a token, edit `libs/tokens/src/tokens.json`. Components use Role Tokens only. Add each new colour role to the pairs in `libs/tokens/contrast.spec.js`.
-- When work on a component starts or ends, update `libs/angular/.storybook/status/components.ts`.
+- To add a token, edit `libs/design-system/tokens/src/tokens.json`. Components use Role Tokens only. Add each new colour role to the pairs in `libs/design-system/tokens/contrast.spec.js`.
+- When work on a component starts or ends, update `libs/design-system/angular/.storybook/status/components.ts`.
 - Nx generators add `paths` to `tsconfig.base.json`. Remove them after generating a library.
 - Do not enable `composite` in `tsconfig.base.json`. Angular does not support TypeScript project references, and Nx would then block its Angular generators.
 
 ## License
 
-Hieno has the [MIT license](LICENSE). [Third-party notices](THIRD_PARTY_NOTICES.md) cover HDS, Spartan, Lucide, Feather and Inter, and [those of the React package](libs/react/THIRD_PARTY_NOTICES.md) cover Base UI. Each built Storybook shows its files.
+Hieno has the [MIT license](LICENSE). [Third-party notices](THIRD_PARTY_NOTICES.md) cover HDS, Spartan, Lucide, Feather and Inter, and [those of the React package](libs/design-system/react/THIRD_PARTY_NOTICES.md) cover Base UI. Each built Storybook shows its files.

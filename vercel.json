@@ -3,5 +3,5 @@
   "framework": null,
   "installCommand": "pnpm install --frozen-lockfile",
   "buildCommand": "pnpm nx build-storybook @hieno/angular",
-  "outputDirectory": "libs/angular/dist-storybook"
+  "outputDirectory": "libs/design-system/angular/dist-storybook"
 }

@@ -1,5 +1,5 @@
 import hooks from 'eslint-plugin-react-hooks'
-import base from '../../eslint.config.mjs'
+import base from '../../../eslint.config.mjs'
 
 const BOUNDARIES = '@nx/enforce-module-boundaries'
 const [severity, options] = base.find((config) => config.rules?.[BOUNDARIES])

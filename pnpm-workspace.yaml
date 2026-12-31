@@ -1,5 +1,5 @@
 packages:
-  - 'libs/*'
+  - 'libs/design-system/*'
   - 'libs/property/*/*'
   - 'apps/*'
 autoInstallPeers: true

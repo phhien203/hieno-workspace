@@ -13,7 +13,7 @@ We do not take the appearance of shadcn/ui, because it is made of Tailwind class
 
 - Parts have the names of the classes in `@hieno/styles`, such as `HnDialogHeading` for `.hn-dialog-heading`. The names and values of variants are the same in both packages.
 - The visual tests of `@hieno/react` have no baselines of their own. They compare each story with the baseline of the Angular story with the same id. A change to the CSS therefore changes both packages, or fails.
-- The browser tests in `libs/angular/e2e` also run against the Storybook of React. They may only use classes, roles and attributes, not anything of Angular.
+- The browser tests in `libs/design-system/angular/e2e` also run against the Storybook of React. They may only use classes, roles and attributes, not anything of Angular.
 - `overlay.css` in `@hieno/styles` places panels on top of the page. In Angular, the CDK does that.
 - Base UI stays out of the exported names, as Brain does ([ADR 0005](0005-keep-brain-out-of-the-public-api.md)). Its props are part of ours where a part only adds a class, so a change of the library is a breaking change.
 - Components import their CSS. An app needs a bundler that handles CSS from packages, as Vite and Next.js do.

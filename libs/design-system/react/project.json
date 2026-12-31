@@ -1,8 +1,8 @@
 {
   "name": "@hieno/react",
-  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
-  "sourceRoot": "libs/react",
+  "sourceRoot": "libs/design-system/react",
   "tags": ["scope:design-system"],
   "targets": {
     "build": {
@@ -61,7 +61,7 @@
       "inputs": [
         "default",
         "^production",
-        "{workspaceRoot}/libs/angular/e2e/baselines/**/*",
+        "{workspaceRoot}/libs/design-system/angular/e2e/baselines/**/*",
         "{workspaceRoot}/LICENSE",
         "{workspaceRoot}/THIRD_PARTY_NOTICES.md"
       ],

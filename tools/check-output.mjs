@@ -7,17 +7,20 @@ import { basename, dirname, join, relative, resolve } from 'node:path'
 
 const root = resolve(import.meta.dirname, '..')
 const PACKAGES = [
-  'libs/tokens/dist',
-  'libs/styles/dist',
-  'libs/angular/dist',
-  'libs/react/dist',
+  'libs/design-system/tokens/dist',
+  'libs/design-system/styles/dist',
+  'libs/design-system/angular/dist',
+  'libs/design-system/react/dist',
 ]
 const NOTICES = {
-  'libs/angular/dist-storybook': ['LICENSE', 'THIRD_PARTY_NOTICES.md'],
-  'libs/react/dist-storybook': [
+  'libs/design-system/angular/dist-storybook': [
     'LICENSE',
     'THIRD_PARTY_NOTICES.md',
-    'libs/react/THIRD_PARTY_NOTICES.md',
+  ],
+  'libs/design-system/react/dist-storybook': [
+    'LICENSE',
+    'THIRD_PARTY_NOTICES.md',
+    'libs/design-system/react/THIRD_PARTY_NOTICES.md',
   ],
 }
 const OUTPUTS = [...PACKAGES, ...Object.keys(NOTICES), 'apps/ssr/dist']
@@ -100,8 +103,8 @@ function exportedNames(declarations) {
 }
 
 // In @hieno/react, only the entry points are public.
-const angular = join(root, 'libs/angular/dist/types')
-const react = join(root, 'libs/react/dist')
+const angular = join(root, 'libs/design-system/angular/dist/types')
+const react = join(root, 'libs/design-system/react/dist')
 const declarationFiles = [
   ...(existsSync(angular) ? filesIn(angular) : []).filter((file) =>
     file.endsWith('.d.ts'),

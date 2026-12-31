@@ -80,5 +80,5 @@ jobs:
         if: failure()
         with:
           name: visual-report-${{ matrix.package }}
-          path: libs/${{ matrix.package }}/test-output
+          path: libs/design-system/${{ matrix.package }}/test-output
           if-no-files-found: ignore

@@ -1,6 +1,6 @@
 # Third-party notices of the React package
 
-These notices are for `@hieno/react` only. The [notices of the repository](../../THIRD_PARTY_NOTICES.md) also apply to it, except those for Spartan.
+These notices are for `@hieno/react` only. The [notices of the repository](../../../THIRD_PARTY_NOTICES.md) also apply to it, except those for Spartan.
 
 ## Base UI
 
