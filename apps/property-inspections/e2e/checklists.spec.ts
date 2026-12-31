@@ -394,6 +394,8 @@ test('a new checklist does not pull people back to the page they left', async ({
 }) => {
   await signIn(page, 'Aino Virtanen', '/t/northside/checklists')
   await page.getByRole('link', { name: 'Buildings' }).click()
+  // Going back only works to a page that has opened.
+  await expect(page.getByRole('heading', { name: 'Buildings' })).toBeVisible()
   await page.getByRole('link', { name: 'Checklists' }).click()
   await page.getByRole('button', { name: 'New checklist' }).click()
   const dialog = page.getByRole('dialog', { name: 'New checklist' })
