@@ -15,6 +15,7 @@ const settings = readSettings(
     ISSUER_URL: z.url(),
     CLIENT_ID: z.string().min(1),
     CLIENT_SECRET: z.string().min(1),
+    APP_FOLDER: z.string().optional(),
     SESSION_KEY: z
       .base64()
       .transform((text) => Buffer.from(text, 'base64'))
@@ -44,6 +45,7 @@ runServer(
       clientSecret: settings.CLIENT_SECRET,
       callback: new URL('/auth/callback', publicUrl),
     }),
+    appFolder: settings.APP_FOLDER,
     logger,
   }),
   { host: settings.HOST, port: settings.PORT },

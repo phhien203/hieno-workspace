@@ -1,0 +1,14 @@
+# Nothing gets into an image by accident.
+*
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!apps/property-api/package.json
+!apps/property-api/src
+!apps/property-bff/package.json
+!apps/property-bff/src
+!apps/property-inspections/dist-bff/browser
+!libs/property/*/package.json
+!libs/property/*/src
+**/*.spec.ts
+**/*.database.ts

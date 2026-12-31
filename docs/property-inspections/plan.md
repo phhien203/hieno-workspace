@@ -164,10 +164,10 @@ Not planned: microservices, a database for each company, a mobile app and AI fea
 
 ## Known gaps
 
-- The real backend runs only on a developer's computer. The public demo stays on the mock. Hosting needs its own secrets, HTTPS for Keycloak, and an address for each service.
+- The hosted database has no backups yet.
 - With the real backend, checklists, inspections and branding are hidden. The API gives only the permissions for what it can do.
 - The BFF shares a refresh between requests in one process. Two processes could both refresh, which works as long as Keycloak allows a refresh token more than once, as it does now.
-- There is no limit on the number of requests yet. Keycloak does slow down people who guess passwords.
+- The limit on the number of requests is in Traefik, for all people together or for each address, depending on what the server lets Traefik see. Keycloak slows down people who guess passwords.
 
 - People cannot archive or delete a checklist, or see older versions of one.
 - With the keyboard, questions move with buttons, not in the outline itself.
@@ -184,6 +184,13 @@ Not planned: microservices, a database for each company, a mobile app and AI fea
 The app is the Vercel project `property-inspections`, with `apps/property-inspections` as its root. The Storybook is another project, which uses the `vercel.json` in the root of the repository. The mock backend runs in the browser, so the host only serves files.
 
 The routes in `apps/property-inspections/vercel.json` are written out on purpose. With `rewrites`, Vercel adds a rule that answers every unknown path with `index.html`. A script that is gone after a new version would then be HTML, and the browser would keep it.
+
+## The hosted real backend
+
+It is at https://property.hien.page, with Keycloak at https://auth.hien.page, on a server with k3s. The manifests and the passwords are in the private repository `hp-gitops`, in `overlays/property/prod`. Accounts are for people we invite.
+
+- The BFF serves the built app, so both have one origin. `build-bff` makes that build.
+- A tag such as `property-v0.1.1` makes the images, and Argo CD starts them. A push to `main` does not.
 
 ## Run it with the real backend
 

@@ -53,6 +53,17 @@
                   "output": "/"
                 }
               ]
+            },
+            "hosted": {
+              "outputPath": "dist-bff",
+              "optimization": {
+                "scripts": true,
+                "styles": {
+                  "minify": true,
+                  "inlineCritical": false
+                },
+                "fonts": false
+              }
             }
           }
         },

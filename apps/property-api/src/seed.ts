@@ -71,8 +71,19 @@ const { OWNER_DATABASE_URL } = readSettings(
 )
 const database = connect(OWNER_DATABASE_URL)
 
-/** Puts the demo data back. It removes everything else. */
+/**
+ * Puts the demo data back. It removes everything else, unless we ask it to leave a database with
+ * companies alone.
+ */
 await database.transaction().execute(async (transaction) => {
+  if (process.argv.includes('--only-when-empty')) {
+    const any = await transaction
+      .selectFrom('tenants')
+      .select('id')
+      .limit(1)
+      .executeTakeFirst()
+    if (any) return
+  }
   await transaction.deleteFrom('tenants').execute()
   for (const { slug, name, colors, roles, buildings } of COMPANIES) {
     const { id } = await transaction

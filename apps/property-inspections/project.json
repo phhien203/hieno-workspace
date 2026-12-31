@@ -63,6 +63,13 @@
       "options": {
         "cwd": "{projectRoot}"
       }
+    },
+    "build-bff": {
+      "command": "ng build --configuration bff,hosted",
+      "dependsOn": ["^build"],
+      "options": {
+        "cwd": "{projectRoot}"
+      }
     }
   },
   "implicitDependencies": ["@property/api", "@property/bff"]

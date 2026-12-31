@@ -7,6 +7,7 @@ import {
 } from '@property/http-server'
 import express, { type Express, type RequestHandler } from 'express'
 import { Access } from './access.ts'
+import { appFiles, safePages } from './app-files.ts'
 import { apiProxy } from './api-proxy.ts'
 import { authRoutes } from './auth-routes.ts'
 import { sessionCookie } from './cookies.ts'
@@ -20,6 +21,8 @@ export interface AppParts {
   readonly storage: Storage
   readonly key: Buffer
   readonly keycloak: Keycloak
+  /** The built app. On a developer's computer, `ng serve` has it. */
+  readonly appFolder?: string | undefined
   readonly logger: Logger
 }
 
@@ -31,6 +34,7 @@ export function createApp(parts: AppParts): Express {
   const app = express()
   app.disable('x-powered-by')
   app.use(identifyRequests(logger))
+  app.use(safePages)
   app.get('/health', (_request, response) => void response.json({}))
 
   app.use('/auth', authRoutes({ publicUrl, key, keycloak, sessions }))
@@ -50,6 +54,8 @@ export function createApp(parts: AppParts): Express {
   app.get('/api/session', forward())
   app.all('/api/tenants/*path', forward())
 
+  app.use(['/api', '/auth'], noSuchRoute)
+  if (parts.appFolder) app.use(appFiles(parts.appFolder))
   app.use(noSuchRoute)
   app.use(handleErrors)
   return app

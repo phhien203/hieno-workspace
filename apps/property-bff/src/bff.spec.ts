@@ -1,5 +1,8 @@
+import { mkdtempSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
 import { createLogger } from '@property/http-server'
 import { SignJWT, exportJWK, generateKeyPair } from 'jose'
 import { afterAll, beforeAll, beforeEach, expect, it } from 'vitest'
@@ -103,6 +106,9 @@ const storage: Storage = {
   replace: async (key, value) => stored.has(key) && !!stored.set(key, value),
   remove: async (key) => void stored.delete(key),
 }
+const appFolder = mkdtempSync(path.join(tmpdir(), 'app-'))
+writeFileSync(path.join(appFolder, 'index.html'), 'the app')
+writeFileSync(path.join(appFolder, 'main-ABCD1234.js'), 'script')
 const PUBLIC = new URL('https://app.test')
 let base: string
 let bff: ReturnType<ReturnType<typeof createApp>['listen']>
@@ -122,6 +128,7 @@ beforeAll(async () => {
       clientSecret: 'secret',
       callback: new URL('/auth/callback', PUBLIC),
     }),
+    appFolder,
     logger: createLogger('test', 'silent'),
   }).listen(0)
   base = `http://localhost:${portOf(bff)}`
@@ -332,4 +339,17 @@ it('refuses changes from other sites, and paths outside the API', async () => {
     ).end(),
   )
   expect(status).toBe(404)
+})
+
+it('serves the app, but never instead of an answer or a file', async () => {
+  const page = await get('/t/north/buildings?a=1')
+  expect(await page.text()).toBe('the app')
+  expect(page.headers.get('cache-control')).toBe('no-cache')
+  expect(page.headers.get('content-security-policy')).toContain("'self'")
+
+  const script = await get('/main-ABCD1234.js')
+  expect(script.headers.get('cache-control')).toContain('immutable')
+  for (const path of ['/main-GONE1234.js', '/api/other', '/auth/other']) {
+    expect((await get(path)).status).toBe(404)
+  }
 })

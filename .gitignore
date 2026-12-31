@@ -2,6 +2,7 @@
 
 # compiled output
 dist
+dist-bff
 dist-storybook
 test-output
 tmp

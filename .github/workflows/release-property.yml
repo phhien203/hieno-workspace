@@ -1,0 +1,44 @@
+name: Release the property platform
+
+# A tag such as property-v0.1.0 makes images with the tag v0.1.0. Argo CD Image Updater finds them
+# and starts them on the server.
+on:
+  push:
+    tags: ['property-v[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+env:
+  NX_DAEMON: 'false'
+
+jobs:
+  images:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm nx run-many -t test -p @property/api,@property/bff,@property/http-server
+      - run: pnpm nx run @property/inspections:build-bff
+      - name: Build and push
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          for app in api bff; do
+            image="ghcr.io/phhien203/property-$app:${GITHUB_REF_NAME#property-}"
+            docker build --file "apps/property-$app/Dockerfile" --tag "$image" \
+              --label "org.opencontainers.image.revision=$GITHUB_SHA" .
+            docker push "$image"
+          done
