@@ -126,6 +126,8 @@ export function HnHoverCardContent({
   return (
     <PreviewCard.Portal>
       <PreviewCard.Positioner
+        // The library that places the panel reads the direction here.
+        dir={dir}
         className="hn-overlay-anchored"
         align="start"
         sideOffset={8}

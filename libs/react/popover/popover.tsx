@@ -101,6 +101,8 @@ export function HnPopoverContent({
   return (
     <Popover.Portal>
       <Popover.Positioner
+        // The library that places the panel reads the direction here.
+        dir={dir}
         className="hn-overlay-anchored"
         align="start"
         sideOffset={8}

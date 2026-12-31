@@ -53,6 +53,8 @@ export function HnMenuContent({ className, ...props }: HnMenuContentProps) {
   return (
     <Menu.Portal>
       <Menu.Positioner
+        // The library that places the panel reads the direction here.
+        dir={dir}
         className="hn-overlay-anchored"
         align="start"
         alignOffset={offset}
