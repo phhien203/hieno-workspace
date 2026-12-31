@@ -28,10 +28,11 @@ result.value();
     </h2>
     @if (faults().length > 0) {
     <ol>
-      @for (fault of faults(); track fault.itemId) {
+      @for (fault of faults(); track fault.item.id) {
       <li>
         <div class="note">{{ fault.note }}</div>
-        <div class="question">Expected: {{ fault.question }}</div>
+        <property-severity-label [severity]="fault.item.severity" />
+        <div class="question">{{ fault.text }}</div>
       </li>
       }
     </ol>

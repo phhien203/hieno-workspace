@@ -1,6 +1,6 @@
 # Property Inspections plan
 
-Status: Milestones 1 to 3 are built, so the MVP is complete. The owner decided not to publish it yet.
+Status: the MVP (Milestones 1 to 3) and the checklist builder are built. The owner decided not to publish the demo yet.
 
 This file records what we discussed and decided, so work can go on in a later session. Update it when a decision changes or a milestone ends. The reasons behind the tenancy design are in [ADR 0017](../adr/0017-one-component-tree-for-each-company.md).
 
@@ -16,16 +16,21 @@ A multi-tenant SaaS platform that shows the owner's experience, built with the H
 
 ## Words
 
-| Word       | Meaning                                                                                      |
-| ---------- | -------------------------------------------------------------------------------------------- |
-| Company    | A maintenance company, which is the tenant. The code says `tenant`, and the screen "company" |
-| Membership | One person in one company, with a role and permissions                                       |
-| Role       | A name to show, such as Admin. Code never checks it                                          |
-| Permission | What code checks, such as `building.create`                                                  |
-| Building   | What a company looks after                                                                   |
-| Inspection | One visit to a building with a checklist. A draft until somebody submits it                  |
-| Fault      | A failed item of a submitted inspection                                                      |
-| Brand      | The logo and colours of a company, on top of the design system                               |
+| Word       | Meaning                                                                                                                                    |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Company    | A maintenance company, which is the tenant. The code says `tenant`, and the screen "company"                                               |
+| Membership | One person in one company, with a role and permissions                                                                                     |
+| Role       | A name to show, such as Admin. Code never checks it                                                                                        |
+| Permission | What code checks, such as `building.create`                                                                                                |
+| Building   | What a company looks after                                                                                                                 |
+| Checklist  | The questions for an inspection, in sections. It has a draft, and versions once it is published                                            |
+| Version    | A published checklist with a number. An inspection keeps the one that it started with                                                      |
+| Question   | One thing to look at, with a type of answer. The code says `item`                                                                          |
+| Follow-up  | A question that is asked only after some answers to an earlier one                                                                         |
+| Inspection | One visit to a building with a checklist. A draft until somebody submits it                                                                |
+| Fault      | An answer that shows something wrong in a submitted inspection: a failed check, an answer marked as a fault, or a number outside its range |
+| Severity   | How soon somebody has to repair a fault: minor, serious or urgent. Each question has one                                                   |
+| Brand      | The logo and colours of a company, on top of the design system                                                                             |
 
 ## Decisions
 
@@ -50,19 +55,22 @@ A sidebar as high as the window, with the company and its switcher at the top, t
 
 ### Projects
 
-| Project                          | Tag                | Contents                                                    |
-| -------------------------------- | ------------------ | ----------------------------------------------------------- |
-| `apps/property-inspections`      | `type:app`         | Routes, sign-in and error pages, browser tests              |
-| `libs/property/shell`            | `type:feature`     | The layout                                                  |
-| `libs/property/buildings`        | `type:feature`     | The pages about buildings                                   |
-| `libs/property/inspection-pages` | `type:feature`     | The list of inspections, the checklist and the summary      |
-| `libs/property/tenancy`          | `type:data-access` | Session, current company, guards, brand, page title         |
-| `libs/property/branding`         | `type:feature`     | The branding settings                                       |
-| `libs/property/brand-colors`     | `type:util`        | The steps of a brand colour, and whether people can read it |
-| `libs/property/mock-api`         | `type:mock`        | The mock backend, with its data                             |
-| `libs/property/api-contract`     | `type:contract`    | OpenAPI and its types                                       |
+| Project                          | Tag                | Contents                                                                     |
+| -------------------------------- | ------------------ | ---------------------------------------------------------------------------- |
+| `apps/property-inspections`      | `type:app`         | Routes, sign-in and error pages, browser tests                               |
+| `libs/property/shell`            | `type:feature`     | The layout                                                                   |
+| `libs/property/buildings`        | `type:feature`     | The pages about buildings                                                    |
+| `libs/property/inspection-pages` | `type:feature`     | The list of inspections, the checklist and the summary                       |
+| `libs/property/tenancy`          | `type:data-access` | Session, current company, guards, brand, page title                          |
+| `libs/property/branding`         | `type:feature`     | The branding settings                                                        |
+| `libs/property/brand-colors`     | `type:util`        | The steps of a brand colour, and whether people can read it                  |
+| `libs/property/checklists`       | `type:feature`     | The checklist builder                                                        |
+| `libs/property/checklist-form`   | `type:ui`          | The questions as inspectors see them, for inspections and for trying a draft |
+| `libs/property/checklist-rules`  | `type:util`        | What to ask, what is a fault, and what is wrong with a checklist             |
+| `libs/property/mock-api`         | `type:mock`        | The mock backend, with its data                                              |
+| `libs/property/api-contract`     | `type:contract`    | OpenAPI and its types                                                        |
 
-ESLint enforces the direction: app → feature → data-access → contract. Features and the mock backend can also use `type:util`, which knows nothing. Features do not know each other. Only the app knows the mock backend. The design system knows none of these.
+ESLint enforces the direction: app → feature → data-access → contract. Features can also use `type:ui`, and features and the mock backend `type:util`. `type:util` knows only the contract. Features do not know each other. Only the app knows the mock backend. The design system knows none of these.
 
 The libraries have no build of their own. The app compiles their source.
 
@@ -73,12 +81,27 @@ The app uses the Angular CLI from its own folder, like `apps/ssr`, because pnpm 
 - Admins and inspectors can both inspect. Only the person who started a draft changes it. Others with permission read it.
 - A person has one draft for each building. "Start inspection" opens it again.
 - An inspection keeps its own copy of the questions, so a later checklist does not change old answers.
-- A failed item needs a note. It becomes a fault when the inspection is submitted, and nobody can change the inspection after that.
+- A fault needs a note. It becomes a fault when the inspection is submitted, and nobody can change the inspection after that.
 - Answers save by themselves, one request at a time. Each save sends the version that it read, and the backend refuses an old one with `409`. A second try has the same `saveId`, so a save that arrived without its answer coming back is not a conflict.
 - After a lost connection the app tries again by itself. Leaving the page saves first, and asks when that fails. Sign-out is a page for this reason: the page before it can save while the session still exists.
 - Building edits use the same versions.
 - The browser makes photos smaller, which also removes the place where they were taken. For now they are in the session storage, with room for only a few. Real uploads come with the backend.
 - The building page shows inspections and faults through its own API calls, because features do not know each other.
+
+### Checklists
+
+The owner wanted to show experience with large questionnaires, without a copy of earlier work. We looked only at what such a builder has to do. The model, screens and words are our own, and come from inspecting buildings.
+
+- A question has one of five types: pass or fail, one answer, several answers, number and text. A fault is a failed check, an answer that is marked as one, or a number outside its range. Each question says how urgent its faults are.
+- A follow-up is a rule on the question: ask it only when an earlier question has one of these answers. Rules point back only, so they cannot go in a circle. Moving or removing questions can break a rule. The builder shows that at once, and it stops the publication.
+- A section can be for some types of building. The builder also finds rules that some buildings could never meet.
+- The answers to questions that are no longer asked stay in the draft, so a wrong click loses nothing. They do not count, and go away when the inspection is submitted.
+- An answer is a list of texts for every type of question. This keeps the contract and the autosave the same for all.
+- The builder changes a draft, with undo and redo. Publishing makes a new version and shows what is different. An inspection keeps the version that it started with.
+- Only people who manage checklists can read drafts. Inspectors choose from the published ones that ask something in their building, so nobody can submit an empty inspection.
+- "Try it" uses the same form as an inspection.
+- The backend, the builder and the form use the same rules, from `libs/property/checklist-rules`.
+- Left out on purpose: questions inside answers, a second set of answers for a reviewer, a library of shared answers, and mapping between checklists.
 
 ### Report and demo
 
@@ -127,7 +150,7 @@ The app uses the Angular CLI from its own folder, like `apps/ssr`, because pnpm 
 
 ### After the MVP
 
-1. Checklist builder, which is the strongest feature to show
+1. Checklist builder — built
 2. Repair jobs
 3. BFF, Keycloak (OIDC), plain Node.js and PostgreSQL with row-level security, starting with buildings, and tests that try to cross companies on every endpoint
 4. React owner portal, with single sign-on between it and the Angular app. It can use `@hieno/tokens` and `@hieno/styles`, but not the Angular components
@@ -139,6 +162,8 @@ Not planned: microservices, a database for each company, a mobile app and AI fea
 
 ## Known gaps
 
+- People cannot archive or delete a checklist, or see older versions of one.
+- With the keyboard, questions move with buttons, not in the outline itself.
 - Inspections do not work offline. Closing the tab without a connection loses answers that are not saved, after a warning from the browser.
 - After a conflict, people load the latest version and enter their last change again.
 - A photo that is uploaded, but never saved in an answer, stays in the storage. The backend has to clean these up.

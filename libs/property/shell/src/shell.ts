@@ -12,6 +12,7 @@ import {
   lucideChevronsLeft,
   lucideChevronsRight,
   lucideClipboardCheck,
+  lucideListChecks,
   lucideLogOut,
   lucidePalette,
 } from '@ng-icons/lucide'
@@ -32,6 +33,12 @@ const ROLE_NAMES = { admin: 'Admin', inspector: 'Inspector' }
 const PAGES: readonly Page[] = [
   { path: 'buildings', name: 'Buildings', icon: 'lucideBuilding2' },
   { path: 'inspections', name: 'Inspections', icon: 'lucideClipboardCheck' },
+  {
+    path: 'checklists',
+    name: 'Checklists',
+    icon: 'lucideListChecks',
+    permission: 'checklist.manage',
+  },
   {
     path: 'branding',
     name: 'Branding',
@@ -64,6 +71,7 @@ const PAGES: readonly Page[] = [
       lucideChevronsLeft,
       lucideChevronsRight,
       lucideClipboardCheck,
+      lucideListChecks,
       lucideLogOut,
       lucidePalette,
     }),

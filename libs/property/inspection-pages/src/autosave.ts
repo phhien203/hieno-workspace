@@ -1,13 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http'
 import { type Signal, computed, signal } from '@angular/core'
-
-/** An answer while people change it. */
-export interface AnswerDraft {
-  readonly itemId: string
-  readonly result: '' | 'pass' | 'fail' | 'not-applicable'
-  readonly note: string
-  readonly photoIds: readonly string[]
-}
+import type { AnswerDraft } from '@property/checklist-form'
 
 export interface Save {
   readonly answer: AnswerDraft
@@ -154,9 +147,13 @@ export class Autosave {
 
 function isSame(a: AnswerDraft, b: AnswerDraft): boolean {
   return (
-    a.result === b.result &&
+    a.value === b.value &&
+    isSameList(a.picks, b.picks) &&
     a.note === b.note &&
-    a.photoIds.length === b.photoIds.length &&
-    a.photoIds.every((id, index) => id === b.photoIds[index])
+    isSameList(a.photoIds, b.photoIds)
   )
+}
+
+function isSameList(a: readonly string[], b: readonly string[]): boolean {
+  return a.length === b.length && a.every((each, index) => each === b[index])
 }

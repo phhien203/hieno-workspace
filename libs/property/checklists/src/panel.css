@@ -1,0 +1,51 @@
+:host {
+  display: grid;
+  gap: var(--hn-spacing-m);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+fieldset {
+  min-inline-size: 0;
+}
+
+.actions,
+.range {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--hn-spacing-xs);
+}
+
+.range hn-field {
+  flex: 1 1 7rem;
+  min-inline-size: 0;
+}
+
+.option {
+  align-items: end;
+  display: grid;
+  gap: var(--hn-spacing-2-xs) var(--hn-spacing-xs);
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.option .is-fault {
+  grid-column: 1 / -1;
+}
+
+ul {
+  display: grid;
+  gap: var(--hn-spacing-s);
+  list-style: none;
+  margin: 0 0 var(--hn-spacing-s);
+  padding: 0;
+}
+
+.group {
+  display: grid;
+  gap: var(--hn-spacing-s);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.hint {
+  color: var(--hn-color-text-muted);
+  margin: 0;
+}

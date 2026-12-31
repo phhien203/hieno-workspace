@@ -136,6 +136,112 @@ paths:
         '401': { $ref: '#/components/responses/Problem' }
         '403': { $ref: '#/components/responses/Problem' }
         '404': { $ref: '#/components/responses/Problem' }
+  /api/tenants/{tenant}/buildings/{buildingId}/checklists:
+    parameters:
+      - $ref: '#/components/parameters/Tenant'
+      - name: buildingId
+        in: path
+        required: true
+        schema: { type: string }
+    get:
+      operationId: listChecklistChoices
+      summary: The published checklists that ask something in this building, by name
+      responses:
+        '200':
+          description: The checklists as they are published, without the drafts
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/ChecklistChoice' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /api/tenants/{tenant}/checklists:
+    parameters:
+      - $ref: '#/components/parameters/Tenant'
+    get:
+      operationId: listChecklists
+      summary: The checklists of the company with their drafts, by name. Only for people who manage them.
+      responses:
+        '200':
+          description: The checklists
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/ChecklistSummary' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+    post:
+      operationId: createChecklist
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, copyOf]
+              properties:
+                name: { type: string, maxLength: 80 }
+                copyOf:
+                  type: [string, 'null']
+                  description: The id of a checklist to start with, or null for an empty one
+      responses:
+        '201': { $ref: '#/components/responses/Checklist' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /api/tenants/{tenant}/checklists/{checklistId}:
+    parameters:
+      - $ref: '#/components/parameters/Tenant'
+      - $ref: '#/components/parameters/Checklist'
+    get:
+      operationId: getChecklist
+      responses:
+        '200': { $ref: '#/components/responses/Checklist' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+    put:
+      operationId: saveChecklist
+      summary: Save the draft. Inspectors do not see it, so it can be unfinished.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ChecklistUpdate' }
+      responses:
+        '200': { $ref: '#/components/responses/Checklist' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /api/tenants/{tenant}/checklists/{checklistId}/publication:
+    parameters:
+      - $ref: '#/components/parameters/Tenant'
+      - $ref: '#/components/parameters/Checklist'
+    post:
+      operationId: publishChecklist
+      summary: New inspections use the saved draft from now on. Older ones keep their questions.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [version]
+              properties:
+                version: { type: integer }
+      responses:
+        '200': { $ref: '#/components/responses/Checklist' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
   /api/tenants/{tenant}/inspections:
     parameters:
       - $ref: '#/components/parameters/Tenant'
@@ -170,15 +276,22 @@ paths:
           application/json:
             schema:
               type: object
-              required: [buildingId]
+              required: [buildingId, checklistId]
               properties:
                 buildingId: { type: string }
+                checklistId:
+                  {
+                    type: string,
+                    description: It has to be published,
+                    and ask something in this building,
+                  }
       responses:
         '200': { $ref: '#/components/responses/Inspection' }
         '201': { $ref: '#/components/responses/Inspection' }
         '401': { $ref: '#/components/responses/Problem' }
         '403': { $ref: '#/components/responses/Problem' }
         '404': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
   /api/tenants/{tenant}/inspections/{inspectionId}:
     parameters:
       - $ref: '#/components/parameters/Tenant'
@@ -325,6 +438,11 @@ components:
       in: path
       required: true
       schema: { type: string }
+    Checklist:
+      name: checklistId
+      in: path
+      required: true
+      schema: { type: string }
   requestBodies:
     Building:
       required: true
@@ -342,6 +460,11 @@ components:
       content:
         application/json:
           schema: { $ref: '#/components/schemas/Building' }
+    Checklist:
+      description: The checklist
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Checklist' }
     Inspection:
       description: The inspection
       content:
@@ -421,6 +544,7 @@ components:
         - inspection.read
         - inspection.perform
         - brand.update
+        - checklist.manage
     Membership:
       type: object
       required: [tenant, role, permissions]
@@ -493,32 +617,32 @@ components:
     InspectionStatus:
       type: string
       enum: [draft, submitted]
-    AnswerResult:
-      type: string
-      enum: [pass, fail, not-applicable]
     Answer:
       type: object
-      required: [itemId, result, note, photoIds]
+      required: [itemId, values, note, photoIds]
       properties:
         itemId: { type: string }
-        result:
-          description: Null before somebody chooses one
-          oneOf:
-            - $ref: '#/components/schemas/AnswerResult'
-            - type: 'null'
+        values:
+          type: array
+          maxItems: 20
+          items: { type: string, maxLength: 1000 }
+          description: >-
+            Empty before somebody answers. For `check` it is `pass`, `fail` or `not-applicable`. For
+            `choice` and `several` it is the ids of options. For `number` and `text` it is what
+            people wrote.
         note:
           type: string
           maxLength: 1000
-          description: A failed item needs one before the inspection is submitted
+          description: A fault needs one before the inspection is submitted
         photoIds:
           type: array
           maxItems: 3
           items: { type: string }
     AnswerUpdate:
       type: object
-      required: [result, note, photoIds, version, saveId]
+      required: [values, note, photoIds, version, saveId]
       properties:
-        result: { $ref: '#/components/schemas/Answer/properties/result' }
+        values: { $ref: '#/components/schemas/Answer/properties/values' }
         note: { $ref: '#/components/schemas/Answer/properties/note' }
         photoIds: { $ref: '#/components/schemas/Answer/properties/photoIds' }
         version: { $ref: '#/components/schemas/Version' }
@@ -527,26 +651,144 @@ components:
           description: >-
             Send the same id when you try a save again. If the first one arrived and only its answer
             was lost, this is not a conflict.
+    QuestionType:
+      type: string
+      enum: [check, choice, several, number, text]
+    Severity:
+      type: string
+      enum: [minor, serious, urgent]
+    ChecklistOption:
+      type: object
+      required: [id, label, isFault]
+      properties:
+        id: { type: string, maxLength: 50 }
+        label: { type: string, maxLength: 100 }
+        isFault: { type: boolean }
+    ChecklistCondition:
+      type: object
+      description: >-
+        Ask only when an earlier question has one of these answers. When that question is not asked,
+        this one is not either.
+      required: [itemId, values]
+      properties:
+        itemId: { type: string, maxLength: 50 }
+        values:
+          type: array
+          maxItems: 20
+          items: { type: string, maxLength: 50 }
     ChecklistItem:
       type: object
-      required: [id, question]
+      required:
+        - id
+        - question
+        - help
+        - type
+        - isRequired
+        - severity
+        - options
+        - unit
+        - min
+        - max
+        - askWhen
       properties:
-        id: { type: string }
-        question: { type: string }
+        id: { type: string, maxLength: 50 }
+        question: { type: string, maxLength: 200 }
+        help: { type: string, maxLength: 300 }
+        type: { $ref: '#/components/schemas/QuestionType' }
+        isRequired: { type: boolean }
+        severity: { $ref: '#/components/schemas/Severity' }
+        options:
+          type: array
+          maxItems: 20
+          description: Only for `choice` and `several`
+          items: { $ref: '#/components/schemas/ChecklistOption' }
+        unit: { type: string, maxLength: 20, description: Only for `number` }
+        min:
+          type: [number, 'null']
+          description: Only for `number`. Less than this is a fault.
+        max:
+          type: [number, 'null']
+          description: Only for `number`. More than this is a fault.
+        askWhen:
+          oneOf:
+            - $ref: '#/components/schemas/ChecklistCondition'
+            - type: 'null'
     ChecklistSection:
       type: object
-      required: [id, title, items]
+      required: [id, title, buildingKinds, items]
       properties:
-        id: { type: string }
-        title: { type: string }
+        id: { type: string, maxLength: 50 }
+        title: { type: string, maxLength: 100 }
+        buildingKinds:
+          type: array
+          description: Ask only in these types of building. Empty means all.
+          items: { $ref: '#/components/schemas/BuildingKind' }
         items:
           type: array
           items: { $ref: '#/components/schemas/ChecklistItem' }
+    ChecklistChoice:
+      type: object
+      required: [id, name, questionCount]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        questionCount:
+          type: integer
+          description: For this type of building, also those that depend on an answer
+    ChecklistSummary:
+      type: object
+      required:
+        [id, name, questionCount, updatedAt, publishedNumber, hasChanges]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        questionCount: { type: integer }
+        updatedAt: { type: string, format: date-time }
+        publishedNumber:
+          type: [integer, 'null']
+          description: 1 for what was published first. Null when nothing is published.
+        hasChanges:
+          type: boolean
+          description: Whether the draft is different from what is published
+    ChecklistUpdate:
+      type: object
+      required: [name, sections, version]
+      properties:
+        name: { type: string, maxLength: 80 }
+        sections:
+          type: array
+          maxItems: 50
+          description: With 300 questions at most, all with their own ids
+          items: { $ref: '#/components/schemas/ChecklistSection' }
+        version: { $ref: '#/components/schemas/Version' }
+    Checklist:
+      allOf:
+        - $ref: '#/components/schemas/ChecklistSummary'
+        - $ref: '#/components/schemas/ChecklistUpdate'
+        - type: object
+          required: [published]
+          properties:
+            published:
+              oneOf:
+                - $ref: '#/components/schemas/PublishedChecklist'
+                - type: 'null'
+    PublishedChecklist:
+      type: object
+      required: [number, publishedAt, publisherName, name, sections]
+      properties:
+        number: { type: integer }
+        publishedAt: { type: string, format: date-time }
+        publisherName: { type: string }
+        name: { type: string }
+        sections:
+          type: array
+          items: { $ref: '#/components/schemas/ChecklistSection' }
     InspectionSummary:
       type: object
       required:
         - id
         - building
+        - checklist
         - status
         - editable
         - inspectorName
@@ -564,6 +806,12 @@ components:
             id: { type: string }
             name: { type: string }
             address: { type: string }
+        checklist:
+          type: object
+          required: [name, number]
+          properties:
+            name: { type: string }
+            number: { type: integer, description: Which publication it was }
         status: { $ref: '#/components/schemas/InspectionStatus' }
         editable:
           type: boolean
@@ -571,7 +819,11 @@ components:
         inspectorName: { type: string }
         startedAt: { type: string, format: date-time }
         submittedAt: { type: [string, 'null'], format: date-time }
-        itemCount: { type: integer }
+        itemCount:
+          {
+            type: integer,
+            description: Only questions that the answers so far ask,
+          }
         answeredCount: { type: integer }
         faultCount: { type: integer }
     Inspection:
@@ -583,7 +835,7 @@ components:
             version: { $ref: '#/components/schemas/Version' }
             sections:
               type: array
-              description: A copy of the checklist at the start. Later changes do not reach it.
+              description: A copy at the start, with only the sections for this type of building
               items: { $ref: '#/components/schemas/ChecklistSection' }
             answers:
               type: array
@@ -601,12 +853,15 @@ components:
         total: { type: integer }
     Fault:
       type: object
-      required: [id, inspectionId, question, note, photoIds, foundAt]
+      required:
+        [id, inspectionId, question, answer, severity, note, photoIds, foundAt]
       properties:
         id: { type: string }
         inspectionId: { type: string }
-        question:
-          { type: string, description: What should be true about the building }
+        question: { type: string }
+        answer:
+          { type: string, description: 'As people read it, such as 0.4 bar' }
+        severity: { $ref: '#/components/schemas/Severity' }
         note: { type: string }
         photoIds:
           type: array

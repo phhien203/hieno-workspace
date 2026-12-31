@@ -1,6 +1,8 @@
 import type { Brand, Building, Tenant } from '@property/api-contract'
 import { seedBuildings } from './seed-buildings'
+import { seedChecklists } from './seed-checklists'
 import { seedInspections } from './seed-inspections'
+import type { StoredChecklist } from './stored-checklist'
 import type { StoredInspection } from './stored-inspection'
 
 interface State {
@@ -8,20 +10,23 @@ interface State {
   /** By the slug of the company, like the inspections. */
   buildings: Record<string, Building[]>
   inspections: Record<string, StoredInspection[]>
+  checklists: Record<string, StoredChecklist[]>
   /** Only the brands that somebody published. */
   brands: Record<string, Brand>
 }
 
 // Change the number when the shape of the state changes.
-const KEY = 'property-mock-state-3'
+const KEY = 'property-mock-state-4'
 const PHOTO_PREFIX = 'property-mock-photo/'
 
 function seed(): State {
   const buildings = seedBuildings()
+  const checklists = seedChecklists()
   return {
     userId: null,
     buildings,
-    inspections: seedInspections(buildings),
+    inspections: seedInspections(buildings, checklists),
+    checklists,
     brands: {},
   }
 }
@@ -62,6 +67,18 @@ export class MockStore {
 
   saveBuilding(tenant: string, building: Building) {
     this.state.buildings[tenant] = replace(this.buildingsOf(tenant), building)
+    this.save()
+  }
+
+  checklistsOf(tenant: string): readonly StoredChecklist[] {
+    return this.state.checklists[tenant] ?? []
+  }
+
+  saveChecklist(tenant: string, checklist: StoredChecklist) {
+    this.state.checklists[tenant] = replace(
+      this.checklistsOf(tenant),
+      checklist,
+    )
     this.save()
   }
 

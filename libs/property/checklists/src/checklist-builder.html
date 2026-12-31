@@ -1,0 +1,288 @@
+<h1 hnHeading size="l">{{ draft().name.trim() || 'Checklist' }}</h1>
+
+<div class="toolbar">
+  <div class="group">
+    <button
+      class="icon-button"
+      type="button"
+      aria-label="Undo"
+      title="Undo"
+      [disabled]="!history.canUndo()"
+      (click)="undo()"
+    >
+      <ng-icon aria-hidden="true" name="lucideUndo2" />
+    </button>
+    <button
+      class="icon-button"
+      type="button"
+      aria-label="Redo"
+      title="Redo"
+      [disabled]="!history.canRedo()"
+      (click)="redo()"
+    >
+      <ng-icon aria-hidden="true" name="lucideRedo2" />
+    </button>
+    <button
+      hnButton
+      size="small"
+      type="button"
+      variant="secondary"
+      (click)="toggleTrying()"
+    >
+      {{ isTrying() ? 'Back to editing' : 'Try it' }}
+    </button>
+  </div>
+  <p class="state" role="status">
+    @if (message(); as text) { {{ text }} } @else if (hasUnsaved()) { Unsaved
+    changes } @else if (saved()?.publishedNumber; as number) { Version {{ number
+    }} is published{{ saved()?.hasChanges ? ', with newer changes in the draft'
+    : '' }} } @else { Draft, not published }
+  </p>
+  <div class="group">
+    <button
+      hnButton
+      size="small"
+      type="button"
+      variant="secondary"
+      [attr.aria-disabled]="isBusy() || !hasUnsaved() ? 'true' : null"
+      (click)="hasUnsaved() && save()"
+    >
+      Save draft
+    </button>
+    <button
+      hnButton
+      size="small"
+      type="button"
+      [attr.aria-disabled]="isBusy() || !canPublish() ? 'true' : null"
+      (click)="canPublish() && !isBusy() && askToPublish()"
+    >
+      Publish
+    </button>
+  </div>
+</div>
+
+<div role="alert">
+  @if (problem(); as text) {
+  <hn-notification label="That did not work" variant="error"
+    >{{ text }}</hn-notification
+  >
+  }
+</div>
+
+@if (isTrying()) {
+<section class="trial" aria-labelledby="trial-heading">
+  <h2 hnHeading id="trial-heading" size="m" tabindex="-1">Try it</h2>
+  <p>This is what inspectors see. Your answers are not saved.</p>
+  <property-checklist-trial [sections]="draft().sections" />
+</section>
+} @else {
+<hn-field class="name">
+  <label hnLabel>Name of the checklist</label>
+  <input
+    hnInput
+    autocomplete="off"
+    [attr.maxlength]="limits.name"
+    [value]="draft().name"
+    (input)="rename($event)"
+  />
+</hn-field>
+
+@if (problems().length > 0) {
+<p class="problem-count">
+  <span
+    >{{ problems().length === 1 ? '1 thing' : problems().length + ' things' }}
+    to fix before you publish.</span
+  >
+  <button
+    hnButton
+    size="small"
+    type="button"
+    variant="supplementary"
+    (click)="showFirstProblem()"
+  >
+    Show the first
+  </button>
+</p>
+}
+
+<div class="columns">
+  <div class="outline" cdkDropListGroup role="group" aria-label="Outline">
+    @for (section of outline(); track section.id) {
+    <div class="section">
+      <button
+        class="entry section-entry"
+        type="button"
+        [attr.aria-current]="section.isSelected ? 'true' : null"
+        (click)="select(section.id)"
+      >
+        <span class="entry-text">
+          <span class="entry-name">{{ section.title }}</span>
+          @if (section.kinds) {
+          <span class="about">Only: {{ section.kinds }}</span> }
+        </span>
+        @if (section.hasProblem) {
+        <ng-icon
+          class="problem"
+          aria-label="Has a problem"
+          role="img"
+          name="lucideTriangleAlert"
+        />
+        }
+      </button>
+      <ul
+        cdkDropList
+        [attr.aria-label]="'Questions in ' + section.title"
+        [cdkDropListData]="section.id"
+        (cdkDropListDropped)="drop($event)"
+      >
+        @for (item of section.items; track item.id) {
+        <li
+          cdkDrag
+          class="item"
+          [cdkDragData]="item.id"
+          [class.follow-up]="item.hasRule"
+        >
+          <span cdkDragHandle class="handle"
+            ><ng-icon aria-hidden="true" name="lucideGripVertical"
+          /></span>
+          <button
+            class="entry"
+            type="button"
+            [attr.aria-current]="item.isSelected ? 'true' : null"
+            (click)="select(item.id)"
+          >
+            <span class="entry-text">
+              <span>{{ item.name }}</span>
+              <span class="about"
+                >{{ item.type }}{{ item.hasRule ? ', follow-up' : '' }}</span
+              >
+            </span>
+            @if (item.hasProblem) {
+            <ng-icon
+              class="problem"
+              aria-label="Has a problem"
+              role="img"
+              name="lucideTriangleAlert"
+            />
+            }
+          </button>
+        </li>
+        }
+      </ul>
+      <button
+        hnButton
+        size="small"
+        type="button"
+        variant="supplementary"
+        [attr.aria-label]="'Add question to ' + section.title"
+        (click)="addItem(section.id)"
+      >
+        Add question
+      </button>
+    </div>
+    } @empty {
+    <p>This checklist is empty. Start with a section, such as “Outside”.</p>
+    }
+    <button
+      hnButton
+      size="small"
+      type="button"
+      variant="secondary"
+      (click)="addSection()"
+    >
+      Add section
+    </button>
+  </div>
+
+  @if (item() || section()) {
+  <section class="panel" aria-labelledby="panel-heading">
+    <h2 hnHeading id="panel-heading" size="m" tabindex="-1">
+      {{ item() ? 'Question' : 'Section' }}
+    </h2>
+    <div role="status">
+      @if (shownProblems().length > 0) {
+      <hn-notification label="Fix this before you publish" variant="alert">
+        <ul class="problems">
+          @for (each of shownProblems(); track each.message) {
+          <li>{{ each.message }}</li>
+          }
+        </ul>
+      </hn-notification>
+      }
+    </div>
+    @if (item(); as item) {
+    <!-- Another question gets other fields, so what people typed does not stay in them. -->
+    @for (id of [item.id]; track id) {
+    <property-question-panel
+      [item]="item"
+      [sections]="draft().sections"
+      (duplicated)="duplicate(item)"
+      (edited)="editItem(id, $event)"
+      (moved)="moveItem(id, $event)"
+      (removed)="remove(item)"
+    />
+    } } @else if (section(); as section) { @for (id of [section.id]; track id) {
+    <property-section-panel
+      [section]="section"
+      (edited)="editSection(id, $event)"
+      (moved)="moveSection(id, $event)"
+      (removed)="removeSection(id)"
+    />
+    } }
+  </section>
+  }
+</div>
+}
+
+<hn-dialog
+  aria-describedby="about-publishing"
+  heading="Publish this checklist?"
+  [(open)]="isPublishing"
+>
+  <p id="about-publishing">
+    New inspections use it from now on. Inspections that have started keep their
+    questions.
+  </p>
+  @if (saved()?.published) { @for (group of changes().groups; track group.title)
+  {
+  <h3 hnHeading size="xs">{{ group.title }}</h3>
+  <ul>
+    @for (name of group.names; track $index) {
+    <li>{{ name }}</li>
+    }
+  </ul>
+  } @if (changes().isRenamed) {
+  <p>The name is different.</p>
+  } @if (changes().isReordered) {
+  <p>The order is different.</p>
+  } }
+  <div hnDialogActions>
+    <button hnButton type="button" (click)="publish()">Publish</button>
+    <button
+      hnButton
+      type="button"
+      variant="secondary"
+      (click)="isPublishing.set(false)"
+    >
+      Cancel
+    </button>
+  </div>
+</hn-dialog>
+
+<hn-dialog
+  aria-describedby="about-leaving"
+  heading="Leave without saving?"
+  variant="danger"
+  [open]="isLeaving()"
+  (openChange)="leave(false)"
+>
+  <p id="about-leaving">You lose the changes since you last saved the draft.</p>
+  <div hnDialogActions>
+    <button hnButton type="button" variant="danger" (click)="leave(true)">
+      Leave
+    </button>
+    <button hnButton type="button" variant="secondary" (click)="leave(false)">
+      Stay
+    </button>
+  </div>
+</hn-dialog>

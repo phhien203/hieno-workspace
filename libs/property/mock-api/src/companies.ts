@@ -30,6 +30,7 @@ export const PERMISSIONS: Record<Role, readonly Permission[]> = {
     'inspection.read',
     'inspection.perform',
     'brand.update',
+    'checklist.manage',
   ],
   inspector: ['building.read', 'inspection.read', 'inspection.perform'],
 }

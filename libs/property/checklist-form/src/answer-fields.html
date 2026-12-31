@@ -1,18 +1,57 @@
-<fieldset hnSelectionGroup class="results" direction="horizontal">
+@switch (item().type) { @case ('several') {
+<property-several-answers
+  [formField]="field().picks"
+  [item]="item()"
+  [state]="field().picks"
+/>
+} @case ('number') {
+<hn-field class="number">
+  <label hnLabel
+    >{{ question() }}{{ item().unit ? ' (' + item().unit + ')' : '' }}</label
+  >
+  <input
+    hnInput
+    autocomplete="off"
+    inputmode="decimal"
+    [formField]="field().value"
+  />
+  <hn-field-error />
+  @if (help(); as help) { <hn-helper-text>{{ help }}</hn-helper-text> }
+</hn-field>
+} @case ('text') {
+<hn-field>
+  <label hnLabel>{{ question() }}</label>
+  <textarea hnTextarea rows="3" [formField]="field().value"></textarea>
+  <hn-field-error />
+  @if (help(); as help) { <hn-helper-text>{{ help }}</hn-helper-text> }
+</hn-field>
+} @default {
+<fieldset
+  hnSelectionGroup
+  class="results"
+  [direction]="item().type === 'check' ? 'horizontal' : 'vertical'"
+>
   <legend hnLegend>{{ question() }}</legend>
-  @for (result of results; track result[0]) {
+  @for (result of results(); track result.value) {
   <hn-field>
     <input
       hnRadioButton
       type="radio"
-      [formField]="field().result"
-      [value]="result[0]"
+      [formField]="field().value"
+      [value]="result.value"
     />
-    <label hnLabel>{{ result[1] }}</label>
+    <label hnLabel>{{ result.label }}</label>
   </hn-field>
   }
   <hn-field-error />
+  @if (help(); as help) { <hn-helper-text>{{ help }}</hn-helper-text> }
 </fieldset>
+} }
+
+<p class="fault" role="status">
+  @if (isFault() && item().type !== 'check') { This is a fault. Describe it
+  below. }
+</p>
 
 @if (hasDetails()) {
 <hn-field>
@@ -64,7 +103,7 @@
 <p class="photo-status" role="status">
   {{ uploads() > 0 ? 'Adding photos…' : photoProblem() }}
 </p>
-} @else if (answer().result) {
+} @else if (isAnswered()) {
 <button
   hnButton
   class="add"

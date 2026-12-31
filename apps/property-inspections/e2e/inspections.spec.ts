@@ -31,9 +31,16 @@ const saved = (page: Page) =>
   expect(page.getByText('All answers saved')).toBeVisible()
 
 /** Opens a new draft of a building that nobody has inspected. */
-async function start(page: Page, name = 'Mikko Laine') {
+async function start(
+  page: Page,
+  name = 'Mikko Laine',
+  checklist = 'Quick round',
+) {
   await signIn(page, name, '/t/northside/buildings/n-4')
   await page.getByRole('button', { name: 'Start inspection' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Which checklist?' })
+  await dialog.getByRole('radio', { name: checklist }).check()
+  await dialog.getByRole('button', { name: 'Start' }).click()
   await expect(
     page.getByRole('heading', { name: 'Inspection of Pine Terrace' }),
   ).toBeVisible()
@@ -173,7 +180,7 @@ test('a change in another tab is not lost', async ({ page }) => {
     await fetch(`${url}/answers/yard`, {
       method: 'PUT',
       body: JSON.stringify({
-        result: 'fail',
+        values: ['fail'],
         note: 'Ice',
         photoIds: [],
         version: 1,

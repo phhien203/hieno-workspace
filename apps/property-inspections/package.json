@@ -17,6 +17,7 @@
     "@property/api-contract": "workspace:^",
     "@property/branding": "workspace:^",
     "@property/buildings": "workspace:^",
+    "@property/checklists": "workspace:^",
     "@property/inspection-pages": "workspace:^",
     "@property/mock-api": "workspace:^",
     "@property/shell": "workspace:^",

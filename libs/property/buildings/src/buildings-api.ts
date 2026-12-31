@@ -6,6 +6,7 @@ import type {
   BuildingPage,
   BuildingSort,
   BuildingUpdate,
+  ChecklistChoice,
   Fault,
   Inspection,
   InspectionPage,
@@ -63,11 +64,22 @@ export class BuildingsApi {
     return httpResource<Fault[]>(() => `${this.urlOf(buildingId())}/faults`)
   }
 
+  /** The checklists that people can use in this building. */
+  checklistChoices(buildingId: string): Promise<ChecklistChoice[]> {
+    return firstValueFrom(
+      this.http.get<ChecklistChoice[]>(`${this.urlOf(buildingId)}/checklists`),
+    )
+  }
+
   /** Starts an inspection, or gives the draft that this person has. */
-  startInspection(buildingId: string): Promise<Inspection> {
+  startInspection(
+    buildingId: string,
+    checklistId: string,
+  ): Promise<Inspection> {
     return firstValueFrom(
       this.http.post<Inspection>(this.current.apiUrl('inspections'), {
         buildingId,
+        checklistId,
       }),
     )
   }

@@ -1,3 +1,4 @@
+import { KIND_NAMES } from '@property/checklist-rules'
 import { HttpErrorResponse } from '@angular/common/http'
 import { Component, input, linkedSignal, signal } from '@angular/core'
 import {
@@ -18,7 +19,6 @@ import {
 } from '@hieno/angular/native-select'
 import { HnNotification } from '@hieno/angular/notification'
 import type { BuildingInput, BuildingKind } from '@property/api-contract'
-import { KIND_NAMES } from './building-kinds'
 
 /** What people write. The type is empty until they choose one. */
 export interface BuildingDraft extends Omit<BuildingInput, 'kind'> {

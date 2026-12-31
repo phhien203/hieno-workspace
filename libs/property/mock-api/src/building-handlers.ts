@@ -1,21 +1,16 @@
 import type {
   Building,
   BuildingInput,
-  BuildingKind,
+  ChecklistChoice,
   BuildingUpdate,
 } from '@property/api-contract'
+import { BUILDING_KINDS } from '@property/checklist-rules'
 import { http, HttpResponse } from 'msw/http'
 import { conflict, invalid, notFound, refuse } from './backend'
 import { listBuildings } from './list-buildings'
 import type { MockStore } from './store'
+import { toChoice } from './stored-checklist'
 import { faultsOf } from './stored-inspection'
-
-const KINDS: readonly BuildingKind[] = [
-  'residential',
-  'office',
-  'retail',
-  'public',
-]
 
 /** The fields that people can write, or undefined when one is not valid. */
 function parseBuilding(body: unknown): BuildingInput | undefined {
@@ -28,7 +23,7 @@ function parseBuilding(body: unknown): BuildingInput | undefined {
   const street = text(input.street, 120)
   const city = text(input.city, 80)
   const postalCode = text(input.postalCode, 5)
-  const kind = KINDS.find((known) => known === input.kind)
+  const kind = BUILDING_KINDS.find((known) => known === input.kind)
   if (!name || !street || !city || !kind || !/^\d{5}$/.test(postalCode)) {
     return undefined
   }
@@ -106,6 +101,25 @@ export function buildingHandlers(store: MockStore) {
         return HttpResponse.json(building)
       },
     ),
+
+    http.get('*/api/tenants/:tenant/buildings/:id/checklists', ({ params }) => {
+      const refusal = refuse(store, params['tenant'], 'inspection.perform')
+      if (refusal) return refusal
+
+      const tenant = String(params['tenant'])
+      const building = store
+        .buildingsOf(tenant)
+        .find(({ id }) => id === params['id'])
+      if (!building) return notFound()
+
+      return HttpResponse.json(
+        store
+          .checklistsOf(tenant)
+          .map((each) => toChoice(each, building))
+          .filter((each): each is ChecklistChoice => each !== undefined)
+          .sort((a, b) => a.name.localeCompare(b.name)),
+      )
+    }),
 
     http.get('*/api/tenants/:tenant/buildings/:id/faults', ({ params }) => {
       const refusal = refuse(store, params['tenant'], 'inspection.read')

@@ -35,12 +35,8 @@ form {
 }
 
 /* The progress must not cover what gets focus. */
-form :is(input, textarea, button) {
+form ::ng-deep :is(input, textarea, button) {
   scroll-margin-block: 8rem 2rem;
-}
-
-h2 {
-  margin-block-end: var(--hn-spacing-s);
 }
 
 .submit {

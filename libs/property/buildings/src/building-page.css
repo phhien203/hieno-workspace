@@ -56,6 +56,13 @@ li {
   justify-content: space-between;
 }
 
+.fault {
+  align-items: start;
+  display: flex;
+  gap: var(--hn-spacing-s);
+  justify-content: space-between;
+}
+
 .note {
   font-weight: var(--hn-font-weight-medium);
   overflow-wrap: anywhere;

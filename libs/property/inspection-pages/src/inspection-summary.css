@@ -41,6 +41,16 @@ li {
   justify-content: space-between;
 }
 
+.result {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  font-weight: var(--hn-font-weight-medium);
+  gap: var(--hn-spacing-2-xs);
+  justify-content: end;
+  text-align: end;
+}
+
 .note {
   margin: 0;
   overflow-wrap: anywhere;

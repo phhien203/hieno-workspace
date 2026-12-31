@@ -18,9 +18,9 @@
 </div>
 
 <div role="alert">
-  @if (hasFailed()) {
+  @if (problem()) {
   <hn-notification label="We could not start the inspection" variant="error">
-    Check your connection, and try again.
+    {{ problem() }}
   </hn-notification>
   }
 </div>
@@ -51,10 +51,13 @@
   <ul>
     @for (fault of faults.value(); track fault.id) {
     <li>
-      <div class="note">{{ fault.note }}</div>
+      <div class="fault">
+        <span class="note">{{ fault.note }}</span
+        ><property-severity-label [severity]="fault.severity" />
+      </div>
       <div class="about">
-        Expected: {{ fault.question }}. Found {{ fault.foundAt | date: 'd MMM y'
-        }}.
+        {{ joinAnswer(fault.question, fault.answer) }}. Found {{ fault.foundAt |
+        date: 'd MMM y' }}.
       </div>
       @if (fault.photoIds.length > 0) {
       <div class="photos">
@@ -134,6 +137,38 @@
   <hn-loading-spinner size="small" />
   }
 </section>
+
+<hn-dialog heading="Which checklist?" [(open)]="isChoosing">
+  <fieldset hnSelectionGroup>
+    <legend hnLegend>Checklist</legend>
+    @for (checklist of choices(); track checklist.id) {
+    <hn-field>
+      <input
+        hnRadioButton
+        type="radio"
+        [checked]="checklist.id === chosen()"
+        [value]="checklist.id"
+        (change)="chosen.set(checklist.id)"
+      />
+      <label hnLabel>{{ checklist.name }}</label>
+      <hn-helper-text
+        >Up to {{ checklist.questionCount }} questions</hn-helper-text
+      >
+    </hn-field>
+    }
+  </fieldset>
+  <div hnDialogActions>
+    <button hnButton type="button" (click)="startWith(chosen())">Start</button>
+    <button
+      hnButton
+      type="button"
+      variant="secondary"
+      (click)="isChoosing.set(false)"
+    >
+      Cancel
+    </button>
+  </div>
+</hn-dialog>
 } @else {
 <h1 hnHeading size="l">Building</h1>
 @if (result.statusCode() === 404) {

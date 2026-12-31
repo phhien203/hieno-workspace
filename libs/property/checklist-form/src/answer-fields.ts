@@ -1,10 +1,9 @@
 import {
   Component,
-  DestroyRef,
+  type WritableSignal,
   computed,
   inject,
   input,
-  output,
   signal,
 } from '@angular/core'
 import { type FieldTree, FormField } from '@angular/forms/signals'
@@ -17,17 +16,20 @@ import {
   HnLegend,
 } from '@hieno/angular/field'
 import { HnFile, HnFileInput } from '@hieno/angular/file-input'
+import { HnInput } from '@hieno/angular/input'
 import { HnRadioButton } from '@hieno/angular/radio-button'
 import { HnSelectionGroup } from '@hieno/angular/selection-group'
 import { HnTextarea } from '@hieno/angular/textarea'
-import type { AnswerDraft } from './autosave'
-import { InspectionsApi } from './inspections-api'
-import { RESULT_NAMES } from './result-names'
+import type { ChecklistItem } from '@property/api-contract'
+import { answersOf, isFault } from '@property/checklist-rules'
+import { type AnswerDraft, valuesOf } from './answer-draft'
+import { PhotoStore } from './photo-store'
+import { SeveralAnswers } from './several-answers'
 import { shrinkPhoto } from './shrink-photo'
 
 const MAX_PHOTOS = 3
 
-/** One item of the checklist: the answer, and a note and photos when they are needed. */
+/** One question: the answer, and a note and photos when they are needed. */
 @Component({
   selector: 'property-answer-fields',
   imports: [
@@ -38,37 +40,61 @@ const MAX_PHOTOS = 3
     HnFile,
     HnFileInput,
     HnHelperText,
+    HnInput,
     HnLabel,
     HnLegend,
     HnRadioButton,
     HnSelectionGroup,
     HnTextarea,
+    SeveralAnswers,
   ],
   templateUrl: './answer-fields.html',
   styleUrl: './answer-fields.css',
 })
 export class AnswerFields {
-  private readonly api = inject(InspectionsApi)
-  private readonly destroyRef = inject(DestroyRef)
+  private readonly photoStore = inject(PhotoStore)
 
-  readonly inspectionId = input.required<string>()
-  readonly question = input.required<string>()
+  readonly item = input.required<ChecklistItem>()
   readonly field = input.required<FieldTree<AnswerDraft>>()
-  /** Emits 1 when an upload starts, and -1 when it ends. */
-  readonly uploading = output<1 | -1>()
+  /** The uploads of the whole form. */
+  readonly allUploads = input.required<WritableSignal<number>>()
 
-  protected readonly results = Object.entries(RESULT_NAMES)
+  protected readonly question = computed(() => this.item().question)
+  protected readonly results = computed(() => answersOf(this.item()))
   protected readonly maxPhotos = MAX_PHOTOS
   protected readonly answer = computed(() => this.field()().value())
   protected readonly photos = computed(() =>
-    this.answer().photoIds.map((id) => ({ id, url: this.api.photoUrl(id) })),
+    this.answer().photoIds.map((id) => ({
+      id,
+      url: this.photoStore.photoUrl(id),
+    })),
   )
   private readonly isOpened = signal(false)
+  protected readonly isAnswered = computed(
+    () => valuesOf(this.answer()).length > 0,
+  )
+  protected readonly isFault = computed(() =>
+    isFault(this.item(), valuesOf(this.answer())),
+  )
   protected readonly hasDetails = computed(() => {
-    const { result, note, photoIds } = this.answer()
+    const { note, photoIds } = this.answer()
     return (
-      this.isOpened() || result === 'fail' || note !== '' || photoIds.length > 0
+      this.isOpened() || this.isFault() || note !== '' || photoIds.length > 0
     )
+  })
+
+  /** The help, and the values that are no fault. */
+  protected readonly help = computed(() => {
+    const { type, help, unit, min, max } = this.item()
+    if (type !== 'number' || (min === null && max === null)) return help
+
+    const range =
+      min === null
+        ? `at most ${max}`
+        : max === null
+          ? `at least ${min}`
+          : `${min} to ${max}`
+    return `Normal: ${range} ${unit}`.trim() + `. ${help}`
   })
 
   protected readonly files = signal<File[]>([])
@@ -95,19 +121,19 @@ export class AnswerFields {
   }
 
   private async addPhoto(file: File) {
+    const allUploads = this.allUploads()
     this.uploads.update((count) => count + 1)
-    this.uploading.emit(1)
+    allUploads.update((count) => count + 1)
     try {
       const photo = await shrinkPhoto(file)
-      const id = await this.api.addPhoto(this.inspectionId(), photo)
-      if (this.destroyRef.destroyed) return
-
-      this.setPhotos([...this.answer().photoIds, id])
+      const id = await this.photoStore.addPhoto(photo)
+      // The question can be gone by now. Its answer stays, for when it comes back.
+      this.setPhotos([...this.answer().photoIds, id].slice(0, MAX_PHOTOS))
     } catch {
       this.photoProblem.set(`We could not add ${file.name}. Try again.`)
     } finally {
       this.uploads.update((count) => count - 1)
-      if (!this.destroyRef.destroyed) this.uploading.emit(-1)
+      allUploads.update((count) => count - 1)
     }
   }
 

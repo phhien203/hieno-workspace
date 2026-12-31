@@ -3,9 +3,10 @@ import '@angular/compiler'
 import { HttpErrorResponse } from '@angular/common/http'
 import { signal } from '@angular/core'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { type AnswerDraft, Autosave, type Save } from './autosave'
+import type { AnswerDraft } from '@property/checklist-form'
+import { Autosave, type Save } from './autosave'
 
-const EMPTY = { result: '', note: '', photoIds: [] } as const
+const EMPTY = { value: '', picks: [], note: '', photoIds: [] } as const
 
 /** A backend that keeps the rules of the real one, and can lose a request or an answer. */
 class Backend {

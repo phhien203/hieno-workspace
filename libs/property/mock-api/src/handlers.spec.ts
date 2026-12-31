@@ -1,9 +1,14 @@
 import type {
+  Building,
   BuildingPage,
+  Checklist,
+  ChecklistChoice,
+  ChecklistSummary,
   Inspection,
   InspectionPage,
   Session,
 } from '@property/api-contract'
+import { isComplete, visibleSections } from '@property/checklist-rules'
 import { getResponse } from 'msw'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { createHandlers } from './handlers'
@@ -19,7 +24,7 @@ const BUILDING = {
 const UPDATE = { ...BUILDING, version: 1 }
 const BRAND = { version: 1, color: '#7a1f5c', logo: null }
 const ANSWER = {
-  result: 'pass',
+  values: ['pass'],
   note: '',
   photoIds: [] as string[],
   version: 1,
@@ -86,13 +91,18 @@ describe('requests about a company', () => {
     ['PUT', '/buildings/h-1', UPDATE],
     ['GET', '/buildings/h-1/faults'],
     ['GET', '/inspections'],
-    ['POST', '/inspections', { buildingId: 'h-1' }],
+    ['POST', '/inspections', { buildingId: 'h-1', checklistId: 'round' }],
     ['GET', '/inspections/h-1-first'],
     ['PUT', '/inspections/h-1-first/answers/roof', ANSWER],
     ['POST', '/inspections/h-1-first/photos', {}],
     ['POST', '/inspections/h-1-first/submission', { version: 1 }],
     ['GET', '/photos/p'],
     ['PUT', '/brand', BRAND],
+    ['GET', '/checklists'],
+    ['POST', '/checklists', { name: 'A', copyOf: null }],
+    ['GET', '/checklists/round'],
+    ['PUT', '/checklists/round', { name: 'A', sections: [], version: 1 }],
+    ['POST', '/checklists/round/publication', { version: 1 }],
   ]
 
   it.each(REQUESTS)('need a session: %s %s', async (method, path, body) => {
@@ -187,8 +197,11 @@ describe('a building that two people change', () => {
 describe('inspections', () => {
   const ALL = '/tenants/northside/inspections'
 
-  async function start(buildingId = 'n-4'): Promise<Inspection> {
-    return (await send('POST', ALL, { buildingId })).json()
+  async function start(
+    buildingId = 'n-4',
+    checklistId = 'quick',
+  ): Promise<Inspection> {
+    return (await send('POST', ALL, { buildingId, checklistId })).json()
   }
 
   /** Answers every item, and gives the version after that. */
@@ -197,7 +210,7 @@ describe('inspections', () => {
       const failed = index === 0
       const saved = await send('PUT', `${ALL}/${id}/answers/${itemId}`, {
         ...ANSWER,
-        ...(failed && { result: 'fail', note: 'A hole' }),
+        ...(failed && { values: ['fail'], note: 'A hole' }),
         version,
         saveId: itemId,
       })
@@ -267,7 +280,7 @@ describe('inspections', () => {
     const version = await answerAll(draft)
     const blank = await send('PUT', `${ALL}/${draft.id}/answers/roof`, {
       ...ANSWER,
-      result: 'fail',
+      values: ['fail'],
       note: ' ',
       version,
     })
@@ -284,7 +297,12 @@ describe('inspections', () => {
     await send('POST', `${path}/submission`, { version })
 
     expect(await (await send('GET', faults)).json()).toMatchObject([
-      { note: 'A hole', inspectionId: draft.id },
+      {
+        note: 'A hole',
+        inspectionId: draft.id,
+        answer: 'Fail',
+        severity: 'serious',
+      },
     ])
     expect(
       await (await send('GET', '/tenants/northside/buildings/n-4')).json(),
@@ -388,4 +406,196 @@ it('puts the demo data back', async () => {
   expect(await building.json()).toMatchObject({ version: 1 })
   const { memberships }: Session = await (await send('GET', '/session')).json()
   expect(memberships[0].tenant.brand.version).toBe(1)
+})
+
+describe('checklists', () => {
+  const ALL = '/tenants/northside/checklists'
+  const QUICK = `${ALL}/quick`
+  const read = async (path = QUICK): Promise<Checklist> =>
+    (await send('GET', path)).json()
+  const choices = async (buildingId: string): Promise<ChecklistChoice[]> =>
+    (
+      await send('GET', `/tenants/northside/buildings/${buildingId}/checklists`)
+    ).json()
+
+  it('are only for people who manage them', async () => {
+    await signIn('mikko')
+    expect((await send('GET', ALL)).status).toBe(403)
+    expect((await send('GET', QUICK)).status).toBe(403)
+    const change = { name: 'A', sections: [], version: 1 }
+    expect((await send('PUT', QUICK, change)).status).toBe(403)
+  })
+
+  it('reach inspectors only when they are published', async () => {
+    await signIn('aino')
+    const { sections, version } = await read()
+    const start = async (buildingId: string): Promise<Inspection> =>
+      (
+        await send('POST', '/tenants/northside/inspections', {
+          buildingId,
+          checklistId: 'quick',
+        })
+      ).json()
+    const saved = await send('PUT', QUICK, {
+      name: 'Short round',
+      sections: sections.slice(0, 1),
+      version,
+    })
+    expect(await saved.json()).toMatchObject({
+      hasChanges: true,
+      publishedNumber: 1,
+    })
+    expect((await choices('n-4'))[0]).toEqual({
+      id: 'quick',
+      name: 'Quick round',
+      questionCount: 12,
+    })
+    const old = await start('n-4')
+    expect(old).toMatchObject({
+      itemCount: 12,
+      checklist: { name: 'Quick round', number: 1 },
+    })
+
+    const path = `${QUICK}/publication`
+    expect((await send('POST', path, { version })).status).toBe(409)
+    const published = await send('POST', path, { version: version + 1 })
+    expect(await published.json()).toMatchObject({
+      hasChanges: false,
+      publishedNumber: 2,
+      published: { publisherName: 'Aino Virtanen' },
+    })
+    expect((await choices('n-1'))[0]).toMatchObject({
+      name: 'Short round',
+      questionCount: 3,
+    })
+    expect(await start('n-1')).toMatchObject({
+      itemCount: 3,
+      checklist: { name: 'Short round', number: 2 },
+    })
+    // The one that had started keeps its questions.
+    expect(await start('n-4')).toMatchObject({ id: old.id, itemCount: 12 })
+  })
+
+  it('cannot be used where they ask nothing', async () => {
+    await signIn('aino')
+    const { sections, version, name } = await read()
+    const { kind }: Building = await (
+      await send('GET', '/tenants/northside/buildings/n-4')
+    ).json()
+    const other = kind === 'retail' ? 'office' : 'retail'
+    await send('PUT', QUICK, {
+      name,
+      sections: sections.map((each) => ({ ...each, buildingKinds: [other] })),
+      version,
+    })
+    const published = await send('POST', `${QUICK}/publication`, {
+      version: version + 1,
+    })
+    expect(published.status).toBe(200)
+
+    expect((await choices('n-4')).map(({ id }) => id)).toEqual(['yearly'])
+    const started = await send('POST', '/tenants/northside/inspections', {
+      buildingId: 'n-4',
+      checklistId: 'quick',
+    })
+    expect(started.status).toBe(422)
+  })
+
+  it.each([
+    ['a range that is no number', { type: 'number', min: 'x' }],
+    ['a rule that is no rule', { askWhen: 7 }],
+    [
+      'too many answers',
+      {
+        type: 'several',
+        options: Array.from({ length: 21 }, (_, index) => ({
+          id: `${index}`,
+          label: `${index}`,
+          isFault: false,
+        })),
+      },
+    ],
+  ])('are not saved with %s', async (_, change) => {
+    await signIn('aino')
+    const { sections, version, name } = await read()
+    const [first, ...others] = sections
+    const items = [{ ...first.items[0], ...change }, ...first.items.slice(1)]
+    const saved = await send('PUT', QUICK, {
+      name,
+      sections: [{ ...first, items }, ...others],
+      version,
+    })
+    expect(saved.status).toBe(422)
+  })
+
+  it('are not saved for an unknown type of building', async () => {
+    await signIn('aino')
+    const { sections, version, name } = await read()
+    const saved = await send('PUT', QUICK, {
+      name,
+      sections: [{ ...sections[0], buildingKinds: ['castle'] }],
+      version,
+    })
+    expect(saved.status).toBe(422)
+  })
+
+  it('can be saved unfinished, but not published', async () => {
+    await signIn('aino')
+    const { sections, version, name } = await read()
+    const broken = sections.map((section) => ({ ...section, title: '' }))
+    const saved = await send('PUT', QUICK, { name, sections: broken, version })
+    expect(saved.status).toBe(200)
+
+    const published = await send('POST', `${QUICK}/publication`, {
+      version: version + 1,
+    })
+    expect(published.status).toBe(422)
+  })
+
+  it('start empty or as a copy, and cannot be used before they are published', async () => {
+    await signIn('aino')
+    const copy: Checklist = await (
+      await send('POST', ALL, { name: ' Winter ', copyOf: 'quick' })
+    ).json()
+    expect(copy).toMatchObject({
+      name: 'Winter',
+      questionCount: 12,
+      publishedNumber: null,
+    })
+    const started = await send('POST', '/tenants/northside/inspections', {
+      buildingId: 'n-4',
+      checklistId: copy.id,
+    })
+    expect(started.status).toBe(404)
+    // The copy belongs to this company only.
+    expect(
+      (await send('GET', `/tenants/harbour/checklists/${copy.id}`)).status,
+    ).toBe(403)
+  })
+})
+
+describe('the demo data', () => {
+  it('has only inspections that people could have submitted', async () => {
+    await signIn('aino')
+    const lists: ChecklistSummary[] = await (
+      await send('GET', '/tenants/northside/checklists')
+    ).json()
+    expect(lists.map(({ hasChanges }) => hasChanges)).toEqual([false, false])
+
+    const names = new Set<string>()
+    for (const page of [1, 2]) {
+      const { items }: InspectionPage = await (
+        await send('GET', `/tenants/northside/inspections?page=${page}`)
+      ).json()
+      for (const { id } of items) {
+        const { sections, answers, checklist }: Inspection = await (
+          await send('GET', `/tenants/northside/inspections/${id}`)
+        ).json()
+        names.add(checklist.name)
+        expect(isComplete(sections, answers)).toBe(true)
+        expect(visibleSections(sections, answers).length).toBeGreaterThan(3)
+      }
+    }
+    expect(names.size).toBe(2)
+  })
 })

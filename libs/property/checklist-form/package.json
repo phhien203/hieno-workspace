@@ -1,0 +1,28 @@
+{
+  "name": "@property/checklist-form",
+  "version": "0.0.0",
+  "description": "The questions of a checklist, for inspections and for trying a checklist",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "@angular/cdk": "catalog:",
+    "@angular/common": "catalog:",
+    "@angular/core": "catalog:",
+    "@angular/forms": "catalog:",
+    "@hieno/angular": "workspace:^",
+    "@property/api-contract": "workspace:^",
+    "@property/checklist-rules": "workspace:^"
+  },
+  "devDependencies": {
+    "@angular/compiler": "catalog:",
+    "@angular/compiler-cli": "catalog:",
+    "@angular/platform-browser": "catalog:",
+    "typescript": "catalog:"
+  }
+}

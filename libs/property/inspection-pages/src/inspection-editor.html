@@ -1,7 +1,7 @@
 <div class="progress">
   <div class="counts">
     <label for="inspection-progress"
-      >{{ answered() }} of {{ inspection().itemCount }} answered</label
+      >{{ counts().answeredCount }} of {{ counts().itemCount }} answered</label
     >
     <span class="saved"
       >{{ saveState() === 'saved' ? 'All answers saved' : saveState() ===
@@ -11,8 +11,8 @@
   <progress
     hnProgress
     id="inspection-progress"
-    [max]="inspection().itemCount"
-    [value]="answered()"
+    [max]="counts().itemCount"
+    [value]="counts().answeredCount"
   ></progress>
 
   <div role="alert">
@@ -51,21 +51,7 @@
 </div>
 
 <form novalidate (submit)="check($event)">
-  @for (section of sections(); track section.id) {
-  <section [attr.aria-labelledby]="'section-' + section.id">
-    <h2 hnHeading size="m" [id]="'section-' + section.id">
-      {{ section.title }}
-    </h2>
-    @for (item of section.items; track item.itemId) {
-    <property-answer-fields
-      [field]="item.field"
-      [inspectionId]="inspection().id"
-      [question]="item.question"
-      (uploading)="countUploads($event)"
-    />
-    }
-  </section>
-  }
+  <property-checklist-questions [form]="checklist" />
 
   <div role="alert">
     @if (submitProblem(); as text) {
@@ -90,9 +76,9 @@
   [(open)]="isConfirming"
 >
   <p id="about-submitting">
-    {{ faults() === 0 ? 'You found no faults.' : faults() === 1 ? 'You found 1
-    fault.' : 'You found ' + faults() + ' faults.' }} Nobody can change the
-    answers after this.
+    {{ counts().faultCount === 0 ? 'You found no faults.' : counts().faultCount
+    === 1 ? 'You found 1 fault.' : 'You found ' + counts().faultCount + '
+    faults.' }} Nobody can change the answers after this.
   </p>
   <div hnDialogActions>
     <button hnButton type="button" (click)="send()">Submit</button>

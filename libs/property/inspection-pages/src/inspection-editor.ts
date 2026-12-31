@@ -4,6 +4,7 @@ import {
   type OnInit,
   computed,
   effect,
+  forwardRef,
   inject,
   input,
   linkedSignal,
@@ -11,43 +12,40 @@ import {
   signal,
   untracked,
 } from '@angular/core'
-import {
-  type FieldTree,
-  applyEach,
-  applyWhen,
-  form,
-  maxLength,
-  pattern,
-  required,
-  submit,
-} from '@angular/forms/signals'
+import { submit } from '@angular/forms/signals'
 import { HnButton } from '@hieno/angular/button'
 import { HnDialog, HnDialogActions } from '@hieno/angular/dialog'
 import { HnNotification } from '@hieno/angular/notification'
 import { HnProgress } from '@hieno/angular/progress'
-import { HnHeading } from '@hieno/angular/typography'
 import type { Inspection } from '@property/api-contract'
-import { AnswerFields } from './answer-fields'
-import { type AnswerDraft, Autosave } from './autosave'
+import {
+  ChecklistQuestions,
+  PhotoStore,
+  checklistForm,
+  toDrafts,
+} from '@property/checklist-form'
+import { Autosave } from './autosave'
 import { InspectionsApi } from './inspections-api'
 
 /** The checklist of a draft. It saves each answer while people work. */
 @Component({
   selector: 'property-inspection-editor',
   imports: [
-    AnswerFields,
+    ChecklistQuestions,
     HnButton,
     HnDialog,
     HnDialogActions,
-    HnHeading,
     HnNotification,
     HnProgress,
   ],
   templateUrl: './inspection-editor.html',
   styleUrl: './inspection-editor.css',
+  providers: [
+    { provide: PhotoStore, useExisting: forwardRef(() => InspectionEditor) },
+  ],
   host: { '(window:beforeunload)': 'warn($event)' },
 })
-export class InspectionEditor implements OnInit {
+export class InspectionEditor implements OnInit, PhotoStore {
   private readonly api = inject(InspectionsApi)
 
   /** It does not change. The page makes a new editor for another version. */
@@ -57,59 +55,19 @@ export class InspectionEditor implements OnInit {
   readonly reload = output<void>()
 
   private readonly answers = linkedSignal(() =>
-    this.inspection().answers.map(
-      ({ itemId, result, note, photoIds }): AnswerDraft => ({
-        itemId,
-        result: result ?? '',
-        note,
-        photoIds,
-      }),
-    ),
+    toDrafts(this.inspection().sections, this.inspection().answers),
   )
-  protected readonly checklist = form(this.answers, (path) => {
-    applyEach(path, (answer) => {
-      required(answer.result, { message: 'Choose an answer' })
-      maxLength(answer.note, 1000)
-      applyWhen(
-        answer,
-        ({ value }) => value().result === 'fail',
-        (failed) => {
-          required(failed.note, { message: 'Describe what is wrong' })
-          pattern(failed.note, /\S/, { message: 'Describe what is wrong' })
-        },
-      )
-    })
-  })
-
-  /** The sections, with the fields of each item. */
-  protected readonly sections = computed(() => {
-    const indexes = new Map(
-      this.inspection().answers.map(({ itemId }, index) => [itemId, index]),
-    )
-    return this.inspection().sections.map(({ id, title, items }) => ({
-      id,
-      title,
-      items: items.flatMap(({ id: itemId, question }) => {
-        const index = indexes.get(itemId)
-        const field: FieldTree<AnswerDraft> | undefined =
-          index === undefined ? undefined : this.checklist[index]
-        return field ? [{ itemId, question, field }] : []
-      }),
-    }))
-  })
-
-  protected readonly answered = computed(
-    () => this.answers().filter(({ result }) => result).length,
+  protected readonly checklist = checklistForm(
+    () => this.inspection().sections,
+    this.answers,
   )
-  protected readonly faults = computed(
-    () => this.answers().filter(({ result }) => result === 'fail').length,
-  )
+  protected readonly counts = this.checklist.counts
 
   private readonly autosave = signal<Autosave | undefined>(undefined)
   protected readonly saveState = computed(
     () => this.autosave()?.state() ?? 'saved',
   )
-  private readonly uploads = signal(0)
+  private readonly uploads = this.checklist.uploads
   protected readonly hasUnsaved = computed(
     () => this.uploads() > 0 || !!this.autosave()?.hasUnsaved(),
   )
@@ -140,6 +98,14 @@ export class InspectionEditor implements OnInit {
     )
   }
 
+  addPhoto(photo: Blob): Promise<string> {
+    return this.api.addPhoto(this.inspection().id, photo)
+  }
+
+  photoUrl(id: string): string {
+    return this.api.photoUrl(id)
+  }
+
   /** Whether the router can go to another page. It saves first, and asks when that fails. */
   async canLeave(): Promise<boolean> {
     if (this.uploads() === 0 && (await this.autosave()?.flush())) return true
@@ -155,10 +121,6 @@ export class InspectionEditor implements OnInit {
     this.answerLeaving = undefined
   }
 
-  protected countUploads(change: 1 | -1) {
-    this.uploads.update((count) => count + change)
-  }
-
   protected warn(event: BeforeUnloadEvent) {
     if (this.hasUnsaved()) event.preventDefault()
   }
@@ -170,8 +132,8 @@ export class InspectionEditor implements OnInit {
   protected async check(event: Event) {
     event.preventDefault()
     this.submitProblem.set('')
-    await submit(this.checklist, async () => this.isConfirming.set(true))
-    this.checklist().errorSummary()[0]?.fieldTree().focusBoundControl()
+    await submit(this.checklist.fields, async () => this.isConfirming.set(true))
+    this.checklist.fields().errorSummary()[0]?.fieldTree().focusBoundControl()
   }
 
   protected async send() {

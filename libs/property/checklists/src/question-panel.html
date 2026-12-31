@@ -1,0 +1,230 @@
+<hn-field>
+  <label hnLabel>Question</label>
+  <input
+    hnInput
+    autocomplete="off"
+    class="first"
+    [attr.maxlength]="limits.question"
+    [value]="item().question"
+    (input)="write('question', $event)"
+  />
+</hn-field>
+<hn-field>
+  <label hnLabel>Help for the inspector</label>
+  <input
+    hnInput
+    autocomplete="off"
+    [attr.maxlength]="limits.help"
+    [value]="item().help"
+    (input)="write('help', $event)"
+  />
+</hn-field>
+<hn-field>
+  <label hnLabel>Type of answer</label>
+  <hn-native-select>
+    <select hnNativeSelectControl (change)="setType($event)">
+      @for (type of types; track type[0]) {
+      <option [selected]="type[0] === item().type" [value]="type[0]">
+        {{ type[1] }}
+      </option>
+      }
+    </select>
+  </hn-native-select>
+</hn-field>
+
+@if (hasOptions()) {
+<div class="group" role="group" aria-labelledby="options-heading">
+  <h3 hnHeading id="options-heading" size="xs">Answers</h3>
+  <ul>
+    @for (option of item().options; track option.id; let index = $index) {
+    <li class="option">
+      <hn-field>
+        <label hnLabel>Answer {{ index + 1 }}</label>
+        <input
+          hnInput
+          autocomplete="off"
+          [attr.maxlength]="limits.option"
+          [value]="option.label"
+          (input)="writeOption(option.id, $event)"
+        />
+      </hn-field>
+      <button
+        hnButton
+        size="small"
+        type="button"
+        variant="supplementary"
+        [attr.aria-label]="'Remove answer ' + (index + 1)"
+        (click)="removeOption(option.id)"
+      >
+        Remove
+      </button>
+      <hn-field class="is-fault">
+        <input
+          hnCheckbox
+          type="checkbox"
+          [attr.aria-label]="'Answer ' + (index + 1) + ' is a fault'"
+          [checked]="option.isFault"
+          (change)="editOption(option.id, { isFault: !option.isFault })"
+        />
+        <label hnLabel>Is a fault</label>
+      </hn-field>
+    </li>
+    }
+  </ul>
+  @if (item().options.length < limits.options) {
+  <div>
+    <button
+      hnButton
+      size="small"
+      type="button"
+      variant="secondary"
+      (click)="addOption()"
+    >
+      Add answer
+    </button>
+  </div>
+  } @else {
+  <p class="hint">A question can have {{ limits.options }} answers at most.</p>
+  }
+</div>
+} @if (item().type === 'number') {
+<div class="range">
+  <hn-field>
+    <label hnLabel>Unit</label>
+    <input
+      hnInput
+      autocomplete="off"
+      [attr.maxlength]="limits.unit"
+      [value]="item().unit"
+      (input)="write('unit', $event)"
+    />
+  </hn-field>
+  <hn-field>
+    <label hnLabel>Lowest</label>
+    <input
+      hnInput
+      step="any"
+      type="number"
+      [value]="item().min ?? ''"
+      (change)="setLimit('min', $event)"
+    />
+  </hn-field>
+  <hn-field>
+    <label hnLabel>Highest</label>
+    <input
+      hnInput
+      step="any"
+      type="number"
+      [value]="item().max ?? ''"
+      (change)="setLimit('max', $event)"
+    />
+  </hn-field>
+</div>
+<p class="hint">A number outside these is a fault.</p>
+} @if (item().type !== 'text') {
+<hn-field>
+  <label hnLabel>A fault here is</label>
+  <hn-native-select>
+    <select hnNativeSelectControl (change)="setSeverity($event)">
+      @for (severity of severities; track severity[0]) {
+      <option
+        [selected]="severity[0] === item().severity"
+        [value]="severity[0]"
+      >
+        {{ severity[1] }}
+      </option>
+      }
+    </select>
+  </hn-native-select>
+</hn-field>
+}
+
+<hn-field>
+  <input
+    hnCheckbox
+    type="checkbox"
+    [checked]="item().isRequired"
+    (change)="toggleRequired()"
+  />
+  <label hnLabel>Inspectors have to answer</label>
+</hn-field>
+
+<div class="group">
+  <hn-field>
+    <label hnLabel>Ask this</label>
+    <hn-native-select>
+      <select hnNativeSelectControl (change)="setSource($event)">
+        <option value="" [selected]="!item().askWhen">Always</option>
+        @if (item().askWhen && !source()) {
+        <option disabled selected value="gone">Choose a question again</option>
+        } @for (each of sources(); track each.item.id) {
+        <option
+          [selected]="each.item.id === item().askWhen?.itemId"
+          [value]="each.item.id"
+        >
+          Only after: {{ each.name }}
+        </option>
+        }
+      </select>
+    </hn-native-select>
+    <hn-helper-text
+      >A rule can depend on earlier questions with fixed
+      answers.</hn-helper-text
+    >
+  </hn-field>
+  @if (source(); as source) {
+  <fieldset hnSelectionGroup>
+    <legend hnLegend>When the answer is</legend>
+    @for (answer of ruleAnswers(); track answer.value) {
+    <hn-field>
+      <input
+        hnCheckbox
+        type="checkbox"
+        [checked]="answer.isChosen"
+        (change)="toggleRuleAnswer(answer.value)"
+      />
+      <label hnLabel>{{ answer.label }}</label>
+    </hn-field>
+    }
+  </fieldset>
+  }
+</div>
+
+<div class="actions">
+  <button
+    hnButton
+    size="small"
+    type="button"
+    variant="secondary"
+    (click)="moved.emit(-1)"
+  >
+    Move up
+  </button>
+  <button
+    hnButton
+    size="small"
+    type="button"
+    variant="secondary"
+    (click)="moved.emit(1)"
+  >
+    Move down
+  </button>
+  <button
+    hnButton
+    size="small"
+    type="button"
+    variant="secondary"
+    (click)="duplicated.emit()"
+  >
+    Duplicate
+  </button>
+  <button
+    hnButton
+    size="small"
+    type="button"
+    variant="secondary"
+    (click)="removed.emit()"
+  >
+    Remove question
+  </button>
+</div>

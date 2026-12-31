@@ -5,22 +5,28 @@ import {
   type HnStatusLabelVariant,
 } from '@hieno/angular/status-label'
 import { HnHeading } from '@hieno/angular/typography'
-import type { AnswerResult, Inspection } from '@property/api-contract'
+import type { Inspection } from '@property/api-contract'
+import { SeverityLabel } from '@property/checklist-form'
+import {
+  formatAnswer,
+  isFault,
+  visibleSections,
+} from '@property/checklist-rules'
 import { InspectionsApi } from './inspections-api'
-import { RESULT_NAMES } from './result-names'
-
-const VARIANTS: Readonly<Record<AnswerResult, HnStatusLabelVariant>> = {
-  pass: 'success',
-  fail: 'error',
-  'not-applicable': 'neutral',
-}
 
 /** An inspection that this person can only read. */
 @Component({
   selector: 'property-inspection-summary',
-  imports: [DatePipe, HnHeading, HnStatusLabel],
+  imports: [DatePipe, HnHeading, HnStatusLabel, SeverityLabel],
   template: `
     <dl>
+      <div>
+        <dt>Checklist</dt>
+        <dd>
+          {{ inspection().checklist.name }}, version
+          {{ inspection().checklist.number }}
+        </dd>
+      </div>
       <div>
         <dt>Inspector</dt>
         <dd>{{ inspection().inspectorName }}</dd>
@@ -59,10 +65,22 @@ const VARIANTS: Readonly<Record<AnswerResult, HnStatusLabelVariant>> = {
             <li>
               <div class="answer">
                 <span>{{ item.question }}</span>
-                <span hnStatusLabel [variant]="item.variant">{{
-                  item.result
-                }}</span>
+                <span class="result">
+                  @if (item.checkVariant; as variant) {
+                    <span hnStatusLabel [variant]="variant">{{
+                      item.answer
+                    }}</span>
+                  } @else if (!item.isText) {
+                    <span>{{ item.answer }}</span>
+                  }
+                  @if (item.isFault) {
+                    <property-severity-label [severity]="item.severity" />
+                  }
+                </span>
               </div>
+              @if (item.isText) {
+                <p class="note">{{ item.answer }}</p>
+              }
               @if (item.note) {
                 <p class="note">{{ item.note }}</p>
               }
@@ -91,20 +109,28 @@ export class InspectionSummaryView {
 
   protected readonly sections = computed(() => {
     const { answers, sections } = this.inspection()
-    return sections.map(({ id, title, items }) => ({
+    return visibleSections(sections, answers).map(({ id, title, items }) => ({
       id,
       title,
       items: items.map((item) => {
         const answer = answers.find(({ itemId }) => itemId === item.id)
-        const result = answer?.result
+        const values = answer?.values ?? []
         return {
           ...item,
-          result: result ? RESULT_NAMES[result] : 'Not answered',
-          variant: result ? VARIANTS[result] : 'neutral',
+          answer: formatAnswer(item, values) || 'No answer',
+          isFault: isFault(item, values),
+          isText: item.type === 'text' && values.length > 0,
+          checkVariant:
+            item.type === 'check' ? variantOf(values[0]) : undefined,
           note: answer?.note ?? '',
           photos: (answer?.photoIds ?? []).map((id) => this.api.photoUrl(id)),
         }
       }),
     }))
   })
+}
+
+function variantOf(value: string | undefined): HnStatusLabelVariant {
+  if (value === 'pass') return 'success'
+  return value === 'fail' ? 'error' : 'neutral'
 }

@@ -116,6 +116,89 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/tenants/{tenant}/buildings/{buildingId}/checklists": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The slug of the company. The answer is 403 when the person is not a member, also when the company does not exist. */
+                tenant: components["parameters"]["Tenant"];
+                buildingId: string;
+            };
+            cookie?: never;
+        };
+        /** The published checklists that ask something in this building, by name */
+        get: operations["listChecklistChoices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenants/{tenant}/checklists": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The slug of the company. The answer is 403 when the person is not a member, also when the company does not exist. */
+                tenant: components["parameters"]["Tenant"];
+            };
+            cookie?: never;
+        };
+        /** The checklists of the company with their drafts, by name. Only for people who manage them. */
+        get: operations["listChecklists"];
+        put?: never;
+        post: operations["createChecklist"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenants/{tenant}/checklists/{checklistId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The slug of the company. The answer is 403 when the person is not a member, also when the company does not exist. */
+                tenant: components["parameters"]["Tenant"];
+                checklistId: components["parameters"]["Checklist"];
+            };
+            cookie?: never;
+        };
+        get: operations["getChecklist"];
+        /** Save the draft. Inspectors do not see it, so it can be unfinished. */
+        put: operations["saveChecklist"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenants/{tenant}/checklists/{checklistId}/publication": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The slug of the company. The answer is 403 when the person is not a member, also when the company does not exist. */
+                tenant: components["parameters"]["Tenant"];
+                checklistId: components["parameters"]["Checklist"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** New inspections use the saved draft from now on. Older ones keep their questions. */
+        post: operations["publishChecklist"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/tenants/{tenant}/inspections": {
         parameters: {
             query?: never;
@@ -309,7 +392,7 @@ export interface components {
          */
         Role: "admin" | "inspector";
         /** @enum {string} */
-        Permission: "building.read" | "building.create" | "building.update" | "inspection.read" | "inspection.perform" | "brand.update";
+        Permission: "building.read" | "building.create" | "building.update" | "inspection.read" | "inspection.perform" | "brand.update" | "checklist.manage";
         Membership: {
             tenant: components["schemas"]["Tenant"];
             role: components["schemas"]["Role"];
@@ -354,32 +437,93 @@ export interface components {
         };
         /** @enum {string} */
         InspectionStatus: "draft" | "submitted";
-        /** @enum {string} */
-        AnswerResult: "pass" | "fail" | "not-applicable";
         Answer: {
             itemId: string;
-            /** @description Null before somebody chooses one */
-            result: components["schemas"]["AnswerResult"] | null;
-            /** @description A failed item needs one before the inspection is submitted */
+            /** @description Empty before somebody answers. For `check` it is `pass`, `fail` or `not-applicable`. For `choice` and `several` it is the ids of options. For `number` and `text` it is what people wrote. */
+            values: string[];
+            /** @description A fault needs one before the inspection is submitted */
             note: string;
             photoIds: string[];
         };
         AnswerUpdate: {
-            result: components["schemas"]["Answer"]["result"];
+            values: components["schemas"]["Answer"]["values"];
             note: components["schemas"]["Answer"]["note"];
             photoIds: components["schemas"]["Answer"]["photoIds"];
             version: components["schemas"]["Version"];
             /** @description Send the same id when you try a save again. If the first one arrived and only its answer was lost, this is not a conflict. */
             saveId: string;
         };
+        /** @enum {string} */
+        QuestionType: "check" | "choice" | "several" | "number" | "text";
+        /** @enum {string} */
+        Severity: "minor" | "serious" | "urgent";
+        ChecklistOption: {
+            id: string;
+            label: string;
+            isFault: boolean;
+        };
+        /** @description Ask only when an earlier question has one of these answers. When that question is not asked, this one is not either. */
+        ChecklistCondition: {
+            itemId: string;
+            values: string[];
+        };
         ChecklistItem: {
             id: string;
             question: string;
+            help: string;
+            type: components["schemas"]["QuestionType"];
+            isRequired: boolean;
+            severity: components["schemas"]["Severity"];
+            /** @description Only for `choice` and `several` */
+            options: components["schemas"]["ChecklistOption"][];
+            /** @description Only for `number` */
+            unit: string;
+            /** @description Only for `number`. Less than this is a fault. */
+            min: number | null;
+            /** @description Only for `number`. More than this is a fault. */
+            max: number | null;
+            askWhen: components["schemas"]["ChecklistCondition"] | null;
         };
         ChecklistSection: {
             id: string;
             title: string;
+            /** @description Ask only in these types of building. Empty means all. */
+            buildingKinds: components["schemas"]["BuildingKind"][];
             items: components["schemas"]["ChecklistItem"][];
+        };
+        ChecklistChoice: {
+            id: string;
+            name: string;
+            /** @description For this type of building, also those that depend on an answer */
+            questionCount: number;
+        };
+        ChecklistSummary: {
+            id: string;
+            name: string;
+            questionCount: number;
+            /** Format: date-time */
+            updatedAt: string;
+            /** @description 1 for what was published first. Null when nothing is published. */
+            publishedNumber: number | null;
+            /** @description Whether the draft is different from what is published */
+            hasChanges: boolean;
+        };
+        ChecklistUpdate: {
+            name: string;
+            /** @description With 300 questions at most, all with their own ids */
+            sections: components["schemas"]["ChecklistSection"][];
+            version: components["schemas"]["Version"];
+        };
+        Checklist: components["schemas"]["ChecklistSummary"] & components["schemas"]["ChecklistUpdate"] & {
+            published: components["schemas"]["PublishedChecklist"] | null;
+        };
+        PublishedChecklist: {
+            number: number;
+            /** Format: date-time */
+            publishedAt: string;
+            publisherName: string;
+            name: string;
+            sections: components["schemas"]["ChecklistSection"][];
         };
         InspectionSummary: {
             id: string;
@@ -387,6 +531,11 @@ export interface components {
                 id: string;
                 name: string;
                 address: string;
+            };
+            checklist: {
+                name: string;
+                /** @description Which publication it was */
+                number: number;
             };
             status: components["schemas"]["InspectionStatus"];
             /** @description Whether the person who asks can change it */
@@ -396,13 +545,14 @@ export interface components {
             startedAt: string;
             /** Format: date-time */
             submittedAt: string | null;
+            /** @description Only questions that the answers so far ask */
             itemCount: number;
             answeredCount: number;
             faultCount: number;
         };
         Inspection: components["schemas"]["InspectionSummary"] & {
             version: components["schemas"]["Version"];
-            /** @description A copy of the checklist at the start. Later changes do not reach it. */
+            /** @description A copy at the start, with only the sections for this type of building */
             sections: components["schemas"]["ChecklistSection"][];
             /** @description One for each item, in the same order */
             answers: components["schemas"]["Answer"][];
@@ -416,8 +566,10 @@ export interface components {
         Fault: {
             id: string;
             inspectionId: string;
-            /** @description What should be true about the building */
             question: string;
+            /** @description As people read it, such as 0.4 bar */
+            answer: string;
+            severity: components["schemas"]["Severity"];
             note: string;
             photoIds: string[];
             /** Format: date-time */
@@ -443,6 +595,15 @@ export interface components {
                 "application/json": components["schemas"]["Building"];
             };
         };
+        /** @description The checklist */
+        Checklist: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["Checklist"];
+            };
+        };
         /** @description The inspection */
         Inspection: {
             headers: {
@@ -466,6 +627,7 @@ export interface components {
         /** @description The slug of the company. The answer is 403 when the person is not a member, also when the company does not exist. */
         Tenant: string;
         Inspection: string;
+        Checklist: string;
     };
     requestBodies: {
         Building: {
@@ -688,6 +850,156 @@ export interface operations {
             404: components["responses"]["Problem"];
         };
     };
+    listChecklistChoices: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The slug of the company. The answer is 403 when the person is not a member, also when the company does not exist. */
+                tenant: components["parameters"]["Tenant"];
+                buildingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The checklists as they are published, without the drafts */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChecklistChoice"][];
+                };
+            };
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+        };
+    };
+    listChecklists: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The slug of the company. The answer is 403 when the person is not a member, also when the company does not exist. */
+                tenant: components["parameters"]["Tenant"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The checklists */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChecklistSummary"][];
+                };
+            };
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+        };
+    };
+    createChecklist: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The slug of the company. The answer is 403 when the person is not a member, also when the company does not exist. */
+                tenant: components["parameters"]["Tenant"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                    /** @description The id of a checklist to start with, or null for an empty one */
+                    copyOf: string | null;
+                };
+            };
+        };
+        responses: {
+            201: components["responses"]["Checklist"];
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+            422: components["responses"]["Problem"];
+        };
+    };
+    getChecklist: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The slug of the company. The answer is 403 when the person is not a member, also when the company does not exist. */
+                tenant: components["parameters"]["Tenant"];
+                checklistId: components["parameters"]["Checklist"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Checklist"];
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+        };
+    };
+    saveChecklist: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The slug of the company. The answer is 403 when the person is not a member, also when the company does not exist. */
+                tenant: components["parameters"]["Tenant"];
+                checklistId: components["parameters"]["Checklist"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChecklistUpdate"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Checklist"];
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
+            422: components["responses"]["Problem"];
+        };
+    };
+    publishChecklist: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The slug of the company. The answer is 403 when the person is not a member, also when the company does not exist. */
+                tenant: components["parameters"]["Tenant"];
+                checklistId: components["parameters"]["Checklist"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    version: number;
+                };
+            };
+        };
+        responses: {
+            200: components["responses"]["Checklist"];
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
+            422: components["responses"]["Problem"];
+        };
+    };
     listInspections: {
         parameters: {
             query?: {
@@ -732,6 +1044,8 @@ export interface operations {
             content: {
                 "application/json": {
                     buildingId: string;
+                    /** @description It has to be published */
+                    checklistId: string;
                 };
             };
         };
@@ -741,6 +1055,7 @@ export interface operations {
             401: components["responses"]["Problem"];
             403: components["responses"]["Problem"];
             404: components["responses"]["Problem"];
+            422: components["responses"]["Problem"];
         };
     };
     getInspection: {

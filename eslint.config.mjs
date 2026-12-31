@@ -46,7 +46,15 @@ export default [
             },
             {
               sourceTag: 'type:util',
-              onlyDependOnLibsWithTags: [],
+              onlyDependOnLibsWithTags: ['type:contract'],
+            },
+            {
+              sourceTag: 'type:ui',
+              onlyDependOnLibsWithTags: [
+                'type:contract',
+                'type:util',
+                'scope:design-system',
+              ],
             },
             {
               sourceTag: 'type:mock',
@@ -62,6 +70,7 @@ export default [
                 'type:data-access',
                 'type:contract',
                 'type:util',
+                'type:ui',
                 'scope:design-system',
               ],
             },

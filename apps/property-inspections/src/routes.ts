@@ -39,6 +39,12 @@ export const routes: Routes = [
           import('@property/inspection-pages').then((m) => m.INSPECTION_ROUTES),
       },
       {
+        path: 'checklists',
+        canActivate: [permissionGuard('checklist.manage')],
+        loadChildren: () =>
+          import('@property/checklists').then((m) => m.CHECKLIST_ROUTES),
+      },
+      {
         path: 'branding',
         title: 'Branding',
         canActivate: [permissionGuard('brand.update')],

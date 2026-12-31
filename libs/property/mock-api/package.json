@@ -13,6 +13,7 @@
   "dependencies": {
     "@property/api-contract": "workspace:^",
     "@property/brand-colors": "workspace:^",
+    "@property/checklist-rules": "workspace:^",
     "msw": "catalog:"
   },
   "devDependencies": {

@@ -3,6 +3,7 @@ import { delay } from 'msw/utils/delay'
 import { problem, sessionOf } from './backend'
 import { brandHandlers } from './brand-handlers'
 import { buildingHandlers } from './building-handlers'
+import { checklistHandlers } from './checklist-handlers'
 import { USERS } from './companies'
 import { inspectionHandlers } from './inspection-handlers'
 import { delayFor, readSettings } from './settings'
@@ -60,6 +61,7 @@ export function createHandlers(storage: Storage) {
 
     ...brandHandlers(store),
     ...buildingHandlers(store),
+    ...checklistHandlers(store),
     ...inspectionHandlers(store),
   ]
 }

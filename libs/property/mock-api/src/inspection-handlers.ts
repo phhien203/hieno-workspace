@@ -1,21 +1,24 @@
 import type { Answer, AnswerUpdate } from '@property/api-contract'
+import { isComplete, withoutHidden } from '@property/checklist-rules'
 import { http, HttpResponse } from 'msw/http'
 import { conflict, invalid, notFound, problem, refuse } from './backend'
-import { CHECKLIST } from './checklist'
 import { pageOf } from './page-of'
 import type { MockStore } from './store'
+import { toChoice } from './stored-checklist'
 import {
   type StoredInspection,
   canEdit,
-  isComplete,
   newInspection,
   toInspection,
   toSummary,
 } from './stored-inspection'
 
-const RESULTS: readonly unknown[] = ['pass', 'fail', 'not-applicable', null]
-const MAX_NOTE = 1000
+const MAX_TEXT = 1000
+const MAX_VALUES = 20
 const MAX_PHOTOS = 3
+
+const isText = (value: unknown) =>
+  typeof value === 'string' && value.length <= MAX_TEXT
 
 function toBase64(bytes: Uint8Array): string {
   let text = ''
@@ -74,10 +77,14 @@ export function inspectionHandlers(store: MockStore) {
         const refusal = refuse(store, tenant, 'inspection.perform')
         if (refusal) return refusal
 
-        const { buildingId } = (await request.json()) as { buildingId: string }
-        if (!store.buildingsOf(tenant).some(({ id }) => id === buildingId)) {
-          return notFound()
+        const { buildingId, checklistId } = (await request.json()) as {
+          buildingId: string
+          checklistId: string
         }
+        const building = store
+          .buildingsOf(tenant)
+          .find(({ id }) => id === buildingId)
+        if (!building) return notFound()
         const draft = store
           .inspectionsOf(tenant)
           .find(
@@ -86,10 +93,17 @@ export function inspectionHandlers(store: MockStore) {
           )
         if (draft) return HttpResponse.json(show(tenant, draft))
 
+        const checklist = store
+          .checklistsOf(tenant)
+          .find(({ id }) => id === checklistId)
+        if (!checklist?.published) return notFound()
+        // Without questions, a building would pass that nobody looked at.
+        if (!toChoice(checklist, building)) return invalid()
+
         const inspection = newInspection(
-          buildingId,
+          building,
           store.userId ?? '',
-          CHECKLIST,
+          checklist.published,
         )
         store.saveInspection(tenant, inspection)
         return HttpResponse.json(show(tenant, inspection), { status: 201 })
@@ -122,9 +136,10 @@ export function inspectionHandlers(store: MockStore) {
         const before = answers.find(({ itemId }) => itemId === params['itemId'])
         if (!before) return notFound()
         if (
-          !RESULTS.includes(update.result) ||
-          typeof update.note !== 'string' ||
-          update.note.length > MAX_NOTE ||
+          !Array.isArray(update.values) ||
+          update.values.length > MAX_VALUES ||
+          !update.values.every(isText) ||
+          !isText(update.note) ||
           update.photoIds.length > MAX_PHOTOS ||
           !update.photoIds.every((id) => store.photo(tenant, id))
         ) {
@@ -133,7 +148,7 @@ export function inspectionHandlers(store: MockStore) {
 
         const answer: Answer = {
           itemId: before.itemId,
-          result: update.result,
+          values: update.values,
           note: update.note,
           photoIds: update.photoIds,
         }
@@ -192,15 +207,21 @@ export function inspectionHandlers(store: MockStore) {
         const { refusal, inspection } = draftFor(tenant, params['id'])
         if (refusal) return refusal
         if (version !== inspection.version) return conflict()
-        if (!isComplete(inspection)) return invalid()
+        const { sections } = inspection
+        if (!isComplete(sections, inspection.answers)) return invalid()
 
         const now = new Date()
         const submitted: StoredInspection = {
           ...inspection,
+          answers: withoutHidden(sections, inspection.answers),
           submittedAt: now.toISOString(),
           version: version + 1,
         }
         store.saveInspection(tenant, submitted)
+        const kept = new Set(submitted.answers.flatMap((each) => each.photoIds))
+        for (const id of inspection.answers.flatMap((each) => each.photoIds)) {
+          if (!kept.has(id)) store.removePhoto(tenant, id)
+        }
 
         const building = store
           .buildingsOf(tenant)

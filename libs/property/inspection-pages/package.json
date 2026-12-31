@@ -20,6 +20,8 @@
     "@ng-icons/core": "catalog:",
     "@ng-icons/lucide": "catalog:",
     "@property/api-contract": "workspace:^",
+    "@property/checklist-form": "workspace:^",
+    "@property/checklist-rules": "workspace:^",
     "@property/tenancy": "workspace:^",
     "rxjs": "catalog:"
   },

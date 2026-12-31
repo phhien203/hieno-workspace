@@ -6,6 +6,7 @@ import type {
   InspectionPage,
   InspectionStatus,
 } from '@property/api-contract'
+import { valuesOf } from '@property/checklist-form'
 import { CurrentTenant } from '@property/tenancy'
 import { firstValueFrom, map } from 'rxjs'
 import type { Save } from './autosave'
@@ -38,9 +39,9 @@ export class InspectionsApi {
 
   /** Gives the new version. */
   saveAnswer(id: string, { answer, saveId }: Save, version: number) {
-    const { itemId, result, note, photoIds } = answer
+    const { itemId, note, photoIds } = answer
     const update: AnswerUpdate = {
-      result: result || null,
+      values: valuesOf(answer),
       note,
       photoIds: [...photoIds],
       version,

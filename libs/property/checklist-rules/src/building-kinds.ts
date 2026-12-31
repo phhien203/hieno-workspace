@@ -6,3 +6,5 @@ export const KIND_NAMES: Readonly<Record<BuildingKind, string>> = {
   retail: 'Retail',
   public: 'Public',
 }
+
+export const BUILDING_KINDS = Object.keys(KIND_NAMES) as readonly BuildingKind[]
