@@ -206,7 +206,7 @@ The routes in `apps/property-inspections/vercel.json` are written out on purpose
 
 ## The hosted real backend
 
-It is at https://property.hien.page, with Keycloak at https://auth.hien.page, on a server with k3s. The manifests and the passwords are in the private repository `hp-gitops`, in `overlays/property/prod`. Accounts are for people we invite.
+It is at https://property.hien.page, with Keycloak at https://auth.hien.page, on a server with k3s. The manifests and the passwords are in the private repository `hp-gitops`, in `overlays/property/prod`. The sign-in page shows the usernames and passwords of the demo accounts to everybody, so there may only be demo data.
 
 - The BFF serves the built app, so both have one origin. `build-bff` makes that build.
 - A tag such as `property-v0.1.1` makes the images, and Argo CD starts them. A push to `main` does not.

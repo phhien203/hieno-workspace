@@ -30,6 +30,16 @@ test('people come back to the page that they wanted', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Checklists' })).toBeHidden()
 })
 
+test('the sign-in page shows accounts to try the demo', async ({ page }) => {
+  await page.goto('/sign-in')
+  const accounts = page.getByRole('table', { name: 'Accounts to try the demo' })
+  for (const name of ['aino', 'mikko', 'sofia', 'noora']) {
+    await expect(
+      accounts.getByRole('cell', { name, exact: true }),
+    ).toBeVisible()
+  }
+})
+
 test('scripts in the browser cannot read the session or a token', async ({
   page,
   context,
