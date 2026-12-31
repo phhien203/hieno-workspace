@@ -1,0 +1,9 @@
+# For deployments by hand. Nx takes the project.json in a built Storybook for a project.
+.angular
+.env*
+.git
+.nx
+dist
+dist-storybook
+node_modules
+test-output

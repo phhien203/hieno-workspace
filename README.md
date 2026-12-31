@@ -69,7 +69,7 @@ npx vercel@latest --prod
 
 ### Analytics
 
-The published Storybook uses [Vercel Web Analytics](https://vercel.com/docs/analytics) to count page views. The code is in `.storybook/manager.ts` of both packages. It reports each story as `/story/<id>` and each docs page as `/docs/<id>`, because Storybook changes only the query of the URL, which Vercel does not count. `storybook dev` reports nothing, and the `@hieno/*` packages contain no analytics.
+The published Storybook uses [Vercel Web Analytics](https://vercel.com/docs/analytics) to count page views. The code is in `.storybook/manager.ts` of both packages. Turn on Web Analytics in the Vercel project first; until then, a Storybook reports nothing. It reports each story as `/story/<id>` and each docs page as `/docs/<id>`, because Storybook changes only the query of the URL, which Vercel does not count. `storybook dev` reports nothing, and the `@hieno/*` packages contain no analytics.
 
 ## Development
 
