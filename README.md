@@ -60,7 +60,9 @@ npx vercel@latest --prod   # production
 
 ### React
 
-The Storybook of React is at **https://hieno-react-design-system.vercel.app**, from the Vercel project `hieno-react-design-system`. Its root directory is `libs/react`, so it uses `libs/react/vercel.json`. The project is not connected to the repository, so deploy it by hand. Use a checkout that is not linked to the project of Angular, such as a Git worktree, and run the commands from the repository root:
+The Storybook of React is at **https://hieno-react-design-system.vercel.app**, from the Vercel project `hieno-react-design-system`. Its root directory is `libs/react`, so it uses `libs/react/vercel.json`. The project is connected to this repository in the same way as the project of Angular.
+
+To deploy it by hand, use a checkout that is not linked to the project of Angular, such as a Git worktree, and run these from the repository root:
 
 ```sh
 npx vercel@latest link --project hieno-react-design-system
