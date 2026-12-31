@@ -4,8 +4,8 @@ import type { BuildingPage, Session } from '@property/api-contract'
 import { sql } from 'kysely'
 import { afterAll, beforeAll, expect, it } from 'vitest'
 import { createApp } from './app.ts'
-import { PERMISSIONS } from './companies.ts'
-import { connect } from './database.ts'
+import { PERMISSIONS } from './common/tenancy/companies.ts'
+import { connect } from './infra/db/database.ts'
 
 // Its own companies, so it does not touch the demo data.
 const owner = connect(process.env['OWNER_DATABASE_URL'] ?? '')

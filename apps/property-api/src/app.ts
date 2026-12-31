@@ -5,11 +5,11 @@ import {
   noSuchRoute,
 } from '@property/http-server'
 import express, { type Express } from 'express'
-import { sql } from 'kysely'
-import { buildingRoutes } from './building-routes.ts'
-import type { Database } from './database.ts'
-import { sessionRoutes } from './session-routes.ts'
-import { type TokenReader, requirePerson } from './tokens.ts'
+import { type TokenReader, requirePerson } from './common/auth/tokens.ts'
+import type { Database } from './infra/db/database.ts'
+import { buildingRoutes } from './modules/buildings/buildings.routes.ts'
+import { healthRoutes } from './modules/health/health.routes.ts'
+import { sessionRoutes } from './modules/session/session.routes.ts'
 
 export interface AppParts {
   readonly database: Database
@@ -21,12 +21,7 @@ export function createApp({ database, readToken, logger }: AppParts): Express {
   const app = express()
   app.disable('x-powered-by')
   app.use(identifyRequests(logger))
-
-  app.get('/health', (_request, response) => void response.json({}))
-  app.get('/ready', async (_request, response) => {
-    await sql`select 1`.execute(database)
-    response.json({})
-  })
+  app.use(healthRoutes(database))
 
   // Nothing below answers without a token.
   app.use(requirePerson(readToken))

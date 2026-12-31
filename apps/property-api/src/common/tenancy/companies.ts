@@ -1,8 +1,8 @@
 import type { Permission, Role } from '@property/api-contract'
 import { HttpProblem } from '@property/http-server'
 import { sql } from 'kysely'
-import type { Database, Work } from './database.ts'
-import type { Person } from './tokens.ts'
+import type { Database, Work } from '../../infra/db/database.ts'
+import type { Person } from '../auth/tokens.ts'
 
 /**
  * What people can do with each role. It has only what this API can do so far, so the app does not

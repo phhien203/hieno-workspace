@@ -1,19 +1,21 @@
 import {
-  HttpProblem,
   type Logger,
   handleErrors,
   identifyRequests,
   noSuchRoute,
 } from '@property/http-server'
-import express, { type Express, type RequestHandler } from 'express'
-import { Access } from './access.ts'
-import { appFiles, safePages } from './app-files.ts'
-import { apiProxy } from './api-proxy.ts'
-import { authRoutes } from './auth-routes.ts'
-import { sessionCookie } from './cookies.ts'
-import type { Keycloak } from './keycloak.ts'
-import { Sessions } from './sessions.ts'
-import type { Storage } from './storage.ts'
+import express, { type Express } from 'express'
+import { onlyFromTheApp } from './common/only-from-the-app.ts'
+import { Access } from './common/session/access.ts'
+import { sessionCookie } from './common/session/cookies.ts'
+import { Sessions } from './common/session/sessions.ts'
+import type { Keycloak } from './infra/keycloak.ts'
+import type { Storage } from './infra/valkey-storage.ts'
+import { apiProxy } from './modules/api-proxy/api-proxy.ts'
+import { appFiles, safePages } from './modules/app-files/app-files.ts'
+import { authRoutes } from './modules/auth/auth.routes.ts'
+import { signOut } from './modules/auth/sign-out.ts'
+import { healthRoutes } from './modules/health/health.routes.ts'
 
 export interface AppParts {
   readonly publicUrl: URL
@@ -30,54 +32,27 @@ export function createApp(parts: AppParts): Express {
   const { publicUrl, apiUrl, storage, key, keycloak, logger } = parts
   const sessions = new Sessions(storage, key)
   const access = new Access(sessions, keycloak)
+  const toApi = apiProxy(apiUrl, async (request) => {
+    const id = sessionCookie.read(request)
+    return id ? access.tokenOf(id) : undefined
+  })
 
   const app = express()
   app.disable('x-powered-by')
   app.use(identifyRequests(logger))
   app.use(safePages)
-  app.get('/health', (_request, response) => void response.json({}))
+  app.use(healthRoutes())
 
   app.use('/auth', authRoutes({ publicUrl, key, keycloak, sessions }))
 
   app.use('/api', onlyFromTheApp)
-  app.delete('/api/session', async (request, response) => {
-    const id = sessionCookie.read(request)
-    const tokens = id && (await sessions.read(id))
-    if (id && tokens) {
-      // First Keycloak: when it fails, people are still signed in, and see that.
-      await keycloak.signOut(tokens)
-      await sessions.end(id)
-    }
-    sessionCookie.clear(response)
-    response.status(204).end()
-  })
-  app.get('/api/session', forward())
-  app.all('/api/tenants/*path', forward())
+  app.delete('/api/session', signOut(sessions, keycloak))
+  app.get('/api/session', toApi)
+  app.all('/api/tenants/*path', toApi)
 
   app.use(['/api', '/auth'], noSuchRoute)
   if (parts.appFolder) app.use(appFiles(parts.appFolder))
   app.use(noSuchRoute)
   app.use(handleErrors)
   return app
-
-  function forward() {
-    return apiProxy(apiUrl, async (request) => {
-      const id = sessionCookie.read(request)
-      return id ? access.tokenOf(id) : undefined
-    })
-  }
-}
-
-/**
- * Other sites can make a browser send a request with our cookie, but not with this header: the
- * browser asks us first, and we never say yes.
- */
-const onlyFromTheApp: RequestHandler = (request, _response, next) => {
-  if (
-    !['GET', 'HEAD'].includes(request.method) &&
-    request.get('x-requested-by') !== 'property-inspections'
-  ) {
-    throw new HttpProblem(403, 'forbidden', 'This is not from the app')
-  }
-  next()
 }

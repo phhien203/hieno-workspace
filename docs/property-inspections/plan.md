@@ -77,6 +77,17 @@ The libraries have no build of their own. The app compiles their source.
 
 The app uses the Angular CLI from its own folder, like `apps/ssr`, because pnpm installs packages there and not in the root. `prebundle` is off in `angular.json`: with it, the dev server cannot find the packages that the libraries use, and takes our TypeScript source for finished packages.
 
+### Folders of the servers
+
+`apps/property-api` and `apps/property-bff` have the same folders in `src`:
+
+- `modules/`: one folder for each part of the API, such as `buildings`. Modules do not import each other.
+- `common/`: what several modules use, such as companies, tokens and sessions.
+- `infra/`: PostgreSQL, Valkey and Keycloak.
+- `config/`: the settings from the environment.
+
+`main.ts` connects everything, and `app.ts` puts the modules together. What both servers need is in `libs/property/http-server`.
+
 ### Inspections
 
 - Admins and inspectors can both inspect. Only the person who started a draft changes it. Others with permission read it.

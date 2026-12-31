@@ -1,4 +1,4 @@
-import type { Keycloak, Tokens } from './keycloak.ts'
+import type { Keycloak, Tokens } from '../../infra/keycloak.ts'
 import type { Sessions } from './sessions.ts'
 
 /** Refresh a little early, so a token does not end on its way to the API. */

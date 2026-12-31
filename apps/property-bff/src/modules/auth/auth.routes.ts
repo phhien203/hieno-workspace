@@ -1,8 +1,8 @@
 import { Router } from 'express'
-import { sessionCookie, signInCookie } from './cookies.ts'
-import type { Keycloak, SignInChecks } from './keycloak.ts'
-import { seal, unseal } from './seal.ts'
-import type { Sessions } from './sessions.ts'
+import { sessionCookie, signInCookie } from '../../common/session/cookies.ts'
+import type { Keycloak, SignInChecks } from '../../infra/keycloak.ts'
+import { seal, unseal } from '../../common/session/seal.ts'
+import type { Sessions } from '../../common/session/sessions.ts'
 
 interface SignIn {
   readonly checks: SignInChecks

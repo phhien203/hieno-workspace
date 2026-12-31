@@ -1,7 +1,7 @@
 import type { Session } from '@property/api-contract'
 import { Router } from 'express'
-import { PERMISSIONS, asPerson } from './companies.ts'
-import type { Database } from './database.ts'
+import { PERMISSIONS, asPerson } from '../../common/tenancy/companies.ts'
+import type { Database } from '../../infra/db/database.ts'
 
 export function sessionRoutes(database: Database): Router {
   const router = Router()

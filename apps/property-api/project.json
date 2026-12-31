@@ -32,14 +32,14 @@
       "dependsOn": ["migrate"]
     },
     "migrate": {
-      "command": "node --env-file=dev.env src/migrate.ts",
+      "command": "node --env-file=dev.env src/infra/db/migrate.ts",
       "options": {
         "cwd": "{projectRoot}"
       },
       "dependsOn": ["services"]
     },
     "seed": {
-      "command": "node --env-file=dev.env src/seed.ts",
+      "command": "node --env-file=dev.env src/infra/db/seed.ts",
       "options": {
         "cwd": "{projectRoot}"
       },

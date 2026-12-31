@@ -7,9 +7,9 @@ import { createLogger } from '@property/http-server'
 import { SignJWT, exportJWK, generateKeyPair } from 'jose'
 import { afterAll, beforeAll, beforeEach, expect, it } from 'vitest'
 import { createApp } from './app.ts'
-import { pathIn } from './auth-routes.ts'
-import { createKeycloak } from './keycloak.ts'
-import type { Storage } from './storage.ts'
+import { pathIn } from './modules/auth/auth.routes.ts'
+import { createKeycloak } from './infra/keycloak.ts'
+import type { Storage } from './infra/valkey-storage.ts'
 
 const portOf = (server: { address(): unknown }) =>
   (server.address() as AddressInfo).port

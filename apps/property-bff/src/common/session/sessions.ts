@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto'
-import type { Tokens } from './keycloak.ts'
+import type { Tokens } from '../../infra/keycloak.ts'
 import { seal, unseal } from './seal.ts'
-import type { Storage } from './storage.ts'
+import type { Storage } from '../../infra/valkey-storage.ts'
 
 /**
  * The tokens of people who are signed in. The browser has only the id of the session. The storage
