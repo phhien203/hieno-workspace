@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { ArrowRight, Download, Trash2 } from 'lucide-react'
 import { expect, fn, userEvent, within } from 'storybook/test'
 import { HnLoadingSpinner } from '@hieno/react/loading-spinner'
-import { HnButton, type HnButtonVariant } from './button'
+import { HnButton, type HnButtonVariant } from '@hieno/react/button'
 
 const VARIANTS: HnButtonVariant[] = [
   'primary',

@@ -1,0 +1,105 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './chart.stories'
+
+<Meta of={Stories} />
+
+# Chart
+
+A chart shows numbers as bars or lines, with the same numbers in a table.
+
+```tsx
+import { HnChart, type HnChartSeries } from '@hieno/react/chart'
+```
+
+<Canvas of={Stories.Default} />
+
+For a few numbers, a sentence or a [Table](?path=/docs/components-table--docs) is often clearer.
+
+## API
+
+<Controls of={Stories.Default} />
+
+```tsx
+const MONTHS = ['January', 'February']
+const LOANS: HnChartSeries[] = [
+  { label: 'Books', values: [420, 380] },
+  // null: nobody knows the value
+  { label: 'Films', values: [180, null] },
+]
+
+<HnChart label="Loans per month" categories={MONTHS} series={LOANS} />
+```
+
+`tableOpen` and `onTableOpenChange` show and hide the table from the app. The chart has no fixed size in its code, so the server renders all of it.
+
+Bars compare amounts, and always start at zero. Lines show a change over time, and can start at another number. There is no pie chart, because people compare lengths better than angles.
+
+## Lines
+
+<Canvas of={Stories.Lines} />
+
+## Several series
+
+Every series has its own colour, and its own pattern or shape. After the sixth they start again, so use at most six. With more than three, several charts are often clearer.
+
+<Canvas of={Stories.SixSeriesOfBars} />
+<Canvas of={Stories.SixSeriesOfLines} />
+
+## Negative values
+
+<Canvas of={Stories.NegativeValues} />
+
+## Table
+
+<Canvas of={Stories.TableOpen} />
+
+## Pointer
+
+<Canvas of={Stories.Pointer} />
+
+## Many categories
+
+<Canvas of={Stories.ManyCategories} />
+
+## Right to left
+
+<Canvas of={Stories.RightToLeft} />
+
+## Replace the built-in texts
+
+| Text      | Built-in English                       |
+| --------- | -------------------------------------- |
+| `bar`     | Bar chart. Only screen readers get it  |
+| `line`    | Line chart. Only screen readers get it |
+| `table`   | Values in a table                      |
+| `noValue` | No value                               |
+
+Replace them for one component with `texts`, or for a part of the page or the whole app with `HnChartTextsProvider`. Numbers follow `locale`, which is `en-US` by default. They are not rounded, unless `format` has `maximumFractionDigits` or another option that does it.
+
+## Accessibility
+
+- **Name:** the drawing is one image with the name "Loans per month. Bar chart". Say what the chart shows in a sentence next to it, such as "People borrowed the most books in March".
+- **Table:** it has all values, for people who cannot see the drawing or want the exact numbers. The button works with the keyboard.
+- **Colour:** patterns, shapes and the order of the bars also tell the series apart. The colours have a contrast of at least 3:1 with the background, and look different to people with protanopia, deuteranopia and tritanopia. Tests check both.
+- **Pointer:** the values under the pointer are also in the table, so nobody needs a pointer.
+- **Keyboard:** `Tab` moves focus to the drawing when it scrolls, and the arrow keys scroll it.
+- **Forced colours:** all bars and lines have the colour of the text. The patterns and shapes stay.
+- **Motion:** there are no transitions or animations.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+Set these custom properties on a chart or on any element around it:
+
+| Custom property                              | Changes                                   |
+| -------------------------------------------- | ----------------------------------------- |
+| `--hn-chart-size`                            | Height of the drawing                     |
+| `--hn-chart-background`                      | Background, and the lines of the patterns |
+| `--hn-chart-color-1` to `--hn-chart-color-6` | Colours of the series                     |
+
+Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+## Design
+
+Chart is a Hieno Original. The first colour is the Brand colour. The others are the Role Tokens `--hn-color-data-2` to `--hn-color-data-6`, which are only for charts.

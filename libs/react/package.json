@@ -70,7 +70,6 @@
     "./select": "./select/index.ts",
     "./selection-group": "./selection-group/index.ts",
     "./separator": "./separator/index.ts",
-    "./shared": "./shared/index.ts",
     "./sheet": "./sheet/index.ts",
     "./side-navigation": "./side-navigation/index.ts",
     "./skeleton": "./skeleton/index.ts",

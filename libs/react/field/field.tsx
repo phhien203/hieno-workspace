@@ -1,6 +1,7 @@
 'use client'
 import { Field } from '@base-ui/react/field'
 import { mergeProps } from '@base-ui/react/merge-props'
+import { useRender } from '@base-ui/react/use-render'
 import '@hieno/styles/field.css'
 import '@hieno/tokens/tokens.css'
 import {
@@ -35,6 +36,8 @@ export interface ErrorSource {
   /** Whether it is time to show the error. */
   readonly isErrorShown: boolean
   readonly problem: HnFieldProblem | undefined
+  /** Whether the field disables its control. */
+  readonly disabled?: boolean
   /**
    * Links a text to a group, and returns a function that removes the link. In a field, Base UI
    * does this.
@@ -48,12 +51,25 @@ export const ErrorSourceContext = createContext<ErrorSource>({
   problem: undefined,
 })
 
-function useDescribes(id: string, isActive = true) {
+/**
+ * Whether a control is disabled, by itself or by its field. Base UI does this for the control, but
+ * not for the buttons that belong to it.
+ *
+ * @internal
+ */
+export function useFieldDisabled(disabled = false): boolean {
+  const field = use(ErrorSourceContext)
+  return disabled || Boolean(field.disabled)
+}
+
+/** Links a text to the group that it is in. Returns whether there is one, and not a field. */
+function useDescribes(id: string, isActive = true): boolean {
   const { describe } = use(ErrorSourceContext)
   useIsomorphicLayoutEffect(
     () => (isActive ? describe?.(id) : undefined),
     [describe, id, isActive],
   )
+  return describe !== undefined
 }
 
 export interface HnFieldProps extends Omit<
@@ -81,6 +97,7 @@ export interface HnFieldProps extends Omit<
 export function HnField({
   invalid,
   validate,
+  disabled,
   className,
   children,
   ref,
@@ -93,8 +110,8 @@ export function HnField({
     validate,
   })
   const source = useMemo(
-    () => ({ isErrorShown, problem }),
-    [isErrorShown, problem],
+    () => ({ disabled, isErrorShown, problem }),
+    [disabled, isErrorShown, problem],
   )
 
   return (
@@ -104,6 +121,7 @@ export function HnField({
         ref={useMergedRefs(hostRef, ref)}
         data-slot="field"
         className={cx('hn-field', className)}
+        disabled={disabled}
         invalid={isErrorShown}
       >
         {children}
@@ -138,6 +156,12 @@ export function HnLegend({ className, ...props }: HnLegendProps) {
   )
 }
 
+type GroupTextProps = useRender.ComponentProps<'div'>
+
+function GroupText({ render, ref, ...props }: GroupTextProps) {
+  return useRender({ defaultTagName: 'div', render, ref, props })
+}
+
 /** The meaning of helper text. */
 export type HnHelperTextVariant = 'success'
 
@@ -157,18 +181,18 @@ export function HnHelperText({
   ...props
 }: HnHelperTextProps) {
   const ownId = useId()
-  useDescribes(id ?? ownId)
-  return (
-    <Field.Description
-      render={<div />}
-      {...props}
-      id={id ?? ownId}
-      data-slot="helper-text"
-      className={cx('hn-helper-text', className)}
-      aria-live="polite"
-      data-variant={variant}
-    />
-  )
+  const isInGroup = useDescribes(id ?? ownId)
+  const textProps = {
+    ...props,
+    id: id ?? ownId,
+    'data-slot': 'helper-text',
+    className: cx('hn-helper-text', className),
+    'aria-live': 'polite',
+    'data-variant': variant,
+  } as const
+  // The part of Base UI works only in a field.
+  if (isInGroup) return <GroupText {...(textProps as GroupTextProps)} />
+  return <Field.Description render={<div />} {...textProps} />
 }
 
 export interface HnFieldErrorProps extends Omit<
@@ -199,9 +223,14 @@ export function HnFieldError({
   const allTexts = useFieldErrorTexts(texts)
   const ownId = useId()
   const messageId = `${id ?? ownId}-message`
-  useDescribes(messageId, isErrorShown)
+  const isInGroup = useDescribes(messageId, isErrorShown)
 
   const content = typeof children === 'function' ? children(problem) : children
+  const message = {
+    id: messageId,
+    className: 'hn-field-error-message',
+    children: content || fieldErrorText(problem, allTexts),
+  }
 
   // Screen readers announce changes inside a live region, so the element itself is always
   // present.
@@ -214,16 +243,12 @@ export function HnFieldError({
       aria-live="polite"
       aria-atomic="true"
     >
-      {isErrorShown && (
-        <Field.Error
-          match
-          id={messageId}
-          render={<span />}
-          className="hn-field-error-message"
-        >
-          {content || fieldErrorText(problem, allTexts)}
-        </Field.Error>
-      )}
+      {isErrorShown &&
+        (isInGroup ? (
+          <span {...message} />
+        ) : (
+          <Field.Error match render={<span />} {...message} />
+        ))}
     </div>
   )
 }

@@ -1,0 +1,98 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './tabs.stories'
+
+<Meta of={Stories} />
+
+# Tabs
+
+Tabs show one of several contents in the same place.
+
+```tsx
+import { HnTabs, HnTabsList, HnTabsPanel, HnTabsTab } from '@hieno/react/tabs'
+```
+
+<Canvas of={Stories.Default} />
+
+## API
+
+| Part          | Purpose                                            |
+| ------------- | -------------------------------------------------- |
+| `HnTabs`      | Holds the other parts, and knows which tab is open |
+| `HnTabsList`  | The row of tabs. Give it an `aria-label`           |
+| `HnTabsTab`   | A tab                                              |
+| `HnTabsPanel` | The content of the tab with the same `value`       |
+
+| Part          | Prop            | Type              | Default       | Purpose                                                     |
+| ------------- | --------------- | ----------------- | ------------- | ----------------------------------------------------------- |
+| `HnTabs`      | `value`         | `string`          | None          | The open tab, when the app decides                          |
+| `HnTabs`      | `defaultValue`  | `string`          | The first tab | The tab that is open at first, when the app does not decide |
+| `HnTabs`      | `onValueChange` | `(value) => void` | None          | Runs when people open a tab                                 |
+| `HnTabs`      | `size`          | `medium`, `small` | `medium`      | The size                                                    |
+| `HnTabsTab`   | `value`         | `string`          | Required      | Connects the tab with its panel                             |
+| `HnTabsTab`   | `disabled`      | `boolean`         | `false`       | Whether people cannot open the tab                          |
+| `HnTabsPanel` | `value`         | `string`          | Required      | Connects the panel with its tab                             |
+
+Use tabs for contents that people do not need at the same time. For pages with their own address, use links. For the steps of a form, use a [stepper](?path=/docs/components-stepper--docs).
+
+Set `defaultValue` or `value` when the page renders on a server. Without them, the first tab opens only when the app starts in the browser. When a tab goes away or is disabled while it is open, the first tab opens.
+
+## Small
+
+<Canvas of={Stories.Small} />
+
+## Disabled
+
+Tell people elsewhere why they cannot open a tab.
+
+<Canvas of={Stories.Disabled} />
+
+## Many tabs
+
+<Canvas of={Stories.Many} />
+
+## States
+
+<Canvas of={Stories.Hover} />
+<Canvas of={Stories.Focus} />
+
+## Long texts and right to left
+
+A tab does not wrap, so keep its text short.
+
+<Canvas of={Stories.LongTexts} />
+<Canvas of={Stories.RightToLeft} />
+
+## Accessibility
+
+- **Keyboard:** `Tab` moves focus to the open tab, and then to its content. The arrow keys, `Home` and `End` open the other tabs. The arrow keys follow the direction of the text.
+- **Name:** give `HnTabsList` an `aria-label`, or put a heading above it and use `aria-labelledby`.
+- **Search:** in browsers that support it, the search of the browser also finds texts in closed tabs, and opens them. It does not search disabled tabs.
+- **Buttons at the edges:** they are only for a pointer. The keyboard scrolls the tabs by itself.
+- **Target size:** a tab is at least 48 pixels high.
+- **Forced colours:** the open tab has a line in the system colour for a selection.
+- **Motion:** there are no transitions or animations.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+Set these custom properties on tabs or on any element around it:
+
+| Custom property   | Changes                                               |
+| ----------------- | ----------------------------------------------------- |
+| `--hn-tabs-color` | Colour of the tabs and of the line below the open one |
+
+Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+## Differences from HDS
+
+Compared with Tabs in `hds-react` 6.0.10. The sizes, the spacing and the use of colour are the same, except for these intended differences:
+
+| HDS                                               | Hieno                                                      | Reason                                                                       |
+| ------------------------------------------------- | ---------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `TabList`, `Tab` and `TabPanel` in the same order | `HnTabsList`, `HnTabsTab` and `HnTabsPanel` with a `value` | The order does not connect them, so a tab and its content cannot be mixed up |
+| `initiallyActiveTab` with an index                | `value` and `defaultValue` with a name                     | The app can follow and change it, and a new tab does not change its meaning  |
+| The arrow keys move focus, and `Enter` opens      | The arrow keys open the tab                                | It is faster, and the content is already there                               |
+| The other contents are not in the page            | The browser can find them                                  | People look for a word on the page, not in a tab                             |
+| Scrolls with an animation                         | Scrolls at once                                            | There are no animations                                                      |
+| `theme`                                           | Tokens and custom properties                               | They also work in plain CSS                                                  |

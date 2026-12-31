@@ -1,6 +1,9 @@
 import { defineConfig } from '@playwright/test'
 import { join } from 'node:path'
 
+// The tests of @hieno/angular read this.
+process.env['HN_PACKAGE'] = 'react'
+
 const url = `http://localhost:${process.env['HN_PORT'] ?? 6101}`
 
 // The baselines are those of @hieno/angular: both packages have to look the same. They are made
@@ -19,7 +22,7 @@ export default defineConfig({
     {
       name: 'shared',
       testDir: '../angular/e2e',
-      testIgnore: ['visual.e2e.ts', 'storybook.e2e.ts'],
+      testIgnore: 'visual.e2e.ts',
     },
   ],
   outputDir: 'test-output/results',

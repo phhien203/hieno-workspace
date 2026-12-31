@@ -1,0 +1,103 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './checkbox.stories'
+
+<Meta of={Stories} />
+
+# Checkbox
+
+A checkbox selects one option, or any number of options from a list. It is a real `<input type="checkbox">` in a field.
+
+```tsx
+import { HnCheckbox } from '@hieno/react/checkbox'
+import {
+  HnField,
+  HnFieldError,
+  HnHelperText,
+  HnLabel,
+} from '@hieno/react/field'
+```
+
+<Canvas of={Stories.Default} />
+
+- For several checkboxes that belong together, use a [Selection Group](?path=/docs/components-selection-group--docs).
+- When people can choose only one option, use a [Radio Button](?path=/docs/components-radio-button--docs).
+- For a setting with immediate effect, use a [Switch](?path=/docs/components-switch--docs).
+
+## API
+
+Place the checkbox **before** its label, so that the order on the screen and in the code is the same.
+
+| Prop              | Type                         | Default | Purpose                                                              |
+| ----------------- | ---------------------------- | ------- | -------------------------------------------------------------------- |
+| `indeterminate`   | `boolean`                    | None    | Whether some of the options that it stands for are selected          |
+| `onCheckedChange` | `(checked: boolean) => void` | None    | Runs when people select or clear it. The native `onChange` works too |
+
+Every native attribute of the input works too, such as `checked`, `defaultChecked`, `name`, `value`, `required` and `disabled`. The field gives it an `id`, and the ids of its helper text and error come after your own `aria-describedby`.
+
+### Partly selected
+
+<Canvas of={Stories.Checked} />
+<Canvas of={Stories.Indeterminate} />
+
+`indeterminate` changes only the appearance and what screen readers say, not the value in a form. The browser ends this state when people press the checkbox, so change the prop in `onCheckedChange`. There is no attribute for it, so it appears only after the page runs in the browser.
+
+## Forms
+
+With `required`, people have to select the checkbox. Write your own message, because the built-in "Fill in this field" does not suit a checkbox.
+
+<Canvas of={Stories.Invalid} />
+
+A native form sends the `value` of a selected checkbox, which is `on` without one, and nothing for the others. This is React Hook Form:
+
+<Canvas of={Stories.ReactHookForm} />
+
+## States
+
+<Canvas of={Stories.Hover} />
+<Canvas of={Stories.Focus} />
+<Canvas of={Stories.Disabled} />
+
+HTML has no read-only checkbox. Use `disabled`, or show the value as text.
+
+## Long texts and right to left
+
+<Canvas of={Stories.LongTexts} />
+<Canvas of={Stories.RightToLeft} />
+
+## Accessibility
+
+- **Keyboard:** `Tab` moves focus to the checkbox, and `Space` changes it. A disabled checkbox does not take focus.
+- **Label:** say what happens when the checkbox is selected. Avoid negatives, such as "Do not send".
+- **Links in a label:** pressing a link opens it and does not change the checkbox. Prefer to place the link in the helper text.
+- **More than colour:** a tick or a line shows the state. An error has an icon, a line and text.
+- **Target size:** the checkbox is 24 by 24 pixels, and the label is part of the target.
+- **Motion:** there are no transitions or animations.
+- **Forced colours:** the edge, mark and focus indicator use system colours.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+Set these custom properties on a checkbox or on any element around it:
+
+| Custom property                    | Changes                                       |
+| ---------------------------------- | --------------------------------------------- |
+| `--hn-checkbox-color`              | Background and edge when selected             |
+| `--hn-checkbox-color-hover`        | The same, under the pointer                   |
+| `--hn-checkbox-border-color`       | Edge when not selected                        |
+| `--hn-checkbox-border-color-hover` | The same, under the pointer and while focused |
+
+They do not change an error or a disabled checkbox. Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+## Differences from HDS
+
+Compared with Checkbox in the Storybook of `hds-react` 6.0.10. The size, the order of the parts and the colour roles are the same, except for these intended differences:
+
+| HDS                                                   | Hieno                                  | Reason                                                                 |
+| ----------------------------------------------------- | -------------------------------------- | ---------------------------------------------------------------------- |
+| One component with `label` and `errorText` properties | Parts around a native input            | The same pattern as every form component                               |
+| The edge does not change with an error                | A red edge                             | The same as Text Input                                                 |
+| The focus indicator touches the edge                  | A small gap                            | It stays visible around a selected checkbox, which has the same colour |
+| 8 pixels above the helper text                        | 4 pixels                               | The same as every field                                                |
+| Three greys for the disabled state                    | The colour roles for disabled controls | Components use Role Tokens only                                        |
+| Short transitions                                     | None                                   | Nothing to turn off for reduced motion                                 |

@@ -1,0 +1,69 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './highlight.stories'
+
+<Meta of={Stories} />
+
+# Highlight
+
+A highlight draws attention to a short text or a quote.
+
+```tsx
+import {
+  HnHighlight,
+  HnHighlightReference,
+  HnHighlightText,
+} from '@hieno/react/highlight'
+```
+
+<Canvas of={Stories.Default} />
+
+## API
+
+<Controls of={Stories.Default} />
+
+`HnHighlight` is a `<figure>`, `HnHighlightText` a `<p>`, and `HnHighlightReference` a `<figcaption>`.
+
+## Quotes
+
+With `render={<blockquote />}`, `HnHighlightText` adds the quotation marks that suit the language of the page. Do not write them in the text.
+
+<Canvas of={Stories.Quote} />
+
+## Sizes
+
+<Canvas of={Stories.Sizes} />
+
+## Right to left
+
+<Canvas of={Stories.RightToLeft} />
+
+## Accessibility
+
+- **Element:** use a `<blockquote>` only for something that somebody said or wrote, with a `<figcaption>` that says who. Keep the `<p>` for your own text.
+- **Language:** set `lang` on the page, and on a quote in another language. The quotation marks and the pronunciation depend on it.
+- **Motion:** there are no transitions or animations.
+- **Forced colours:** the line keeps a visible colour.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+Set these custom properties on a highlight or on any element around it:
+
+| Custom property        | Changes  |
+| ---------------------- | -------- |
+| `--hn-highlight-color` | The line |
+
+Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+## Differences from HDS
+
+Compared with Highlight in `hds-react` 6.0.10. The sizes, the spacing and the use of colour are the same, except for these intended differences:
+
+| HDS                                         | Hieno                                 | Reason                                    |
+| ------------------------------------------- | ------------------------------------- | ----------------------------------------- |
+| `type`, `text` and `reference` properties   | Your own elements inside the figure   | The element decides whether it is a quote |
+| The same quotation marks for every language | The marks of the language of the page | Finnish and English use different ones    |
+| `s`, `m` and `l`                            | `small`, `medium` and `large`         | The same names as in the other components |
+| Blue and other colours of Helsinki          | The Brand colour and its light shade  | Hieno has its own replaceable Brand       |
+| 264, 536 and 680 pixels wide                | 288, 544 and 720 pixels               | Hieno uses the steps of its own scale     |

@@ -1,0 +1,59 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './image-with-card.stories'
+
+<Meta of={Stories} />
+
+# Image with Card
+
+This places a [Card](?path=/docs/components-card--docs) on or next to an image.
+
+```tsx
+import { HnCard, HnCardHeading } from '@hieno/react/card'
+import { HnImageWithCard } from '@hieno/react/image-with-card'
+```
+
+<Canvas of={Stories.Default} />
+
+## API
+
+<Controls of={Stories.Default} />
+
+Put an `<img>` or `<picture>` and an `HnCard` directly inside. On a small screen, the card starts on the lower edge of the image. With `split`, it is below the image.
+
+## Layouts
+
+<Canvas of={Stories.Overlap} />
+<Canvas of={Stories.Split} />
+
+## Long texts and right to left
+
+The image grows when the card needs more space, and shows a smaller part of the picture.
+
+<Canvas of={Stories.LongTexts} />
+<Canvas of={Stories.RightToLeft} />
+
+## Accessibility
+
+- **Image:** describe it with `alt`, or use `alt=""` when it is only decoration.
+- **Order:** write the image and the card in the order that makes sense when people hear them. It does not change the appearance.
+- **Contrast:** the text is always on the background of the card, never on the image.
+- **Motion:** there are no transitions or animations.
+- **Forced colours:** the card has an edge.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+Set `--hn-image-position` to choose the part of the image that people always see. It is an `object-position`, such as `left top`. The card has the [custom properties of Card](?path=/docs/components-card--docs).
+
+## Differences from HDS
+
+Compared with Image with Card in `hds-react` 6.0.10. The sizes, the spacing and the use of colour are the same, except for these intended differences:
+
+| HDS                                                                                             | Hieno                                      | Reason                                               |
+| ----------------------------------------------------------------------------------------------- | ------------------------------------------ | ---------------------------------------------------- |
+| `src`, and a background image                                                                   | Your own `<img>` or `<picture>`            | It can have an `alt`, several sizes and lazy loading |
+| `cardAlignment` with `left` and `right`                                                         | `side` with `start` and `end`              | The layout follows the direction of the text         |
+| `cardLayout` is `hover` or `split`, and `hover` with `fullWidth` puts the card inside the image | `layout` is `inside`, `overlap` or `split` | One prop for the three layouts                       |
+| `color`                                                                                         | `variant` on the card                      | It is an ordinary card                               |
+| `fullWidth`                                                                                     | Put it outside a container                 | The element fills the width that it has              |

@@ -1,0 +1,98 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './dropdown-menu.stories'
+
+<Meta of={Stories} />
+
+# Dropdown Menu
+
+A dropdown menu shows a list of things that people can do, after they press a button.
+
+```tsx
+import {
+  HnDropdownMenu,
+  HnDropdownMenuTrigger,
+  HnMenuContent,
+  HnMenuGroup,
+  HnMenuGroupLabel,
+  HnMenuItem,
+  HnMenuItemCheckbox,
+  HnMenuItemRadio,
+  HnMenuRadioGroup,
+  HnMenuSeparator,
+  HnMenuSub,
+  HnMenuSubTrigger,
+} from '@hieno/react/dropdown-menu'
+```
+
+<Canvas of={Stories.Default} />
+
+When there is space for the buttons, show them, for example in a [Button Group](?path=/docs/components-button-group--docs). In a form, use [Select](?path=/docs/components-select--docs). For the pages of a site, use [Navigation Menu](?path=/docs/components-navigation-menu--docs).
+
+## API
+
+The parts that start with `HnMenu` are also those of a [Context Menu](?path=/docs/components-context-menu--docs) and a [Menubar](?path=/docs/components-menubar--docs).
+
+| Part                                  | Purpose                                                                      |
+| ------------------------------------- | ---------------------------------------------------------------------------- |
+| `HnDropdownMenu`                      | Holds the button and the menu, and knows whether the menu is open            |
+| `HnDropdownMenuTrigger`               | The button that opens the menu                                               |
+| `HnMenuContent`                       | The menu. Its name is the text of its button, unless you set an `aria-label` |
+| `HnMenuItem`                          | Something that people can do. Listen to `onClick`                            |
+| `HnMenuItemCheckbox`                  | Something that is on or off                                                  |
+| `HnMenuGroup`, `HnMenuGroupLabel`     | Items that belong together, and their name                                   |
+| `HnMenuRadioGroup`, `HnMenuItemRadio` | Items of which one is chosen, with an `HnMenuGroupLabel`                     |
+| `HnMenuSeparator`                     | A line between items                                                         |
+| `HnMenuSub`, `HnMenuSubTrigger`       | An item that opens another `HnMenuContent`                                   |
+
+| Part                             | Prop                        | Type                | Default  | Purpose                                                   |
+| -------------------------------- | --------------------------- | ------------------- | -------- | --------------------------------------------------------- |
+| `HnDropdownMenu`, `HnMenuSub`    | `open`                      | `boolean`           | None     | Whether the menu is open, when the app decides            |
+| `HnDropdownMenu`, `HnMenuSub`    | `defaultOpen`               | `boolean`           | `false`  | Whether it is open at first, when the app does not decide |
+| `HnDropdownMenu`, `HnMenuSub`    | `onOpenChange`              | `(open) => void`    | None     | Runs when people open or close it                         |
+| Every item, `HnMenuSubTrigger`   | `disabled`                  | `boolean`           | `false`  | Whether people cannot choose it                           |
+| Every item                       | `closeOnClick`              | `boolean`           | `true`   | Whether the menu closes after people choose it            |
+| `HnMenuItem`, `HnMenuSubTrigger` | `iconStart`                 | `ReactNode`         | None     | A decorative icon before the text                         |
+| `HnMenuItem`                     | `render`                    | `ReactElement`      | None     | Another element, such as a link                           |
+| `HnMenuItemCheckbox`             | `checked`, `defaultChecked` | `boolean`           | `false`  | Whether it is on                                          |
+| `HnMenuItemCheckbox`             | `onCheckedChange`           | `(checked) => void` | None     | Runs when people turn it on or off                        |
+| `HnMenuRadioGroup`               | `value`, `defaultValue`     | `string`            | None     | The value of the chosen item                              |
+| `HnMenuRadioGroup`               | `onValueChange`             | `(value) => void`   | None     | Runs when people choose another item                      |
+| `HnMenuItemRadio`                | `value`                     | `string`            | Required | The value of the group while this item is chosen          |
+
+`HnDropdownMenuTrigger` has no appearance. Give it one with `render={<HnButton />}`. Put a shortcut in a [Kbd](?path=/docs/components-kbd--docs) at the end of an item. The menu only shows the shortcut; your app has to listen to the keys.
+
+<Canvas of={Stories.Items} />
+
+## Choices
+
+<Canvas of={Stories.Choices} />
+
+## States
+
+<Canvas of={Stories.Hover} />
+
+## Long texts and right to left
+
+<Canvas of={Stories.LongTexts} />
+<Canvas of={Stories.RightToLeft} />
+
+## Accessibility
+
+- **Keyboard:** `Enter`, `Space` and the down arrow open the menu at its first item, and the up arrow at its last. The arrow keys, `Home`, `End` and letters move in it. The arrow in the direction of the text opens a submenu, and the other one closes it. `Escape` closes the menu.
+- **Focus:** it moves into the menu, and goes back to the button when the menu closes. `Tab` closes the menu too.
+- **Dialogs:** when an item opens a dialog, focus goes back to the button after the dialog closes.
+- **Disabled items:** people can find them, and hear that they are not available.
+- **Content:** a menu has only items. Screen readers do not find other texts or controls in it.
+- **Target size:** each item is at least 44 pixels high.
+- **Motion:** there are no transitions or animations.
+- **Forced colours:** items have an edge under the pointer and with focus, and the marks use system colours.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+A menu has no custom properties of its own. It is at the end of the page, not inside your component. To change it, set tokens on `:root`, or use the classes `hn-menu` and `hn-menu-item` in global CSS. Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+## Design
+
+Dropdown Menu is a Hieno Original. The items have the height, the marks and the colours of the options in [Select](?path=/docs/components-select--docs).

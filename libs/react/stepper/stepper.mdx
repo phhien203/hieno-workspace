@@ -1,0 +1,94 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './stepper.stories'
+
+<Meta of={Stories} />
+
+# Stepper
+
+A stepper shows the steps of a form, and how far people are.
+
+```tsx
+import { type HnStep, HnStepper } from '@hieno/react/stepper'
+```
+
+<Canvas of={Stories.Default} />
+
+## API
+
+<Controls of={Stories.Default} />
+
+The stepper only shows the steps. The app shows the content of the open step, and decides which steps people can open. With `defaultSelected`, the stepper remembers the open step itself. With `selected`, the app does. Both run `onSelectedChange`. The first step is 0.
+
+## States
+
+`available`, `completed`, `attention`, `paused` and `disabled`. The open step always shows its number.
+
+<Canvas of={Stories.States} />
+
+## Small
+
+<Canvas of={Stories.Small} />
+
+## Many steps
+
+<Canvas of={Stories.Many} />
+
+## Hover and focus
+
+<Canvas of={Stories.Hover} />
+<Canvas of={Stories.Focus} />
+
+## Long texts and right to left
+
+<Canvas of={Stories.LongTexts} />
+<Canvas of={Stories.RightToLeft} />
+
+## Replace the built-in texts
+
+| Text        | Built-in English                            |
+| ----------- | ------------------------------------------- |
+| `name`      | Steps. Only screen readers get it           |
+| `position`  | Step 2 of 5                                 |
+| `completed` | Completed. Only screen readers get it       |
+| `attention` | Needs attention. Only screen readers get it |
+| `paused`    | Paused. Only screen readers get it          |
+
+Replace them for one component with `texts`, or for a part of the page or the whole app with `HnStepperTextsProvider`.
+
+## Accessibility
+
+- **Keyboard:** `Tab` moves focus to every step that people can open. `Enter` and `Space` open it.
+- **Name:** screen readers hear the label, the position and the state, such as "Contact. Step 3 of 5. Needs attention".
+- **Heading:** set `heading` if the content does not start with a heading of its own. It takes focus when the step changes, so people hear where they are. Without it, move focus to your own heading.
+- **Level:** `headingLevel` has to fit the page.
+- **Buttons at the edges:** they are only for a pointer. The keyboard scrolls the steps by itself.
+- **Target size:** a step is at least 32 pixels wide and 40 high.
+- **Forced colours:** the icons and lines use system colours.
+- **Motion:** there are no transitions or animations.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+Set these custom properties on a stepper or on any element around it:
+
+| Custom property           | Changes                             |
+| ------------------------- | ----------------------------------- |
+| `--hn-stepper-color`      | Colour of the steps and lines       |
+| `--hn-stepper-background` | Background, also inside the circles |
+
+Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+## Differences from HDS
+
+Compared with Stepper in `hds-react` 6.0.10. The sizes, the spacing and the use of colour are the same, except for these intended differences:
+
+| HDS                                                 | Hieno                             | Reason                           |
+| --------------------------------------------------- | --------------------------------- | -------------------------------- |
+| `selectedStep` and `onStepClick`                    | `selected` and `onSelectedChange` | The app can follow and change it |
+| Numbers for the states                              | Names, such as `completed`        | The code says what it means      |
+| `stepHeading` and `stepHeadingAriaLevel`            | `heading` and `headingLevel`      | They are shorter                 |
+| A click on the open step moves focus to the heading | Focus stays                       | Nothing has changed              |
+| Scrolls with an animation                           | Scrolls at once                   | There are no animations          |
+| `language`                                          | `texts`                           | Any language works               |
+| `theme`                                             | Tokens and custom properties      | They also work in plain CSS      |

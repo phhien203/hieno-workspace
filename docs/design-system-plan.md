@@ -34,7 +34,8 @@ Status: plan agreed. Implementation is in progress. Vocabulary is in [GLOSSARY.m
 ### Architecture
 
 - Angular 22 in the existing Nx and pnpm workspace.
-- Packages: `@hieno/tokens`, `@hieno/styles`, `@hieno/angular` (one entry point per component). React and Lit may follow later.
+- Packages: `@hieno/tokens`, `@hieno/styles`, `@hieno/angular` and `@hieno/react` (one entry point per component). Lit may follow later.
+- React has the same 78 components, on Base UI and with the conventions of shadcn/ui. It looks the same, which the visual tests check against the baselines of Angular ([ADR 0018](adr/0018-a-react-package-on-base-ui.md)).
 - Behaviour from Spartan Brain, and the Angular CDK for menus; appearance in plain CSS, without Tailwind.
 - Brain stays out of the public API, and its version is pinned exactly.
 - Tokens have one JSON source. Style Dictionary generates the CSS and the Storybook data.
@@ -75,6 +76,6 @@ Status: plan agreed. Implementation is in progress. Vocabulary is in [GLOSSARY.m
 ## Later
 
 - [Property Inspections](property-inspections/plan.md), the showcase app, has started.
-- Dark mode, React and Lit packages.
+- Dark mode, and a Lit package.
 - Before publishing: versioning, changelog and deprecation policy.
 - Before becoming a product: a trademark search for "Hieno".

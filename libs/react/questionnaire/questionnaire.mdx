@@ -1,0 +1,91 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './questionnaire.stories'
+
+<Meta of={Stories} />
+
+# Questionnaire
+
+A questionnaire asks questions one at a time, and checks each answer before people go on.
+
+```tsx
+import { HnQuestion, HnQuestionnaire } from '@hieno/react/questionnaire'
+```
+
+<Canvas of={Stories.Default} />
+
+When people have to see all questions, or go back to compare answers, use one form with [Fieldsets](?path=/docs/components-fieldset--docs). For a long form with named parts, use a [Stepper](?path=/docs/components-stepper--docs).
+
+## API
+
+| Part              | Prop               | Type                                | Default | Purpose                                                              |
+| ----------------- | ------------------ | ----------------------------------- | ------- | -------------------------------------------------------------------- |
+| `HnQuestionnaire` | `selected`         | `number`                            | None    | The index of the question that people see, when the app decides      |
+| `HnQuestionnaire` | `defaultSelected`  | `number`                            | `0`     | The index at first, when the app does not decide                     |
+| `HnQuestionnaire` | `onSelectedChange` | `(index: number) => void`           | None    | Runs when people go to another question                              |
+| `HnQuestionnaire` | `onFinished`       | `(answers: FormData) => void`       | None    | Runs when people send the last question and every answer is valid    |
+| `HnQuestionnaire` | `texts`            | `Partial<HnQuestionnaireTexts>`     | None    | Built-in texts to replace in this component                          |
+| `HnQuestion`      | `optional`         | `boolean`                           | `false` | Shows a button that skips the question                               |
+| `HnQuestion`      | `onSkipped`        | `() => void`                        | None    | People skipped the question. Remove an answer that they already gave |
+| `HnQuestion`      | `check`            | `() => boolean \| Promise<boolean>` | None    | A check of your own, after the rules of the fields                   |
+
+Each child of `HnQuestionnaire` is one question. Fragments and conditions work, for example when a question depends on another answer. If a component of your own renders the `HnQuestion`, set `optional` on both.
+
+People go on only when every control of the question is valid: its native rules, and `validate` of its field or group. With a form library, pass its check, such as `check={() => trigger('email')}` in React Hook Form. While a promise waits for a server, people stay at the question, so show there that you are checking the answer.
+
+`onFinished` gets the values of all controls with a `name`. If an earlier answer has an error, that question opens instead. The questionnaire does not send or save anything.
+
+It has its own `<form>`, so do not put it in another one. The questions that people do not see stay on the page, and keep their answers.
+
+## Errors
+
+<Canvas of={Stories.WithError} />
+
+## Optional questions
+
+<Canvas of={Stories.Optional} />
+
+## The last question
+
+<Canvas of={Stories.LastQuestion} />
+
+## Little space and right to left
+
+<Canvas of={Stories.Narrow} />
+<Canvas of={Stories.RightToLeft} />
+
+## Replace the built-in texts
+
+| Text       | Built-in English |
+| ---------- | ---------------- |
+| `position` | Question 2 of 5  |
+| `back`     | Back             |
+| `skip`     | Skip             |
+| `next`     | Next             |
+| `send`     | Send             |
+
+Replace them for one component with `texts`, or for a part of the page or the whole app with `HnQuestionnaireTextsProvider`.
+
+## Accessibility
+
+- **Focus:** after "Next", "Back" and "Skip", focus moves to the new question, and people hear "Question 2 of 5". After an error, it moves to the first control with an error.
+- **Labels:** every question needs the label of a field, or the legend of a [Selection Group](?path=/docs/components-selection-group--docs).
+- **Keyboard:** `Enter` in a text field goes on, as in every form.
+- **Going back:** people can always go back and change an answer.
+- **Progress bar:** it repeats the text above it, so screen readers skip it.
+- **Motion:** there are no transitions or animations, and no question goes on by itself when people choose an answer.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+Set this custom property on a questionnaire or on any element around it:
+
+| Custom property               | Changes       |
+| ----------------------------- | ------------- |
+| `--hn-questionnaire-max-size` | Largest width |
+
+Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+## Design
+
+Questionnaire is a Hieno Original. It has the [Progress](?path=/docs/components-progress--docs) bar and the buttons of this design system, and its errors look as in all other forms.

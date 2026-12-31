@@ -43,6 +43,39 @@ export function setProblem(
   control.setCustomValidity(problem ? problem.kind : '')
 }
 
+// Options that have a problem of their whole group. The browser then does not submit the form,
+// but the field of the option leaves the error to the group.
+const groupProblems = new WeakSet<Element>()
+
+/**
+ * Gives an option the problem of its group, or takes it away again.
+ *
+ * @internal
+ */
+export function setGroupProblem(
+  option: HTMLInputElement,
+  problem: HnFieldProblem | undefined,
+) {
+  if (problem) {
+    groupProblems.add(option)
+    setProblem(option, problem)
+  } else if (groupProblems.delete(option)) {
+    setProblem(option, undefined)
+  }
+}
+
+// What a control gives the form, when that is not the text in it, such as a date.
+const formValues = new WeakMap<Element, string>()
+
+/**
+ * Tells the field the value of a control that shows another text. `validate` gets this value.
+ *
+ * @internal
+ */
+export function setFormValue(control: NativeControl, value: string) {
+  formValues.set(control, value)
+}
+
 function problemOf(control: NativeControl): HnFieldProblem | undefined {
   const { validity } = control
   if (!control.willValidate || validity.valid) return undefined
@@ -80,6 +113,8 @@ interface ValidityOptions {
   /** Replaces what the browser says about the controls. */
   readonly invalid?: boolean
   readonly validate?: HnValidate
+  /** Whether the element is a group of options, which has only the problems of the group. */
+  readonly isGroup?: boolean
 }
 
 /**
@@ -89,7 +124,12 @@ interface ValidityOptions {
  *
  * @internal
  */
-export function useValidity({ hostRef, invalid, validate }: ValidityOptions) {
+export function useValidity({
+  hostRef,
+  invalid,
+  validate,
+  isGroup = false,
+}: ValidityOptions) {
   const [problem, setProblemState] = useState<HnFieldProblem>()
   const [isLeft, setIsLeft] = useState(false)
   const leaving = useRef<ReturnType<typeof setTimeout>>(undefined)
@@ -102,15 +142,22 @@ export function useValidity({ hostRef, invalid, validate }: ValidityOptions) {
       ) ?? []
     let next: HnFieldProblem | undefined
     for (const control of controls) {
+      if (groupProblems.has(control) !== isGroup) continue
       if (validateRef.current && !ownProblems.has(control)) {
-        control.setCustomValidity(validateRef.current(control.value) ?? '')
+        const value = formValues.get(control) ?? control.value
+        control.setCustomValidity(validateRef.current(value) ?? '')
       }
       next ??= problemOf(control)
     }
     setProblemState((last) =>
       JSON.stringify(last) === JSON.stringify(next) ? last : next,
     )
-  }, [hostRef])
+  }, [hostRef, isGroup])
+
+  const leave = useCallback(() => {
+    read()
+    setIsLeft(true)
+  }, [read])
 
   // The app can change a value or a rule at any time.
   useIsomorphicLayoutEffect(() => {
@@ -123,11 +170,11 @@ export function useValidity({ hostRef, invalid, validate }: ValidityOptions) {
     if (!host) return
 
     const onInvalid = (event: Event) => {
+      const control = event.target as NativeControl
+      if (groupProblems.has(control) !== isGroup) return
       // Our message replaces the one of the browser, which then does not move focus either.
       event.preventDefault()
-      read()
-      setIsLeft(true)
-      const control = event.target as NativeControl
+      leave()
       const { form } = control
       if (form && focusing.has(form)) return
       if (form) {
@@ -148,10 +195,13 @@ export function useValidity({ hostRef, invalid, validate }: ValidityOptions) {
       document.removeEventListener('reset', onReset)
       clearTimeout(leaving.current)
     }
-  }, [hostRef, read])
+  }, [hostRef, isGroup, leave, read])
 
   return {
     problem,
+    isLeft,
+    read,
+    leave,
     isErrorShown: invalid ?? (isLeft && problem !== undefined),
     hostProps: {
       onInput: read,
@@ -161,10 +211,7 @@ export function useValidity({ hostRef, invalid, validate }: ValidityOptions) {
         // A panel at the end of the page is a part of the field for React, and gets focus
         // right after this.
         clearTimeout(leaving.current)
-        leaving.current = setTimeout(() => {
-          read()
-          setIsLeft(true)
-        })
+        leaving.current = setTimeout(leave)
       },
       onFocus: () => clearTimeout(leaving.current),
     },

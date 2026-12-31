@@ -1,0 +1,67 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './section.stories'
+
+<Meta of={Stories} />
+
+# Section
+
+A section gives a part of a page its own background. The background fills the width, and the content has the width of a [Container](?path=/docs/components-container--docs).
+
+```tsx
+import { HnSection } from '@hieno/react/section'
+```
+
+<Canvas of={Stories.Default} />
+
+## API
+
+<Controls of={Stories.Default} />
+
+Put sections directly below each other, outside a container.
+
+## Variants
+
+<Canvas of={Stories.Variants} />
+
+On `primary`, the text, links, buttons and focus indicators inside change so that people can see them. Components with their own background, such as a card with another variant or a notification, change them back. Do not put form fields directly on `primary`. Put them in a card.
+
+<Canvas of={Stories.WithCard} />
+<Canvas of={Stories.OnPrimary} />
+<Canvas of={Stories.DisplayOnPrimary} />
+
+## Right to left
+
+<Canvas of={Stories.RightToLeft} />
+
+## Accessibility
+
+- **Element:** it is a `<div>`. When the part is important enough to jump to, use `render={<section />}` with `aria-labelledby`.
+- **Headings:** a section has no heading of its own. Start it with one at the right level.
+- **Motion:** there are no transitions or animations.
+- **Forced colours:** the background disappears, so the heading has to show where a section starts.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+Set these custom properties on a section or on any element around it:
+
+| Custom property           | Changes    |
+| ------------------------- | ---------- |
+| `--hn-section-background` | Background |
+| `--hn-section-color`      | Text       |
+
+Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+With your own dark background, use the variant `primary`, so that the buttons and links inside follow it.
+
+## Differences from HDS
+
+Compared with Section in `hds-react` 6.0.10. The sizes, the spacing and the use of colour are the same, except for these intended differences:
+
+| HDS                                                                       | Hieno                                                | Reason                                   |
+| ------------------------------------------------------------------------- | ---------------------------------------------------- | ---------------------------------------- |
+| `color`                                                                   | `variant`                                            | The same name as in the other components |
+| Koros, the wave motif of Helsinki                                         | None                                                 | It belongs to the City of Helsinki       |
+| Blue and other colours of Helsinki                                        | The Brand colour and its light shade                 | Hieno has its own replaceable Brand      |
+| The content is at most 1152 pixels wide, with more space below than above | It is 1200 pixels, with the same space on both sides | The width is the same as in Container    |

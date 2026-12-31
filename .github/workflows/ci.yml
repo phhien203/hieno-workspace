@@ -59,5 +59,7 @@ jobs:
         if: failure()
         with:
           name: visual-report
-          path: libs/angular/test-output
+          path: |
+            libs/angular/test-output
+            libs/react/test-output
           if-no-files-found: ignore

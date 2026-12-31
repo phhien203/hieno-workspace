@@ -1,0 +1,45 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './aspect-ratio.stories'
+
+<Meta of={Stories} />
+
+# Aspect Ratio
+
+An aspect ratio keeps the shape of an image, video or map at every width. The space is there before the content has loaded, so the page does not jump.
+
+```tsx
+import { HnAspectRatio } from '@hieno/react/aspect-ratio'
+```
+
+<Canvas of={Stories.Default} />
+
+An image that has `width` and `height` attributes and keeps its own shape does not need this component.
+
+## API
+
+| Prop    | Type               | Default  | Purpose                                                                         |
+| ------- | ------------------ | -------- | ------------------------------------------------------------------------------- |
+| `ratio` | `number`, `string` | `16 / 9` | The width divided by the height, or both as in CSS                              |
+| `fit`   | `cover`, `contain` | `cover`  | Whether an image or video fills the area and loses its edges, or fits inside it |
+
+It is a `<div>`. Put one element directly inside. It gets the size of the area, which has the width of the element around it.
+
+<Canvas of={Stories.Ratios} />
+<Canvas of={Stories.Contain} />
+<Canvas of={Stories.OtherElements} />
+
+## Accessibility
+
+- **Text alternative:** give an image an `alt`, and an `<iframe>` a `title`. The component adds nothing.
+- **Lost edges:** with `cover`, a part of the image is not visible. Use `contain` when the edges matter, such as in a diagram.
+- **Text:** do not put text inside. The area does not grow, so larger letters would not fit.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+There are no custom properties to set. Give the element around it another width to change the size. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+## Design
+
+Aspect Ratio is a Hieno Original. It only makes space, and has no appearance of its own.

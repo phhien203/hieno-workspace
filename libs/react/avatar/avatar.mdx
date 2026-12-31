@@ -1,0 +1,75 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './avatar.stories'
+
+<Meta of={Stories} />
+
+# Avatar
+
+An avatar stands for a person or an organisation, with a photo or with initials.
+
+```tsx
+import { HnAvatar, HnAvatarFallback, HnAvatarImage } from '@hieno/react/avatar'
+```
+
+<Canvas of={Stories.Default} />
+
+## API
+
+<Controls of={Stories.Default} />
+
+| Part               | Purpose                                                                    |
+| ------------------ | -------------------------------------------------------------------------- |
+| `HnAvatar`         | Has the name and the size. Without children, it shows the initials         |
+| `HnAvatarImage`    | The photo                                                                  |
+| `HnAvatarFallback` | What people see without the photo. Without children, it shows the initials |
+
+The initials are the first letters of the first and the last word of `name`.
+
+`onLoadingStatusChange` on `HnAvatarImage` tells the app whether the photo has loaded.
+
+## Photo
+
+Put an `HnAvatarImage` and an `HnAvatarFallback` inside. The photo is a native `<img>`, so `srcSet` and `loading` work, and `render` takes the image of a framework. People see the initials until the photo has loaded, and when it cannot load. With server rendering, they see the initials until the page is interactive.
+
+<Canvas of={Stories.Photo} />
+<Canvas of={Stories.BrokenPhoto} />
+
+## Sizes and icons
+
+<Canvas of={Stories.Sizes} />
+
+An icon in `HnAvatarFallback` takes the place of the initials.
+
+<Canvas of={Stories.Icon} />
+
+## Accessibility
+
+- **Name:** screen readers say `name` as the text alternative. The photo inside needs no `alt`.
+- **Next to the name:** people would hear the name twice. Set `aria-hidden="true"` on the avatar.
+- **In a link or button:** the avatar can be its only content, because `name` then names the link or button.
+- **Colour:** initials can be the same for two people. Do not rely on an avatar alone to tell people apart.
+- **Motion:** there are no transitions or animations.
+- **Forced colours:** the avatar has an edge.
+
+The automatic checks do not replace a test with a screen reader.
+
+<Canvas of={Stories.WithName} />
+
+## Right to left
+
+<Canvas of={Stories.RightToLeft} />
+
+## Overrides
+
+Set these custom properties on an avatar or on any element around it:
+
+| Custom property          | Changes           |
+| ------------------------ | ----------------- |
+| `--hn-avatar-background` | Background        |
+| `--hn-avatar-color`      | Initials and icon |
+
+Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+## Design
+
+Avatar is a Hieno Original. The Foundation has square corners for areas and controls, and circles for small marks, such as the number of a step. An avatar is such a mark.

@@ -1,0 +1,170 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './cookie-consent.stories'
+
+<Meta of={Stories} />
+
+# Cookie Consent
+
+Cookie consent asks people what a site may store in their browser, remembers the answer, and follows it.
+
+```tsx
+import {
+  HnCookieBanner,
+  HnCookieConsentProvider,
+  HnCookieSettings,
+  useHnCookieConsent,
+} from '@hieno/react/cookie-consent'
+```
+
+<Canvas of={Stories.Default} />
+
+**This component does not make a site legal by itself.** ADR 0010 in the repository has the rules that we found, their sources, and what your app has to do. It is not legal advice.
+
+## Say what the site stores
+
+List everything that the site and its scripts store: cookies, local and session storage, databases and caches. Make one group for each purpose.
+
+```tsx
+const GROUPS: HnCookieGroup[] = [
+  {
+    id: 'necessary',
+    label: 'Necessary',
+    description: 'The site does not work without them.',
+    required: true,
+    items: [],
+  },
+  {
+    id: 'statistics',
+    label: 'Statistics',
+    description: 'We count visits to make the site better.',
+    items: [
+      {
+        name: '_count_*',
+        storage: 'cookie',
+        purpose: 'Counts visits',
+        provider: 'Counter Ltd',
+        duration: '1 year',
+      },
+    ],
+  },
+]
+
+export function App() {
+  return (
+    <HnCookieConsentProvider site="Hieno Library" groups={GROUPS}>
+      <HnCookieBanner />
+      <Page />
+    </HnCookieConsentProvider>
+  )
+}
+```
+
+Place the provider once, around the whole app. On a site with several languages, pass other `groups` when the language changes. The cookie of the component itself is added to the first required group.
+
+| Prop         | Meaning                                                                                                                               |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `site`       | Who runs the site, as people know it                                                                                                  |
+| `groups`     | What the site stores, with one group for each purpose                                                                                 |
+| `cookieName` | The cookie that holds the choices. `hn-cookie-consent` by default                                                                     |
+| `domain`     | Its domain, to share the choices with subdomains                                                                                      |
+| `maxAgeDays` | After how many days to ask again. 180 by default                                                                                      |
+| `monitor`    | `interval` in milliseconds, 5000 by default, and `removeUnknown` to delete storage that is in no group. `false` turns the monitor off |
+
+## The banner
+
+Put `<HnCookieBanner />` at the start of the page, before the header. It appears only when there is something to ask. Content inside it comes after the built-in text, such as a link to the privacy statement.
+
+<Canvas of={Stories.Open} />
+<Canvas of={Stories.Groups} />
+
+Put a link or button on every page that calls `openBanner()`, or a link to a page with the settings. Taking back consent has to be as easy as giving it.
+
+## The settings page
+
+`<HnCookieSettings />` shows the same choices as a part of a page. `headingLevel` is the level of the headings above the items, 2 by default.
+
+<Canvas of={Stories.Settings} />
+
+## Follow the choice
+
+Load nothing that needs consent before `has()` is true. `useHnCookieConsent()` gives it, and the component renders again when people change their choice. On the server, and in the first render, it is `false` for every group that people can refuse.
+
+```tsx
+export function Player() {
+  const consent = useHnCookieConsent()
+
+  return consent.has('videos') ? (
+    <Video />
+  ) : (
+    <HnButton type="button" onClick={() => consent.openBanner()}>
+      Choose cookies to see the video
+    </HnButton>
+  )
+}
+```
+
+- The component deletes what is in a group that people refuse. On a first visit, it also deletes what an older version of the site stored without asking. After you change a group, it keeps the data until people answer again, but `has()` is `false`. A script that is already running can write it again, so load the page again if you cannot stop the script.
+- The component asks again when you add, rename or remove an item, or change the `version` of a group. Change `version` when the purpose or a provider changes. A translation does not ask again.
+- `acceptAll()`, `rejectOptional()` and `save()` are for buttons of your own.
+- `record` is the proof of the choice. Send it to your server in an effect if you have to keep it.
+- `issues` lists storage that should not be there: `unknown` is in no group, and `without-consent` belongs to a group that people refused. Use it to find what is missing in your list.
+- `isReady` is `false` until the choices have been read.
+- `monitor.removeUnknown` also deletes what is in no group. A login that you forgot to list is then gone too, so check `issues` first.
+
+## Limits
+
+- A script cannot see or delete `HttpOnly` cookies, or what another site stored in its own context. Delete those on the server.
+- A cookie with a longer path than the page stays.
+- For databases and caches, a browser that does not list them hides them from the monitor.
+- Safari deletes cookies that a script wrote after 7 days without a visit, so people see the banner again.
+
+The cookie has the same format as in `@hieno/angular`. Two apps of one site can share the choices when their groups, `cookieName` and `domain` are the same.
+
+## Focus and right to left
+
+<Canvas of={Stories.Focus} />
+<Canvas of={Stories.RightToLeft} />
+
+## Replace the built-in texts
+
+`HnCookieConsentTexts` lists all of them, with comments. Replace them for one component with `texts`, or for the whole app with `HnCookieConsentTextsProvider`. Read the `introduction` with care. It has to be true for your site.
+
+## Accessibility
+
+- **Keyboard:** the banner is the first thing that `Tab` reaches. It does not trap focus, and `Escape` does nothing, because closing it would not be a choice.
+- **Screen readers:** the banner is a region with a name. It does not take focus when a page opens. When people open it themselves, focus moves to its heading, and back to the button after a choice. If there is no such button, it moves to the message that the choice is saved. On a page with the settings, `openBanner()` moves focus to them instead.
+- **Announcement:** after a choice, screen readers hear that it is saved.
+- **Space:** while the banner is open, the page has more space at the end, so the banner hides nothing for good. It takes at most 80% of the window, and scrolls.
+- **Equal buttons:** accepting everything and refusing everything look the same and are next to each other. Do not change one of them.
+- **Language:** translate the texts and the groups into the language of the page.
+- **Target size:** the buttons are at least 44 pixels high.
+- **Forced colours:** the banner has an edge at the top.
+- **Motion:** there are no transitions or animations.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+Set these custom properties on the banner, the settings or any element around them:
+
+| Custom property                  | Changes     |
+| -------------------------------- | ----------- |
+| `--hn-cookie-consent-text-width` | Widest text |
+
+Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+## Differences from HDS
+
+Compared with Cookie Consent in `hds-react` 6.0.10. The place, the edge at the top and the largest height are the same, except for these intended differences:
+
+| HDS                                                                 | Hieno                                                             | Reason                                                |
+| ------------------------------------------------------------------- | ----------------------------------------------------------------- | ----------------------------------------------------- |
+| A core in plain JavaScript that makes its own page in a shadow root | React components                                                  | They use the tokens, texts and components of Hieno    |
+| Settings in a JSON file or an object                                | Props of `HnCookieConsentProvider`                                | TypeScript checks them, and nothing has to load first |
+| "Accept all" and "Accept only necessary" are secondary buttons      | Both are primary buttons                                          | They are easier to find, and still the same           |
+| Accept all disappears while people choose                           | It stays                                                          | No choice needs an extra step                         |
+| Asks again after 100 days                                           | After 180 days, or `maxAgeDays`                                   | See ADR 0010                                          |
+| The app has to list the cookie of the component                     | The component does it                                             | It cannot be forgotten                                |
+| A time for each accepted group                                      | `record`, with one time, a random id and also what people refused | A site has to be able to prove consent                |
+| A list of cookies for robots                                        | Left out                                                          | Put them in a required group                          |
+| Events in the window                                                | `useHnCookieConsent`                                              | A component or an effect follows it                   |

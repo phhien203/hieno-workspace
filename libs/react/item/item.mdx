@@ -1,0 +1,95 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './item.stories'
+
+<Meta of={Stories} />
+
+# Item
+
+An item shows one thing in a row, such as a file, a member or a service, with an image and buttons.
+
+```tsx
+import {
+  HnItem,
+  HnItemActions,
+  HnItemContent,
+  HnItemGroup,
+  HnItemHeading,
+  HnItemMedia,
+  HnItemText,
+} from '@hieno/react/item'
+```
+
+<Canvas of={Stories.Default} />
+
+When people compare values, use a [Table](?path=/docs/components-table--docs). For more content about one subject, use a [Card](?path=/docs/components-card--docs).
+
+## API
+
+<Controls of={Stories.Default} />
+
+| Part            | Element  | Purpose                                                                             |
+| --------------- | -------- | ----------------------------------------------------------------------------------- |
+| `HnItem`        | `<div>`  | The row                                                                             |
+| `HnItemGroup`   | `<ul>`   | A list with a line between the items                                                |
+| `HnItemMedia`   | None     | Places an icon, [Avatar](?path=/docs/components-avatar--docs) or image at the start |
+| `HnItemContent` | `<div>`  | Holds the heading and the text                                                      |
+| `HnItemHeading` | `<span>` | The name of the item                                                                |
+| `HnItemText`    | `<p>`    | Less important text                                                                 |
+| `HnItemActions` | `<div>`  | Holds the buttons or links at the end                                               |
+
+`render` makes them another element, such as `<li />` for an item in a group or `<h3 />` for a heading. It does not work on `HnItemMedia` and `HnItemContent`.
+
+Put `HnItemMedia`, `HnItemContent` and `HnItemActions` directly inside `HnItem`, in this order. Only the content is needed. `HnItemMedia` holds one element that accepts a `className`, and adds no element of its own.
+
+## Lists
+
+Each item of a group is an `<li>`, or is inside one.
+
+<Canvas of={Stories.Group} />
+
+## Links
+
+With `render={<a href="…" />}`, all of the item is a link.
+
+<Canvas of={Stories.Links} />
+
+Do not put buttons or other links in an item that is a link. For a larger link with an image, use a [Linkbox](?path=/docs/components-linkbox--docs).
+
+## States
+
+<Canvas of={Stories.Hover} />
+<Canvas of={Stories.Focus} />
+
+## Long texts and right to left
+
+<Canvas of={Stories.LongTexts} />
+<Canvas of={Stories.RightToLeft} />
+
+## Accessibility
+
+- **Keyboard:** `Tab` moves focus to a link or to the buttons, and `Enter` follows a link.
+- **List:** put several items in an `HnItemGroup`, so that people hear how many there are. It has `role="list"`, because Safari otherwise does not say that it is a list.
+- **Names of buttons:** "Delete" says nothing alone when every item has it. Use an `aria-label` such as "Delete Application.pdf", which starts with the visible text.
+- **Links:** screen readers say all the text of an item as the name of the link, so keep it short. Do not use a heading there, and use `render={<span />}` for the text.
+- **Icons:** set `aria-hidden="true"` on media that only repeats the text.
+- **Order:** put the buttons after the text, so that screen readers say them in that order.
+- **Motion:** there are no transitions or animations.
+- **Forced colours:** an item that is a link has an edge under the pointer.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+Set these custom properties on an item or on any element around it:
+
+| Custom property              | Changes                                |
+| ---------------------------- | -------------------------------------- |
+| `--hn-item-background`       | Background                             |
+| `--hn-item-background-hover` | Background of a link under the pointer |
+| `--hn-item-border-color`     | Edge, and the lines in a group         |
+
+Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+## Design
+
+Item is a Hieno Original. It has the text sizes and the spacing of the Foundation, the lines of a [Separator](?path=/docs/components-separator--docs), and the underline of a [Link](?path=/docs/components-link--docs).

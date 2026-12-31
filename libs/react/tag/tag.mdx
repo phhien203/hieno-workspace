@@ -1,0 +1,84 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './tag.stories'
+
+<Meta of={Stories} />
+
+# Tag
+
+A tag is a keyword or category. The element decides what it does: it is a `<span>`, and `render` makes it a link or a button.
+
+```tsx
+import { HnTag } from '@hieno/react/tag'
+```
+
+<Canvas of={Stories.Default} />
+
+## API
+
+<Controls of={Stories.Default} />
+
+## Elements
+
+By itself, a tag only informs. Use `render={<a href="…" />}` to go somewhere, and `render={<button type="button" />}` to do something.
+
+<Canvas of={Stories.Link} />
+<Canvas of={Stories.Action} />
+
+With `removable`, a button has a cross. The app removes the tag.
+
+<Canvas of={Stories.Removable} />
+
+## Sizes and icons
+
+<Canvas of={Stories.Large} />
+
+`iconStart` and `iconEnd` place an icon before or after the text. Screen readers skip it.
+
+<Canvas of={Stories.Icons} />
+
+## States
+
+<Canvas of={Stories.Hover} />
+<Canvas of={Stories.Focus} />
+<Canvas of={Stories.Disabled} />
+
+## Long texts and right to left
+
+<Canvas of={Stories.LongTexts} />
+<Canvas of={Stories.RightToLeft} />
+
+## Accessibility
+
+- **Keyboard:** `Tab` moves focus to a link or button. `Enter` follows a link, and `Enter` and `Space` press a button.
+- **Name:** a removable tag needs an `aria-label` such as "Remove Music". It has to contain the text of the tag.
+- **Focus:** when a tag disappears, move focus to the next tag, or to the heading of the list. Otherwise people start again at the top of the page.
+- **List:** put several tags in a `<ul>` with a name, so that people hear how many there are.
+- **Target size:** a small tag is 32 pixels high, and a large one 48. Leave space between tags.
+- **Motion:** there are no transitions or animations.
+- **Forced colours:** every tag has an edge, which changes on hover.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+Set these custom properties on a tag or on any element around it:
+
+| Custom property             | Changes                      |
+| --------------------------- | ---------------------------- |
+| `--hn-tag-background`       | Background                   |
+| `--hn-tag-background-hover` | Background under the pointer |
+| `--hn-tag-color`            | Text and icons               |
+| `--hn-tag-border-color`     | Edge                         |
+
+Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+## Differences from HDS
+
+Compared with Tag in `hds-react` 6.0.10. The sizes, the spacing and the use of colour are the same, except for these intended differences:
+
+| HDS                                                   | Hieno                        | Reason                                            |
+| ----------------------------------------------------- | ---------------------------- | ------------------------------------------------- |
+| `href`, `onClick` and `onDelete` choose what a tag is | The element does             | A `<button>` and an `<a>` work without extra code |
+| A `<div role="button">` for actions                   | A native `<button>`          | It can be disabled, and works in every browser    |
+| A long text wraps only with `multiline`               | A long text always wraps     | Nobody misses a part of the text                  |
+| `theme`                                               | Tokens and custom properties | They also work in plain CSS                       |

@@ -1,0 +1,65 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './status-label.stories'
+
+<Meta of={Stories} />
+
+# Status Label
+
+A status label shows the status of something in one or two words, such as the status of an application.
+
+```tsx
+import { HnStatusLabel } from '@hieno/react/status-label'
+```
+
+<Canvas of={Stories.Default} />
+
+## API
+
+<Controls of={Stories.Default} />
+
+For a message with a sentence, use a [Notification](?path=/docs/components-notification--docs). For a category, use a [Tag](?path=/docs/components-tag--docs).
+
+## Variants
+
+<Canvas of={Stories.Variants} />
+
+## Icons
+
+`iconStart` places an icon before the text. Icons are decorative. Hieno uses the same icon for a meaning everywhere. [Button](?path=/docs/components-button--docs) explains how to add icons.
+
+<Canvas of={Stories.Icons} />
+
+## Long texts and right to left
+
+<Canvas of={Stories.LongTexts} />
+<Canvas of={Stories.RightToLeft} />
+
+## Accessibility
+
+- **Meaning:** the colour and icon are not enough. The text has to say the status.
+- **Context:** next to a heading or in a table people see what the label is about. Elsewhere, say it in the text.
+- **Changes:** screen readers do not say a status that changes. Tell people with a [Notification](?path=/docs/components-notification--docs) when it matters.
+- **Motion:** there are no transitions or animations.
+- **Forced colours:** the label has an edge.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+Set these custom properties on a status label or on any element around it:
+
+| Custom property                | Changes       |
+| ------------------------------ | ------------- |
+| `--hn-status-label-background` | Background    |
+| `--hn-status-label-color`      | Text and icon |
+
+Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+## Differences from HDS
+
+Compared with Status Label in `hds-react` 6.0.10. The sizes, the spacing and the use of colour are the same, except for these intended differences:
+
+| HDS                                     | Hieno                       | Reason                                     |
+| --------------------------------------- | --------------------------- | ------------------------------------------ |
+| `type`                                  | `variant`                   | The same name as in the other components   |
+| The colours of Helsinki for each status | The status colours of Hieno | Notifications and form fields use them too |

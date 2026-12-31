@@ -1,7 +1,14 @@
 import { type Locator, type Page, expect } from '@playwright/test'
 
+// @hieno/react runs these tests against its own Storybook, where one kind of story has the name
+// of another form library.
+const isReact = process.env['HN_PACKAGE'] === 'react'
+
 /** Opens a story from the built Storybook and waits until its play function has passed. */
-export async function openStory(page: Page, id: string) {
+export async function openStory(page: Page, name: string) {
+  const id = isReact
+    ? name.replace(/--reactive-forms$/, '--react-hook-form')
+    : name
   await page.goto(`/iframe.html?id=${id}&viewMode=story`)
   const result = await page.waitForFunction(() => {
     const channel = Reflect.get(globalThis, '__STORYBOOK_ADDONS_CHANNEL__')

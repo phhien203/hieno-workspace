@@ -1,16 +1,17 @@
 # Hieno Design System
 
-Hieno is an Angular design system. It takes its spacing, sizing, interaction states and error patterns from the [Helsinki Design System](https://hds.hel.fi) (HDS), and has its own brand, component API and tokens. Behaviour comes from [Spartan](https://www.spartan.ng) Brain and the Angular CDK, and appearance is plain CSS, so apps do not need Tailwind.
+Hieno is a design system for Angular and React. It takes its spacing, sizing, interaction states and error patterns from the [Helsinki Design System](https://hds.hel.fi) (HDS), and has its own brand, component API and tokens. Appearance is plain CSS that both packages share, so apps do not need Tailwind. Behaviour comes from [Spartan](https://www.spartan.ng) Brain and the Angular CDK in Angular, and from [Base UI](https://base-ui.com) in React, where the components follow the conventions of [shadcn/ui](https://ui.shadcn.com).
 
 **Hieno is an unofficial project. It is not affiliated with, or endorsed by, the City of Helsinki.**
 
-The plan has 78 components: 41 based on HDS and 37 Hieno Originals. Work is at an early stage. The Status page in [Storybook](https://hieno-angular-design-system.vercel.app) shows the progress of each component.
+The plan has 78 components: 41 based on HDS and 37 Hieno Originals. Work is at an early stage. The Status page in the Storybook of [Angular](https://hieno-angular-design-system.vercel.app) and of [React](https://hieno-react-design-system.vercel.app) shows the progress of each component.
 
 | Package          | Contents                                                           |
 | ---------------- | ------------------------------------------------------------------ |
 | `@hieno/tokens`  | Design tokens, as CSS custom properties and JSON                   |
 | `@hieno/styles`  | Component CSS that does not depend on a framework                  |
 | `@hieno/angular` | Angular components, with one entry point each, and their Storybook |
+| `@hieno/react`   | React components, with one entry point each, and their Storybook   |
 
 The packages are not published to npm yet.
 
@@ -42,7 +43,7 @@ AI, working from those decisions, wrote the code, styles, tests, Storybook pages
 
 ## Deploy Storybook to Vercel
 
-Storybook is at **https://hieno-angular-design-system.vercel.app**. The Vercel project `hieno-angular-design-system` is connected to this repository: a push to `main` deploys to production, and a push to another branch makes a preview. Vercel does not wait for CI.
+The Storybook of Angular is at **https://hieno-angular-design-system.vercel.app**. The Vercel project `hieno-angular-design-system` is connected to this repository: a push to `main` deploys to production, and a push to another branch makes a preview. Vercel does not wait for CI.
 
 `vercel.json` contains the install command, build command and output directory. The project setting for Node.js is 24.x.
 
@@ -57,9 +58,18 @@ npx vercel@latest --prod   # production
 
 `vercel link` writes a token to `.env.local`. Git ignores this file.
 
+### React
+
+The Storybook of React is at **https://hieno-react-design-system.vercel.app**, from the Vercel project `hieno-react-design-system`. Its root directory is `libs/react`, so it uses `libs/react/vercel.json`. The project is not connected to the repository, so deploy it by hand. Use a checkout that is not linked to the project of Angular, such as a Git worktree, and run the commands from the repository root:
+
+```sh
+npx vercel@latest link --project hieno-react-design-system
+npx vercel@latest --prod
+```
+
 ### Analytics
 
-The published Storybook uses [Vercel Web Analytics](https://vercel.com/docs/analytics) to count page views. The code is in `libs/angular/.storybook/manager.ts`. It reports each story as `/story/<id>` and each docs page as `/docs/<id>`, because Storybook changes only the query of the URL, which Vercel does not count. `storybook dev` reports nothing, and the `@hieno/*` packages contain no analytics.
+The published Storybook uses [Vercel Web Analytics](https://vercel.com/docs/analytics) to count page views. The code is in `.storybook/manager.ts` of both packages. It reports each story as `/story/<id>` and each docs page as `/docs/<id>`, because Storybook changes only the query of the URL, which Vercel does not count. `storybook dev` reports nothing, and the `@hieno/*` packages contain no analytics.
 
 ## Development
 
@@ -75,8 +85,9 @@ Use Node.js 24 and pnpm, then run `pnpm install`.
 | `pnpm update-visual`               | Update the baselines on this computer; see below                  |
 | `pnpm e2e`                         | Test the apps in a browser                                        |
 | `pnpm build`                       | Build every project                                               |
-| `pnpm build-storybook`             | Build Storybook into `libs/angular/dist-storybook`                |
-| `pnpm nx storybook @hieno/angular` | Start Storybook                                                   |
+| `pnpm build-storybook`             | Build each Storybook into its `dist-storybook`                    |
+| `pnpm nx storybook @hieno/angular` | Start Storybook of Angular                                        |
+| `pnpm nx storybook @hieno/react`   | Start Storybook of React. `HN_ONLY=tabs,card` shows only those    |
 | `pnpm output:check`                | Check built output for protected assets, fonts, notices and Brain |
 | `pnpm format`                      | Format the workspace with Prettier                                |
 | `pnpm deps:check`                  | Fail if a dependency is not in the catalog, or not exact          |
@@ -126,6 +137,16 @@ play: async ({ canvasElement }) => {
 4. Press every key that the pattern supports, and check what a person would notice.
 5. Check that disabled controls are skipped. For overlays, check that focus moves in and returns.
 
+### React components
+
+`libs/react/button` is the example to follow, `libs/react/input` for form controls, and `libs/react/dialog` for a component with parts. [ADR 0018](docs/adr/0018-a-react-package-on-base-ui.md) has the conventions.
+
+- A story has the same title and name as the one of Angular. Only `SignalForms` is `NativeForm` in React, and `ReactiveForms` is `ReactHookForm`.
+- `pnpm test-visual` compares each story with the **baseline of Angular**, and also runs the browser tests of `libs/angular/e2e` against the Storybook of React. After an intended change to the CSS, update the baselines of Angular.
+- Your computer can draw fonts differently. To compare on it, make baselines of Angular in another directory, and set `HN_BASELINES` to it.
+- `libs/react/shared/server.spec.tsx` renders every story on the server and hydrates it.
+- Inside the package, import other components with a relative path. Stories and examples use `@hieno/react/...`, because the documentation shows them.
+
 ### How packages find each other
 
 Packages in `libs/*` and `apps/*` import each other through pnpm links, not through `paths` in `tsconfig.base.json`:
@@ -133,6 +154,7 @@ Packages in `libs/*` and `apps/*` import each other through pnpm links, not thro
 - Declare every `@hieno/*` import in the importing package's `package.json` with `workspace:^`. `@hieno/angular` lists `@hieno/styles` and `@hieno/tokens` as development dependencies, because their CSS is compiled into its components.
 - `@hieno/tokens` and `@hieno/styles` point `exports` to their built output.
 - `@hieno/angular` points `exports` to its TypeScript entry points, which `@angular/build:library` compiles. `publishConfig.directory` makes pnpm link other packages to `libs/angular/dist`, so they use the built package.
+- `@hieno/react` points `exports` to its TypeScript entry points too, and `libs/react/build.mjs` builds them to `dist`. `@hieno/styles` and `@hieno/tokens` are normal dependencies, because the components import the CSS.
 - To add a component, create `libs/styles/src/<name>.css` and `libs/angular/<name>/index.ts`, and add each to `exports` in its package's `package.json`.
 - Do not use backticks in the CSS of `@hieno/styles`, not even in comments. The story tests put the CSS in a template literal without escaping it, and then fail with a syntax error.
 - To add a token, edit `libs/tokens/src/tokens.json`. Components use Role Tokens only. Add each new colour role to the pairs in `libs/tokens/contrast.spec.js`.
@@ -142,4 +164,4 @@ Packages in `libs/*` and `apps/*` import each other through pnpm links, not thro
 
 ## License
 
-Hieno has the [MIT license](LICENSE). [Third-party notices](THIRD_PARTY_NOTICES.md) cover HDS, Spartan, Lucide, Feather and Inter. The built Storybook shows both files.
+Hieno has the [MIT license](LICENSE). [Third-party notices](THIRD_PARTY_NOTICES.md) cover HDS, Spartan, Lucide, Feather and Inter, and [those of the React package](libs/react/THIRD_PARTY_NOTICES.md) cover Base UI. Each built Storybook shows its files.

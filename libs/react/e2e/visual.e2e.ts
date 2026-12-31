@@ -1,12 +1,16 @@
-import { expect, test } from '@playwright/test'
+import { type Page, expect, test } from '@playwright/test'
 import { existsSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { openStory } from './story'
 
 const root = join(import.meta.dirname, '..')
 const index: { entries: Record<string, { type: string }> } = JSON.parse(
   readFileSync(
-    join(root, process.env['HN_STORYBOOK'] ?? 'dist-storybook', 'index.json'),
+    resolve(
+      root,
+      process.env['HN_STORYBOOK'] ?? 'dist-storybook',
+      'index.json',
+    ),
     'utf8',
   ),
 )
@@ -32,6 +36,23 @@ const DIFFERENT: Record<string, string> = {
   'status-licences--licences': 'It has the notices of this package too',
 }
 
+// In Angular, an icon in the header and footer is in an element of its own, which makes the row of
+// text 4 pixels higher, and some texts 2 pixels higher than the others in the row. Here they are in
+// line. The test adds that element, and compares everything else.
+function wrapIcons(page: Page) {
+  return page.evaluate(() => {
+    const icons = ':is(.hn-header-icon, .hn-footer-icon) > svg'
+    for (const icon of document.querySelectorAll<SVGElement>(icons)) {
+      const wrapper = document.createElement('span')
+      wrapper.style.cssText =
+        'display: inline-block; block-size: 1em; inline-size: 1em; overflow: hidden'
+      icon.style.cssText = 'display: block; block-size: 1em; inline-size: 1em'
+      icon.replaceWith(wrapper)
+      wrapper.append(icon)
+    }
+  })
+}
+
 for (const id of stories) {
   test(`${id} looks the same as in Angular`, async ({ page }) => {
     // Overlays depend on the height of the window, not of the page.
@@ -43,6 +64,9 @@ for (const id of stories) {
       await page.setViewportSize({ width: 1100, height: 300 })
     }
     await openStory(page, id)
+    if (/^components-(header|footer)--/.test(id)) {
+      await wrapIcons(page)
+    }
     if (id in DIFFERENT) return
     await expect(page).toHaveScreenshot(`${counterpart(id)}.png`, {
       fullPage: true,

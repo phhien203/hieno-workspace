@@ -1,0 +1,94 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './trace.stories'
+
+<Meta of={Stories} />
+
+# Trace
+
+A trace shows the steps of an assistant or another automatic process, so that people can check them.
+
+```tsx
+import {
+  HnTrace,
+  HnTraceContent,
+  HnTraceStep,
+  HnTraceTrigger,
+} from '@hieno/react/trace'
+```
+
+<Canvas of={Stories.Default} />
+
+When people do the steps themselves, use a [Stepper](?path=/docs/components-stepper--docs). To explain a process, use [Step by Step](?path=/docs/components-step-by-step--docs).
+
+## API
+
+| Part             | Purpose                                                       |
+| ---------------- | ------------------------------------------------------------- |
+| `HnTrace`        | Holds the other parts, and knows whether people see the steps |
+| `HnTraceTrigger` | The button, which says what happened                          |
+| `HnTraceContent` | Holds the steps                                               |
+| `HnTraceStep`    | One step                                                      |
+
+| Part          | Prop           | Type                                  | Default | Purpose                                            |
+| ------------- | -------------- | ------------------------------------- | ------- | -------------------------------------------------- |
+| `HnTrace`     | `open`         | `boolean`                             | None    | Whether people see the steps, when the app decides |
+| `HnTrace`     | `defaultOpen`  | `boolean`                             | `false` | The same at first, when the app does not decide    |
+| `HnTrace`     | `onOpenChange` | `(open) => void`                      | None    | Runs when people open or close it                  |
+| `HnTrace`     | `texts`        | `Partial<HnTraceTexts>`               | None    | Built-in texts to replace in this trace            |
+| `HnTraceStep` | `label`        | A node                                | None    | What happens in the step. Required                 |
+| `HnTraceStep` | `state`        | `pending`, `running`, `done`, `error` | `done`  | How far the step is                                |
+| `HnTraceStep` | `detail`       | A node                                | None    | A short text after the label, such as the time     |
+
+The children of a step are below its label. Write there what the step found, or what went wrong.
+
+## States
+
+<Canvas of={Stories.Open} />
+
+## Hover and focus
+
+<Canvas of={Stories.Hover} />
+<Canvas of={Stories.Focus} />
+
+## Long texts and right to left
+
+<Canvas of={Stories.LongTexts} />
+<Canvas of={Stories.RightToLeft} />
+
+## Replace the built-in texts
+
+| Text      | Built-in English                 |
+| --------- | -------------------------------- |
+| `pending` | Waiting                          |
+| `running` | Running                          |
+| `done`    | Done                             |
+| `error`   | Failed. People see only this one |
+
+Replace them for one component with `texts`, or for a part of the page or the whole app with `HnTraceTextsProvider`. Screen readers get all of them.
+
+## Accessibility
+
+- **Button:** say the result, such as "Looked in 2 places", and change it when the process ends. "Details" says too little.
+- **Keyboard:** `Enter` and `Space` on the button show and hide the steps.
+- **Search:** the search of the browser finds texts in closed steps, and opens them, in browsers with `hidden="until-found"`.
+- **Changes:** the steps are not a live region, because every step would interrupt people. Say the end of the process in an element with `role="status"`.
+- **State:** each state has its own icon and a text for screen readers.
+- **Forced colours:** the icons and lines use system colours.
+- **Motion:** nothing moves, also while a step is running.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+Set these custom properties on a trace or on any element around it:
+
+| Custom property         | Changes                |
+| ----------------------- | ---------------------- |
+| `--hn-trace-color`      | Colour of the button   |
+| `--hn-trace-line-color` | Line between the steps |
+
+Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+## Design
+
+Trace is a Hieno Original. It opens in the same way as a [Collapsible](?path=/docs/components-collapsible--docs).

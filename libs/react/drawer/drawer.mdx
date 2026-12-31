@@ -1,0 +1,71 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './drawer.stories'
+
+<Meta of={Stories} />
+
+# Drawer
+
+A drawer is a dialog at the bottom of the window, which people can also close by dragging it down.
+
+```tsx
+import {
+  HnDialogActions,
+  HnDialogBody,
+  HnDialogClose,
+  HnDialogHeader,
+  HnDialogHeading,
+  HnDialogTrigger,
+} from '@hieno/react/dialog'
+import { HnDrawer, HnDrawerContent } from '@hieno/react/drawer'
+```
+
+<Canvas of={Stories.Default} />
+
+Use it on phones, for something short that people reach with their thumb. For a form or much content, use a [Sheet](?path=/docs/components-sheet--docs), because a drawer closes easily.
+
+## API
+
+`HnDrawer` and `HnDrawerContent` take the place of `HnDialog` and `HnDialogContent`. All other parts are those of [Dialog](?path=/docs/components-dialog--docs): the button that opens it, the header, the body and the actions.
+
+| Part              | Prop           | Type                     | Default | Purpose                                                   |
+| ----------------- | -------------- | ------------------------ | ------- | --------------------------------------------------------- |
+| `HnDrawer`        | `open`         | `boolean`                | None    | Whether the drawer is open, when the app decides          |
+| `HnDrawer`        | `defaultOpen`  | `boolean`                | `false` | Whether it is open at first, when the app does not decide |
+| `HnDrawer`        | `onOpenChange` | `(open) => void`         | None    | Runs when people open or close it                         |
+| `HnDrawer`        | `dismissible`  | `boolean`                | `true`  | Whether people can close it themselves                    |
+| `HnDrawer`        | `texts`        | `Partial<HnDialogTexts>` | None    | Built-in texts to replace in this drawer                  |
+| `HnDrawerContent` | `initialFocus` | `RefObject<HTMLElement>` | None    | The element that gets focus instead of the heading        |
+
+The button in the corner has the name "Close". Replace it with `texts`, or for the whole app with `HnDialogTextsProvider` of [Dialog](?path=/docs/components-dialog--docs).
+
+<Canvas of={Stories.Open} />
+
+## Without a way to close it
+
+With `dismissible={false}`, people have to choose one of your actions. Always give them one that changes nothing.
+
+<Canvas of={Stories.NotDismissible} />
+
+## Long texts and right to left
+
+<Canvas of={Stories.LongTexts} />
+<Canvas of={Stories.RightToLeft} />
+
+## Accessibility
+
+- **Keyboard and focus:** the same as for [Dialog](?path=/docs/components-dialog--docs): focus moves to the heading, stays in the drawer, and goes back when it closes. `Escape` closes it.
+- **Without dragging:** the button in the corner does the same. The line at the top is only for the pointer, so screen readers do not mention it.
+- **Outside:** a press outside closes it.
+- **Small screens:** the content scrolls, and a part of the page always stays visible.
+- **Motion:** the drawer follows the finger, and does not move by itself.
+- **Forced colours:** the drawer has an edge.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+A drawer has no custom properties of its own. It is at the end of the page, not inside your component. To change it, set tokens on `:root`, or use the class `hn-drawer` in global CSS. Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+## Design
+
+Drawer is a Hieno Original. It is a [Dialog](?path=/docs/components-dialog--docs) in another place, with square corners as everywhere in the Foundation.

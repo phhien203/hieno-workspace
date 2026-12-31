@@ -1,0 +1,79 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './message.stories'
+
+<Meta of={Stories} />
+
+# Message
+
+A message shows who wrote something in a conversation, and what they wrote.
+
+```tsx
+import {
+  HnMessage,
+  HnMessageAvatar,
+  HnMessageContent,
+  HnMessageFooter,
+  HnMessageGroup,
+  HnMessageHeader,
+} from '@hieno/react/message'
+```
+
+<Canvas of={Stories.Default} />
+
+Put a short text in a [Bubble](?path=/docs/components-bubble--docs). For the scrolling and new messages, put the messages in a [Message Scroller](?path=/docs/components-message-scroller--docs).
+
+## API
+
+<Controls of={Stories.Default} />
+
+| Part               | Purpose                                                                                                    |
+| ------------------ | ---------------------------------------------------------------------------------------------------------- |
+| `HnMessageAvatar`  | The [Avatar](?path=/docs/components-avatar--docs) of the person, before the content. It has the same props |
+| `HnMessageContent` | Holds the header, the message and the footer, in that order                                                |
+| `HnMessageHeader`  | Who wrote the message, and when. `visuallyHidden` keeps it for screen readers only                         |
+| `HnMessageFooter`  | What is below the message, such as "Read" or buttons                                                       |
+| `HnMessageGroup`   | Messages of one person after each other                                                                    |
+
+Put the avatar and the content directly inside `HnMessage`.
+
+## Sides
+
+<Canvas of={Stories.Conversation} />
+
+## Groups
+
+<Canvas of={Stories.Group} />
+
+## Without a bubble
+
+<Canvas of={Stories.WithoutBubble} />
+
+## Long texts and right to left
+
+<Canvas of={Stories.LongTexts} />
+<Canvas of={Stories.RightToLeft} />
+
+## Accessibility
+
+- **Name:** a message is an `<article>`, and its header is the name. Every message needs a header, because the side and the colour do not say who wrote it to people who cannot see them.
+- **Avatar:** screen readers skip it. The name has to be in the header.
+- **Order:** people hear the header, the message and then the footer, on both sides.
+- **Times:** write the day too when it is not today, or separate the days with a [Marker](?path=/docs/components-marker--docs).
+- **Buttons:** "Copy" says nothing alone when every message has it. Use an `aria-label` such as "Copy the answer about daycare".
+- **Motion:** there are no transitions or animations.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+Set this custom property on a group or on any element around it:
+
+| Custom property          | Changes                           |
+| ------------------------ | --------------------------------- |
+| `--hn-message-group-gap` | Space between messages in a group |
+
+Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+## Design
+
+Message is a Hieno Original. It has the text sizes and the spacing of the Foundation.

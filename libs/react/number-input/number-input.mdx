@@ -1,0 +1,104 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './number-input.stories'
+
+<Meta of={Stories} />
+
+# Number Input
+
+A number input collects an amount, and has buttons to decrease and increase it. `HnNumberInput` adds the buttons to a [Text Input](?path=/docs/components-text-input--docs) with `type="number"`.
+
+```tsx
+import {
+  HnField,
+  HnFieldError,
+  HnHelperText,
+  HnLabel,
+} from '@hieno/react/field'
+import { HnInput } from '@hieno/react/input'
+import { HnNumberInput } from '@hieno/react/number-input'
+```
+
+<Canvas of={Stories.Default} />
+
+Use the buttons for small amounts that people adjust, such as the number of guests. For other numbers, leave out `HnNumberInput`:
+
+<Canvas of={Stories.WithoutButtons} />
+
+For digits that are not an amount, such as a postal code or a case number, use a [Text Input](?path=/docs/components-text-input--docs) with `inputMode="numeric"`.
+
+## API
+
+| Part            | Prop    | Type                          | Default | Purpose                                     |
+| --------------- | ------- | ----------------------------- | ------- | ------------------------------------------- |
+| `HnNumberInput` | `texts` | `Partial<HnNumberInputTexts>` | None    | Built-in texts to replace in this component |
+
+`HnNumberInput` is a `<div>` and takes its native attributes. The input keeps the API of [Text Input](?path=/docs/components-text-input--docs). The buttons use its native `min`, `max` and `step`. Do not use `step="any"` with the buttons, because they need the size of a step.
+
+<Canvas of={Stories.UnitAndStep} />
+
+## Forms
+
+The rules are the native attributes `required`, `min` and `max`. The last two also limit the buttons:
+
+<Canvas of={Stories.Invalid} />
+
+The value of the input is a text, as in every native input. An empty text means that there is no number, so do not read it with `Number('')`, which is 0. In React Hook Form, `valueAsNumber` makes a number of it. Write `min` and `max` on the input too, for the buttons:
+
+<Canvas of={Stories.ReactHookForm} />
+
+Moving from the input to a button is not leaving the field, so an error waits until people leave both.
+
+## Replace the built-in texts
+
+| Text       | Built-in English |
+| ---------- | ---------------- |
+| `decrease` | Decrease         |
+| `increase` | Increase         |
+
+Replace them for one component with `texts`, or for a part of the app with a provider:
+
+```tsx
+<HnNumberInputTextsProvider texts={{ decrease: 'Minska', increase: 'Öka' }}>
+```
+
+## States
+
+<Canvas of={Stories.Hover} />
+<Canvas of={Stories.Focus} />
+<Canvas of={Stories.Disabled} />
+<Canvas of={Stories.ReadOnly} />
+<Canvas of={Stories.Success} />
+
+## Long texts and right to left
+
+<Canvas of={Stories.LongTexts} />
+<Canvas of={Stories.RightToLeft} />
+
+## Accessibility
+
+- **Keyboard:** `Tab` moves focus to the input and then to each button. In the input, the up and down arrow keys change the value too. On a button, `Enter` and `Space` press it.
+- **Names:** the input and its buttons are in a group with the name of the field, so that "Increase" is clear when a form has several.
+- **New value:** focus stays on the button, and a live region says the new value.
+- **Limits:** a button stays enabled at the limit, because disabling it would take focus away. Mention the limits in the helper text.
+- **Target size:** each button is 52 by 52 pixels.
+- **Motion:** there are no transitions or animations.
+- **Forced colours:** the icons and focus indicators use system colours.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+A number input uses the custom properties of [Text Input](?path=/docs/components-text-input--docs). Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+## Differences from HDS
+
+Compared with NumberInput in the Storybook of `hds-react` 6.0.10. The size, the spacing and the use of colour are the same. The [differences of Text Input](?path=/docs/components-text-input--docs) apply here too, and also these:
+
+| HDS                                               | Hieno                        | Reason                                |
+| ------------------------------------------------- | ---------------------------- | ------------------------------------- |
+| `step` adds the buttons                           | `HnNumberInput` adds them    | `step` is also useful without buttons |
+| "Decrease by one" and "Increase by one"           | "Decrease" and "Increase"    | A step can have another size          |
+| `unit` property                                   | Write the unit in the label  | The label is your own element         |
+| The buttons do not change under the pointer       | A grey background            | People see that they react            |
+| The new value interrupts other announcements      | It waits for them            | It is not urgent                      |
+| Limits how fast the mouse wheel changes the value | The behaviour of the browser | Nothing to maintain                   |

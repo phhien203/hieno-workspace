@@ -1,0 +1,51 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './skeleton.stories'
+
+<Meta of={Stories} />
+
+# Skeleton
+
+A skeleton takes the place of content that is still loading. People see where the content will be, and the page does not jump when it arrives.
+
+```tsx
+import { HnSkeleton } from '@hieno/react/skeleton'
+```
+
+<Canvas of={Stories.Default} />
+
+Use a skeleton when you know the shape of the content. When you do not, use a [Loading Spinner](?path=/docs/components-loading-spinner--docs), and when you know how much is done, [Progress](?path=/docs/components-progress--docs).
+
+## API
+
+<Controls of={Stories.Default} />
+
+## Shapes
+
+<Canvas of={Stories.Shapes} />
+
+A line and a rectangle fill the width, and a circle has the size of an [Avatar](?path=/docs/components-avatar--docs). Give a skeleton the size of the content with `inline-size` and `block-size`, in a class or in `style`. It is a `<span>`, so it also fits in a text.
+
+<Canvas of={Stories.InRow} />
+<Canvas of={Stories.InCard} />
+
+## Right to left
+
+<Canvas of={Stories.RightToLeft} />
+
+## Accessibility
+
+- **Screen readers:** a skeleton is hidden from them. Put `aria-busy="true"` on the area while it loads.
+- **Announcement:** tell people that something loads, and when it is ready. A [Loading Spinner](?path=/docs/components-loading-spinner--docs) does that by itself. With a skeleton, change the text of an element with `role="status"` that is already on the page.
+- **Focus:** a skeleton cannot take focus. Do not remove the element that has focus when loading starts.
+- **Motion:** the skeleton fades slowly. With reduced motion, it stands still.
+- **Forced colours:** each shape has an edge.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+Set `--hn-skeleton-background` on a skeleton or on any element around it to change its colour. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+## Design
+
+Skeleton is a Hieno Original. It has the square corners of the Foundation, and the neutral colour of a tag.

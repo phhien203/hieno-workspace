@@ -1,0 +1,56 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './separator.stories'
+
+<Meta of={Stories} />
+
+# Separator
+
+A separator is a thin line between content. `HnSeparator` is an `<hr>`, and `render` makes it another empty element.
+
+```tsx
+import { HnSeparator } from '@hieno/react/separator'
+```
+
+<Canvas of={Stories.Default} />
+
+Space and headings often separate content better than a line. Use a line when they are not enough.
+
+## API
+
+| Prop          | Type                     | Default      | Purpose                                                    |
+| ------------- | ------------------------ | ------------ | ---------------------------------------------------------- |
+| `orientation` | `horizontal`, `vertical` | `horizontal` | The direction of the line                                  |
+| `decorative`  | `boolean`                | `true`       | Whether the line has no meaning, so screen readers skip it |
+
+A separator has no margins. Make the space with the `gap` of the element around it.
+
+## Vertical
+
+A vertical line needs a flex container around it. An `<hr>` cannot be inside a `<p>` or `<span>`, so use `render={<span />}` there.
+
+<Canvas of={Stories.Vertical} />
+<Canvas of={Stories.RightToLeft} />
+
+## With a meaning
+
+Most lines only repeat what the headings already say. Set `decorative={false}` when the line itself says that another subject starts, such as a new scene in a story.
+
+<Canvas of={Stories.Meaningful} />
+
+## Accessibility
+
+- **Screen readers:** they skip the line, also on an `<hr>`, unless `decorative` is off.
+- **In a list:** only `<li>` can be inside a `<ul>`. Put the line inside an item, or use an [Item](?path=/docs/components-item--docs) group, which has its own lines.
+- **Contrast:** the line is decoration, so its contrast is low. Do not use it as the edge of something that people press.
+- **Motion:** there are no transitions or animations.
+- **Forced colours:** the line stays visible.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+Set `--hn-separator-color` on a separator or on any element around it to change its colour. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+## Design
+
+Separator is a Hieno Original. It has the thickness and the colour of the lines inside other components.
