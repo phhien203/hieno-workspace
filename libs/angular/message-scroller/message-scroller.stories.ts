@@ -129,6 +129,8 @@ export const Anchor: Story = {
       expect(top).toBeGreaterThanOrEqual(0)
       expect(top).toBeLessThan(area.clientHeight / 2)
     })
+    // One frame after it scrolls. The accessibility check comes next, and needs it.
+    await waitFor(() => expect(area).toHaveAttribute('tabindex', '0'))
   },
 }
 
