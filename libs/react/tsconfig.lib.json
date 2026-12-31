@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "declaration": true,
+    "types": ["vite/client"]
+  },
+  "include": ["*/*.ts", "*/*.tsx"],
+  "exclude": ["**/*.spec.tsx", "**/*.stories.tsx", "e2e"]
+}

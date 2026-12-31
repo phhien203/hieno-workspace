@@ -1,0 +1,84 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title="Foundations/Overriding styles" />
+
+# Overriding styles
+
+Each component imports its own CSS, and the bundler of your app loads it, so there is no stylesheet for you to import. All of it is in the cascade layer `hieno`. Change it at the first of these levels that fits.
+
+## 1. Tokens
+
+Role Tokens change the whole system, or one part of a page:
+
+```css
+:root {
+  --hn-color-action: #0b5c4a;
+  --hn-color-action-hover: #07382d;
+}
+
+.sidebar {
+  --hn-control-min-size: 2.75rem;
+  --hn-control-padding-block: 0.625rem;
+}
+```
+
+Check the contrast of every colour that you change.
+
+## 2. Component custom properties
+
+These change one kind of component. Each component lists its own:
+
+```css
+.campaign {
+  --hn-button-background: #0b5c4a;
+}
+```
+
+## 3. Ordinary classes
+
+CSS outside a layer wins over CSS in a layer, whatever the specificity. A class of your own needs no `!important`:
+
+```css
+.wide-button {
+  padding-inline: 4rem;
+}
+```
+
+It also wins over the hover, focus and disabled styles, so set those states too if you change their properties. Names that start with `--_` are private and may change.
+
+## CSS resets
+
+The same rule makes an unlayered reset win over the library. This common reset removes the padding of every button:
+
+```css
+/* Breaks components: it is not in a layer. */
+* {
+  margin: 0;
+  padding: 0;
+}
+
+button {
+  background: none;
+  border: 0;
+  font: inherit;
+}
+```
+
+Put the reset in a layer, and declare that layer before `hieno`:
+
+```css
+@layer reset, hieno;
+
+@layer reset {
+  * {
+    margin: 0;
+    padding: 0;
+  }
+}
+```
+
+For a reset from a package, use `@import 'some-reset.css' layer(reset);` after the `@layer` line.
+
+The order counts from the first time the browser sees each layer. Put the `@layer reset, hieno;` line at the start of your global stylesheet, or in a `<style>` element at the start of `<head>`, so that it comes before the CSS of any component.
+
+If you use Tailwind, include its layers in the order: `@layer theme, base, hieno, components, utilities;`. Its base styles then stay below Hieno, and its utilities above.

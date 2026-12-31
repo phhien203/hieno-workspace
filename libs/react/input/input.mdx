@@ -1,0 +1,159 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './input.stories'
+
+<Meta of={Stories} />
+
+# Text Input
+
+A text input collects one line of text. It is not one component but a few parts around a real `<input>`, so native attributes, autocomplete and native forms work as usual. Every form component follows this pattern.
+
+```tsx
+import {
+  HnField,
+  HnFieldError,
+  HnHelperText,
+  HnLabel,
+} from '@hieno/react/field'
+import { HnInput } from '@hieno/react/input'
+```
+
+<Canvas of={Stories.Default} />
+
+## Parts
+
+| Part           | Element                    | Purpose                                                                                        |
+| -------------- | -------------------------- | ---------------------------------------------------------------------------------------------- |
+| `HnField`      | A `<div>`                  | Holds one control, and links the other parts to it. You do not need any ids                    |
+| `HnLabel`      | A native `<label>`         | Names the control, and marks it when it is required                                            |
+| `HnInput`      | A native `<input>`         | Takes the text. Use it with types that look like text, such as `email`, `tel`, `url`, `search` |
+| `HnFieldError` | A `<div>`, after the input | Shows the error, after people leave the control                                                |
+| `HnHelperText` | A `<div>`, after the input | Describes the control                                                                          |
+
+Only the control is required inside a field. Place one control in each field.
+
+## API
+
+| Part           | Prop            | Type                                     | Default          | Purpose                                                             |
+| -------------- | --------------- | ---------------------------------------- | ---------------- | ------------------------------------------------------------------- |
+| `HnField`      | `invalid`       | `boolean`                                | From the browser | Whether the value is wrong. With it, the app decides, not the field |
+| `HnField`      | `validate`      | `(value: string) => string \| undefined` | None             | Checks the value after the native rules, and returns a message      |
+| `HnField`      | `disabled`      | `boolean`                                | `false`          | Disables the control                                                |
+| `HnInput`      | `onValueChange` | `(value: string) => void`                | None             | Runs when people change the text. The native `onChange` works too   |
+| `HnHelperText` | `variant`       | `'success'`                              | None             | The meaning. `success` also changes the edge of the input           |
+| `HnFieldError` | `children`      | A node, or `(problem) => node`           | From the problem | Replaces the message                                                |
+| `HnFieldError` | `texts`         | `Partial<HnFieldErrorTexts>`             | None             | Built-in texts to replace in this field                             |
+
+Every native attribute of the input works too, such as `type`, `autoComplete`, `inputMode` and `placeholder`.
+
+## Forms
+
+The field reads the native rules of the input: `required`, `type`, `minLength`, `maxLength`, `min`, `max` and `pattern`. An error appears when people leave the field or submit the form, not while they type for the first time. After that, it changes with the value and goes away when the value is right. A form with an error is not submitted, and focus moves to the first field with an error. There is no form component: use a native `<form>`.
+
+<Canvas of={Stories.NativeForm} />
+
+For a rule of your own, pass `validate`:
+
+```tsx
+<HnField validate={(value) => (value === 'admin' ? 'This name is taken' : undefined)}>
+```
+
+With a form library, or with errors from a server, set `invalid` and give `HnFieldError` the message. The library then decides when an error appears. This is React Hook Form:
+
+<Canvas of={Stories.ReactHookForm} />
+
+## Error messages
+
+`HnFieldError` takes the text from the first of these that exists:
+
+1. Its content.
+2. The message from `validate` or the native `setCustomValidity()`.
+3. The `texts` prop of that `HnFieldError`.
+4. The texts from `HnFieldErrorTextsProvider`.
+5. The built-in English text.
+
+Prefer a message that says how to correct this value, such as "Enter your name", to the built-in text.
+
+### Replace the content of one field
+
+<Canvas of={Stories.OwnErrorMessage} />
+
+The function gets the problem, with its `kind`. Cover every kind. If the result is empty, the built-in text appears.
+
+### Replace the built-in texts
+
+<Canvas of={Stories.OwnBuiltInTexts} />
+
+| Text                     | Built-in English                                              |
+| ------------------------ | ------------------------------------------------------------- |
+| `required`               | Fill in this field                                            |
+| `email`                  | Enter an email address, such as name@example.com              |
+| `min`, `max`             | Enter 18 or more, Enter 5 or less                             |
+| `minLength`, `maxLength` | Enter at least 3 characters, Enter at most 3 characters       |
+| `pattern`                | Enter the value in the requested format                       |
+| `date`, `time`           | Enter a date, such as 31.12.2026, Enter a time, such as 14:30 |
+| `phone`                  | Enter a phone number, such as +358 40 123 4567                |
+| `invalid`                | Check this field. Used for every other error                  |
+
+The texts for a number or a date are functions.
+
+## States
+
+<Canvas of={Stories.Hover} />
+<Canvas of={Stories.Focus} />
+<Canvas of={Stories.Disabled} />
+<Canvas of={Stories.ReadOnly} />
+<Canvas of={Stories.Required} />
+<Canvas of={Stories.Invalid} />
+<Canvas of={Stories.Success} />
+
+## Long texts and right to left
+
+<Canvas of={Stories.LongTexts} />
+<Canvas of={Stories.RightToLeft} />
+
+## Accessibility
+
+- **Keyboard:** `Tab` moves focus to the input. A read-only input takes focus, so people can read and copy the value; a disabled one does not.
+- **Label:** always use a visible label. A placeholder is not a label: it goes away when people type.
+- **Description:** screen readers read the helper text and the error with the input, in that order.
+- **Errors:** the error element is a polite live region, so screen readers announce an error that appears after people have moved on. The input then also has `aria-invalid="true"`.
+- **Submitting:** when a form has errors, move focus to the first field with an error, which a native form does by itself.
+- **Success and other changes:** helper text is a polite live region too. To have a message announced, change the text and variant of an `HnHelperText` that is already there, instead of adding the element. For text that changes with every key, such as a counter, set `aria-live="off"`.
+- **Required:** the label shows an asterisk, which screen readers skip because the input itself is marked as required. Explain the asterisk at the start of the form.
+- **More than colour:** an error and a success have an icon, a line and text. A read-only input has no edge, and a required one has an asterisk.
+- **Autocomplete:** set `autoComplete` on fields about the person, such as name and email.
+- **Target size:** the input is at least 56 pixels high.
+- **Motion:** there are no transitions or animations, so reduced motion needs no changes.
+- **Forced colours:** the edge, icon and focus indicator stay visible, and a disabled input uses the system colour for disabled text.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+Set these custom properties on an input or on any element around it:
+
+| Custom property                 | Changes                                  |
+| ------------------------------- | ---------------------------------------- |
+| `--hn-input-background`         | Background                               |
+| `--hn-input-color`              | Text                                     |
+| `--hn-input-border-color`       | Edge                                     |
+| `--hn-input-border-color-hover` | Edge under the pointer and while focused |
+
+They do not change the edge of an error or success, or a disabled input. A read-only input has no background or edge, so only `--hn-input-color` changes it. Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+## Differences from HDS
+
+Compared with TextInput in the Storybook of `hds-react` 6.0.10. The size of the input, the spacing, the order of the parts, and the use of colour in each state are the same, except for these intended differences:
+
+| HDS                                                                 | Hieno                                                                                                                                                                                                                                                  | Reason                                                              |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------- |
+| One component with `label`, `helperText` and `errorText` properties | Parts around a native input                                                                                                                                                                                                                            | Native attributes and forms work without forwarding                 |
+| The app decides when an error is visible                            | The field shows it after people leave the control or submit                                                                                                                                                                                            | Every form behaves in the same way                                  |
+| The app must announce errors itself                                 | The error and helper text are live regions                                                                                                                                                                                                             | People hear an error after they have moved on                       |
+| A blue focus indicator                                              | The focus indicator has the Brand colour                                                                                                                                                                                                               | The Brand has one colour                                            |
+| Filled icons in messages                                            | Lucide icons, which have an outline                                                                                                                                                                                                                    | Hieno uses Lucide everywhere                                        |
+| Short transitions on hover, focus and errors                        | None                                                                                                                                                                                                                                                   | Nothing to turn off for reduced motion                              |
+| `successText` property                                              | `variant="success"` on the helper text                                                                                                                                                                                                                 | One part for all text that describes the control                    |
+| `hideLabel` property                                                | Use `aria-label` on the input, without `HnLabel`                                                                                                                                                                                                       | The native attribute already does this                              |
+| Information text and tooltip                                        | None yet                                                                                                                                                                                                                                               | Tooltip is a planned component. Information text can be added later |
+| Buttons inside the input                                            | [Number Input](?path=/docs/components-number-input--docs), [Password Input](?path=/docs/components-password-input--docs), [Date Input](?path=/docs/components-date-input--docs) and [Search Input](?path=/docs/components-search-input--docs) add them | An input cannot contain a button                                    |

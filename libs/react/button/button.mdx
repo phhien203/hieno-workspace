@@ -1,0 +1,115 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './button.stories'
+
+<Meta of={Stories} />
+
+# Button
+
+A button does something. `HnButton` is a native `<button>` with the Hieno appearance, and keeps its native behaviour.
+
+```tsx
+import { HnButton } from '@hieno/react/button'
+```
+
+<Canvas of={Stories.Primary} />
+
+## API
+
+<Controls of={Stories.Primary} />
+
+Every native attribute of a button works too, such as `type`, `name` and `aria-describedby`. Inside a form, set `type="button"` unless the button submits the form.
+
+## Variants
+
+Use one primary button in a view.
+
+<Canvas of={Stories.Secondary} />
+<Canvas of={Stories.Supplementary} />
+<Canvas of={Stories.Clear} />
+<Canvas of={Stories.Success} />
+<Canvas of={Stories.Danger} />
+
+## Sizes
+
+<Canvas of={Stories.Small} />
+<Canvas of={Stories.FullWidth} />
+<Canvas of={Stories.LongLabel} />
+
+## Icons
+
+Icons are decorative: the button hides them from screen readers, so the label must make sense without them. Hieno uses Lucide icons, but any element works. An `<svg>` or `<img>` gets the right size; give other elements a size in `em`.
+
+<Canvas of={Stories.Icons} />
+
+The examples use [`lucide-react`](https://lucide.dev/guide/packages/lucide-react), which the app installs.
+
+<Canvas of={Stories.OwnIcon} />
+
+## Loading
+
+Put a [Loading Spinner](?path=/docs/components-loading-spinner--docs) in the place of the icon. Use `aria-disabled`, and ignore presses until the app is ready.
+
+<Canvas of={Stories.Loading} />
+
+## Links
+
+With `render`, another element gets the appearance of the button, such as `<a>` or the link of a router.
+
+<Canvas of={Stories.Link} />
+
+## States
+
+<Canvas of={Stories.Hover} />
+<Canvas of={Stories.Focus} />
+<Canvas of={Stories.Active} />
+<Canvas of={Stories.Disabled} />
+<Canvas of={Stories.DisabledLink} />
+
+## Right to left
+
+<Canvas of={Stories.RightToLeft} />
+
+## Accessibility
+
+- **Keyboard:** `Tab` moves focus to the button. `Enter` and `Space` press a button; `Enter` follows a link.
+- **Element:** use `<button>` for an action and `<a href>` to go somewhere. Screen readers announce them differently.
+- **Label:** always give the button text that says what happens. There is no variant with only an icon.
+- **Disabled:** people cannot focus a disabled button, so they may not learn why it is disabled. Prefer an enabled button that explains what is missing. A button with `aria-disabled="true"` instead of `disabled` looks disabled but keeps focus; the app must then ignore the click. A disabled link has `aria-disabled="true"`, because links have no native disabled state.
+- **Meaning:** success and danger differ from primary by colour only, so the label must carry the meaning.
+- **Target size:** the medium size is at least 56 pixels high and wide, and the small size at least 44.
+- **Motion:** the button has no transitions or animations, so reduced motion needs no changes.
+- **Forced colours:** every variant gets a visible edge, which changes on hover. Disabled buttons use the system colour for disabled text.
+
+## Overrides
+
+Set these custom properties on a button or on any element around it:
+
+| Custom property                | Changes                                        |
+| ------------------------------ | ---------------------------------------------- |
+| `--hn-button-background`       | Background                                     |
+| `--hn-button-background-hover` | Background under the pointer and while pressed |
+| `--hn-button-color`            | Text and icons                                 |
+| `--hn-button-border-color`     | Edge                                           |
+
+```css
+.campaign {
+  --hn-button-background: #0b5c4a;
+  --hn-button-background-hover: #07382d;
+}
+```
+
+They do not change disabled buttons. Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+## Differences from HDS
+
+Compared with Button in the Storybook of `hds-react` 6.0.10. Sizes, spacing, icon positions, and the use of colour in each variant and state are the same, except for these intended differences:
+
+| HDS                                                                         | Hieno                                                                          | Reason                                                  |
+| --------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------- |
+| Blue action colours, with themes                                            | The Brand colour. Tokens and custom properties replace themes                  | Hieno has its own replaceable Brand                     |
+| A blue focus indicator that differs from the action colour                  | The focus indicator has the Brand colour                                       | The Brand has one colour                                |
+| Clear has no focus indicator, and looks the same on hover and when disabled | Clear has a focus indicator, a grey background on hover and grey disabled text | Every state must be visible                             |
+| Disabled buttons with a background have white text on grey                  | They have grey text on light grey                                              | The text is easier to read, and matches disabled inputs |
+| A supplementary button must have an icon                                    | The icon is recommended                                                        | Some actions have no fitting icon                       |
+| Links use a separate component                                              | `render` makes it an `<a>`                                                     | A link can look like a button and stay a link           |
+| The default `type` is `button`                                              | The native default, `submit`                                                   | The element stays an ordinary native button             |
