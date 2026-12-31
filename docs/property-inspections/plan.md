@@ -1,6 +1,6 @@
 # Property Inspections plan
 
-Status: the MVP (Milestones 1 to 3) and the checklist builder are built. The owner decided not to publish the demo yet.
+Status: the MVP (Milestones 1 to 3) and the checklist builder are built. The demo is at https://property-inspections-seven.vercel.app.
 
 This file records what we discussed and decided, so work can go on in a later session. Update it when a decision changes or a milestone ends. The reasons behind the tenancy design are in [ADR 0017](../adr/0017-one-component-tree-for-each-company.md).
 
@@ -146,7 +146,8 @@ The owner wanted to show experience with large questionnaires, without a copy of
 - [x] Branding settings: choose one colour, make the four steps, check contrast, preview, publish
 - [x] An inspection report to print, with the brand
 - [x] A button that resets the demo data
-- [ ] Public deployment and a short case study, with what we left out and why. Not now: the owner decides when
+- [x] Public deployment
+- [ ] A short case study, with what we left out and why. Not now: the owner decides when
 
 ### After the MVP
 
@@ -170,8 +171,13 @@ Not planned: microservices, a database for each company, a mobile app and AI fea
 - Faults have no status. Closing them comes with repair jobs.
 - The building form and the branding page do not warn about unsaved changes, also when people switch company.
 - The demo data is in the session storage, so each tab has its own.
-- The app has no deployment. Its host has to answer unknown paths with `index.html`.
 - The screen texts are only in English.
+
+## Deployment
+
+The app is the Vercel project `property-inspections`, with `apps/property-inspections` as its root. The Storybook is another project, which uses the `vercel.json` in the root of the repository. The mock backend runs in the browser, so the host only serves files.
+
+The routes in `apps/property-inspections/vercel.json` are written out on purpose. With `rewrites`, Vercel adds a rule that answers every unknown path with `index.html`. A script that is gone after a new version would then be HTML, and the browser would keep it.
 
 ## Run it
 
