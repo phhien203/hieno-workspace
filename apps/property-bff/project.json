@@ -3,7 +3,7 @@
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "projectType": "application",
   "sourceRoot": "apps/property-bff/src",
-  "tags": ["scope:property", "type:app"],
+  "tags": ["scope:property", "platform:server", "type:app"],
   "targets": {
     "typecheck": {
       "command": "tsc -p tsconfig.json",

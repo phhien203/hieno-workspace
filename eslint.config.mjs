@@ -8,6 +8,7 @@ export default [
   {
     ignores: [
       '**/dist',
+      '**/dist-bff',
       '**/dist-storybook',
       '**/test-output',
       '**/.angular',
@@ -38,6 +39,24 @@ export default [
             {
               sourceTag: 'scope:design-system',
               onlyDependOnLibsWithTags: ['scope:design-system'],
+            },
+            // Where the code of the property platform can run. These apply to the apps too.
+            {
+              sourceTag: 'platform:shared',
+              onlyDependOnLibsWithTags: ['platform:shared'],
+            },
+            {
+              sourceTag: 'platform:web',
+              onlyDependOnLibsWithTags: [
+                'platform:web',
+                'platform:shared',
+                'scope:design-system',
+              ],
+            },
+            {
+              sourceTag: 'platform:server',
+              onlyDependOnLibsWithTags: ['platform:server', 'platform:shared'],
+              notDependOnLibsWithTags: ['type:mock'],
             },
             // In the property platform, features do not know each other or the mock backend.
             {

@@ -45,7 +45,7 @@ A multi-tenant SaaS platform that shows the owner's experience, built with the H
 
 - MSW answers the API in the browser until there is a backend. It checks the session, membership and permission of each request, so the app handles real refusals.
 - MSW proves nothing about isolation. Only the real backend can. `isolation.database.ts` tries to cross companies on every endpoint that it has.
-- The contract is OpenAPI, in `libs/property/api-contract`. The types come from it, and `typecheck` fails when they differ.
+- The contract is OpenAPI, in `libs/property/shared/api-contract`. The types come from it, and `typecheck` fails when they differ.
 - The app calls `/api/...` on its own origin and reads `GET /api/session`. It never sees a token, so the same app works with the BFF. See [ADR 0020](../adr/0020-tokens-stay-in-the-bff.md).
 - The company is in the URL: `/t/:tenant/...`. Links and several tabs work.
 
@@ -55,21 +55,29 @@ A sidebar as high as the window, with the company and its switcher at the top, t
 
 ### Projects
 
-| Project                          | Tag                | Contents                                                                     |
-| -------------------------------- | ------------------ | ---------------------------------------------------------------------------- |
-| `apps/property-inspections`      | `type:app`         | Routes, sign-in and error pages, browser tests                               |
-| `libs/property/shell`            | `type:feature`     | The layout                                                                   |
-| `libs/property/buildings`        | `type:feature`     | The pages about buildings                                                    |
-| `libs/property/inspection-pages` | `type:feature`     | The list of inspections, the checklist and the summary                       |
-| `libs/property/tenancy`          | `type:data-access` | Session, current company, guards, brand, page title                          |
-| `libs/property/branding`         | `type:feature`     | The branding settings                                                        |
-| `libs/property/brand-colors`     | `type:util`        | The steps of a brand colour, and whether people can read it                  |
-| `libs/property/checklists`       | `type:feature`     | The checklist builder                                                        |
-| `libs/property/checklist-form`   | `type:ui`          | The questions as inspectors see them, for inspections and for trying a draft |
-| `libs/property/checklist-rules`  | `type:util`        | What to ask, what is a fault, and what is wrong with a checklist             |
-| `libs/property/http-server`      | `type:server`      | Settings, logs, errors and a clean stop for the BFF and the API              |
-| `libs/property/mock-api`         | `type:mock`        | The mock backend, with its data                                              |
-| `libs/property/api-contract`     | `type:contract`    | OpenAPI and its types                                                        |
+| Project                                | Tag                | Contents                                                                     |
+| -------------------------------------- | ------------------ | ---------------------------------------------------------------------------- |
+| `apps/property-inspections`            | `type:app`         | Routes, sign-in and error pages, browser tests                               |
+| `libs/property/web/shell`              | `type:feature`     | The layout                                                                   |
+| `libs/property/web/buildings`          | `type:feature`     | The pages about buildings                                                    |
+| `libs/property/web/inspection-pages`   | `type:feature`     | The list of inspections, the checklist and the summary                       |
+| `libs/property/web/tenancy`            | `type:data-access` | Session, current company, guards, brand, page title                          |
+| `libs/property/web/branding`           | `type:feature`     | The branding settings                                                        |
+| `libs/property/shared/brand-colors`    | `type:util`        | The steps of a brand colour, and whether people can read it                  |
+| `libs/property/web/checklists`         | `type:feature`     | The checklist builder                                                        |
+| `libs/property/web/checklist-form`     | `type:ui`          | The questions as inspectors see them, for inspections and for trying a draft |
+| `libs/property/shared/checklist-rules` | `type:util`        | What to ask, what is a fault, and what is wrong with a checklist             |
+| `libs/property/server/http-server`     | `type:server`      | Settings, logs, errors and a clean stop for the BFF and the API              |
+| `libs/property/shared/mock-api`        | `type:mock`        | The mock backend, with its data                                              |
+| `libs/property/shared/api-contract`    | `type:contract`    | OpenAPI and its types                                                        |
+
+The folders say where code can run, and each has a tag:
+
+- `shared` (`platform:shared`): everywhere. It has no framework.
+- `web` (`platform:web`): in the browser. All of it is Angular so far.
+- `server` (`platform:server`): in Node.
+
+`web` and `server` can use `shared`, but not each other. The same is true for the apps.
 
 ESLint enforces the direction: app → feature → data-access → contract. Features can also use `type:ui`, and features and the mock backend `type:util`. `type:util` knows only the contract. Features do not know each other. Only the app knows the mock backend. The design system knows none of these.
 
@@ -86,7 +94,7 @@ The app uses the Angular CLI from its own folder, like `apps/ssr`, because pnpm 
 - `infra/`: PostgreSQL, Valkey and Keycloak.
 - `config/`: the settings from the environment.
 
-`main.ts` connects everything, and `app.ts` puts the modules together. What both servers need is in `libs/property/http-server`.
+`main.ts` connects everything, and `app.ts` puts the modules together. What both servers need is in `libs/property/server/http-server`.
 
 ### Inspections
 
@@ -112,7 +120,7 @@ The owner wanted to show experience with large questionnaires, without a copy of
 - The builder changes a draft, with undo and redo. Publishing makes a new version and shows what is different. An inspection keeps the version that it started with.
 - Only people who manage checklists can read drafts. Inspectors choose from the published ones that ask something in their building, so nobody can submit an empty inspection.
 - "Try it" uses the same form as an inspection.
-- The backend, the builder and the form use the same rules, from `libs/property/checklist-rules`.
+- The backend, the builder and the form use the same rules, from `libs/property/shared/checklist-rules`.
 - Left out on purpose: questions inside answers, a second set of answers for a reviewer, a library of shared answers, and mapping between checklists.
 
 ### Report and demo
@@ -127,7 +135,7 @@ The owner wanted to show experience with large questionnaires, without a copy of
 - The tokens are set on the root element, because the Role Tokens get their value there. A preview therefore has to be in an iframe.
 - Companies cannot change error and success colours, spacing or layout, or add CSS. This protects accessibility and keeps support small.
 - An admin chooses one colour, and the backend makes the other three steps. They cannot publish a colour with a contrast below 4.5 on the backgrounds of the app. The page offers the nearest darker colour that works.
-- The page and the backend use the same rules, from `libs/property/brand-colors`.
+- The page and the backend use the same rules, from `libs/property/shared/brand-colors`.
 - The preview is the app itself in a frame. The two talk with `postMessage`, and only on the same origin. A real host therefore has to allow frames from its own origin: `frame-ancestors 'self'`.
 - Logos become a PNG of 128 pixels in the browser. The backend refuses SVG, because it can hold scripts.
 - A brand has a version, like buildings and inspections.

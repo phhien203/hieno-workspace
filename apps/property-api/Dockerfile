@@ -4,8 +4,8 @@ WORKDIR /repo
 RUN corepack enable
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/property-api/package.json apps/property-api/
-COPY libs/property/http-server/package.json libs/property/http-server/
-COPY libs/property/api-contract/package.json libs/property/api-contract/
+COPY libs/property/server/http-server/package.json libs/property/server/http-server/
+COPY libs/property/shared/api-contract/package.json libs/property/shared/api-contract/
 RUN pnpm install --frozen-lockfile --prod --ignore-scripts --filter @property/api...
 
 FROM node:24-alpine
@@ -13,7 +13,7 @@ WORKDIR /repo/apps/property-api
 ENV NODE_ENV=production
 COPY --from=dependencies /repo /repo
 COPY apps/property-api/src /repo/apps/property-api/src
-COPY libs/property/http-server/src /repo/libs/property/http-server/src
-COPY libs/property/api-contract/src /repo/libs/property/api-contract/src
+COPY libs/property/server/http-server/src /repo/libs/property/server/http-server/src
+COPY libs/property/shared/api-contract/src /repo/libs/property/shared/api-contract/src
 USER node
 CMD ["node", "src/main.ts"]

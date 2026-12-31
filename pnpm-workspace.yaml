@@ -1,6 +1,6 @@
 packages:
   - 'libs/*'
-  - 'libs/property/*'
+  - 'libs/property/*/*'
   - 'apps/*'
 autoInstallPeers: true
 saveExact: true

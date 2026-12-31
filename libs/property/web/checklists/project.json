@@ -1,0 +1,27 @@
+{
+  "name": "@property/checklists",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/property/web/checklists/src",
+  "tags": ["scope:property", "platform:web", "type:feature"],
+  "targets": {
+    "typecheck": {
+      "command": "ngc -p tsconfig.json --noEmit",
+      "cache": true,
+      "dependsOn": ["^build"],
+      "inputs": ["default", "^production"],
+      "options": {
+        "cwd": "{projectRoot}"
+      }
+    },
+    "test": {
+      "command": "vitest run",
+      "cache": true,
+      "dependsOn": ["^build"],
+      "inputs": ["default", "^production"],
+      "options": {
+        "cwd": "{projectRoot}"
+      }
+    }
+  }
+}
