@@ -4,7 +4,7 @@ const SESSION = '__Host-property-session'
 
 async function fillIn(page: Page, name: string) {
   await page.getByLabel('Username or email').fill(name)
-  await page.getByLabel('Password', { exact: true }).fill('demo')
+  await page.getByLabel('Password', { exact: true }).fill(name)
   await page.getByRole('button', { name: 'Sign In' }).click()
 }
 

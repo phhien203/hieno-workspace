@@ -223,7 +223,7 @@ pnpm nx run @property/inspections:e2e-bff
 docker compose -f infra/property/compose.yaml down
 ```
 
-Sign in as `aino`, `mikko`, `sofia` or `noora`, who has no company. The password is `demo`. Keycloak is at http://localhost:8080, with `admin` and `dev-only`. After a change in `property-realm.json`, run `down` first, because Keycloak imports a realm only once.
+Sign in as `aino`, `mikko`, `sofia` or `noora`, who has no company. The password is the same as the username. Keycloak is at http://localhost:8080, with `admin` and `dev-only`. After a change in `property-realm.json`, run `down` first, because Keycloak imports a realm only once.
 
 ## Run it with the mock
 
