@@ -1,0 +1,59 @@
+{
+  "name": "@property/api",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "sourceRoot": "apps/property-api/src",
+  "tags": ["scope:property", "type:app"],
+  "targets": {
+    "typecheck": {
+      "command": "tsc -p tsconfig.json",
+      "cache": true,
+      "dependsOn": ["^build"],
+      "inputs": ["default", "^production"],
+      "options": {
+        "cwd": "{projectRoot}"
+      }
+    },
+    "test": {
+      "command": "vitest run",
+      "cache": true,
+      "dependsOn": ["^build"],
+      "inputs": ["default", "^production"],
+      "options": {
+        "cwd": "{projectRoot}"
+      }
+    },
+    "serve": {
+      "command": "node --watch --env-file=dev.env src/main.ts",
+      "options": {
+        "cwd": "{projectRoot}"
+      },
+      "continuous": true,
+      "dependsOn": ["migrate"]
+    },
+    "migrate": {
+      "command": "node --env-file=dev.env src/migrate.ts",
+      "options": {
+        "cwd": "{projectRoot}"
+      },
+      "dependsOn": ["services"]
+    },
+    "seed": {
+      "command": "node --env-file=dev.env src/seed.ts",
+      "options": {
+        "cwd": "{projectRoot}"
+      },
+      "dependsOn": ["migrate"]
+    },
+    "test-database": {
+      "command": "node --env-file=dev.env node_modules/vitest/vitest.mjs run --config vitest.database.config.ts",
+      "options": {
+        "cwd": "{projectRoot}"
+      },
+      "dependsOn": ["migrate"]
+    },
+    "services": {
+      "command": "docker compose -f infra/property/compose.yaml up -d --wait"
+    }
+  }
+}

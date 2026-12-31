@@ -45,6 +45,7 @@
   </div>
 </dl>
 
+@if (canReadInspections) {
 <section aria-labelledby="faults-heading">
   <h2 hnHeading id="faults-heading" size="m">Faults</h2>
   @if (faults.hasValue()) {
@@ -137,6 +138,7 @@
   <hn-loading-spinner size="small" />
   }
 </section>
+}
 
 <hn-dialog heading="Which checklist?" [(open)]="isChoosing">
   <fieldset hnSelectionGroup>

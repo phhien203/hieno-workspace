@@ -2,7 +2,7 @@ import { inject } from '@angular/core'
 import type { Routes } from '@angular/router'
 import { SessionStore, memberGuard, permissionGuard } from '@property/tenancy'
 import { NoAccess } from './pages/no-access'
-import { SignIn } from './pages/sign-in'
+import { SignIn } from './backend'
 
 /** Opens the first company of the person. */
 function home(): string {

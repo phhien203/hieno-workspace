@@ -1,4 +1,5 @@
 export { CurrentTenant } from './current-tenant'
+export { fromTheAppInterceptor } from './from-the-app-interceptor'
 export { memberGuard, permissionGuard } from './guards'
 export { SessionStore } from './session-store'
 export { signedOutInterceptor } from './signed-out-interceptor'

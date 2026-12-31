@@ -38,15 +38,15 @@ A multi-tenant SaaS platform that shows the owner's experience, built with the H
 
 - Folders say what people do in the app. They do not contain a product name, so a new brand does not rename projects.
 - `apps/property-inspections`: the Angular app for admins and inspectors. `apps/staff` was too vague.
-- Later: `apps/property-owner-portal` (React), `apps/property-inspections-bff` and `apps/property-api`.
+- `apps/property-bff` signs people in, and `apps/property-api` is the backend. Later: `apps/property-owner-portal` (React).
 - There is no product name yet. Kunto, Finnish for "condition", was the favourite. Nobody has checked names, domains or trademarks.
 
 ### Frontend first
 
 - MSW answers the API in the browser until there is a backend. It checks the session, membership and permission of each request, so the app handles real refusals.
-- MSW proves nothing about isolation. Only the real backend can.
+- MSW proves nothing about isolation. Only the real backend can. `isolation.database.ts` tries to cross companies on every endpoint that it has.
 - The contract is OpenAPI, in `libs/property/api-contract`. The types come from it, and `typecheck` fails when they differ.
-- The app calls `/api/...` on its own origin and reads `GET /api/session`. It never sees a token, so a BFF with a session cookie fits without changes.
+- The app calls `/api/...` on its own origin and reads `GET /api/session`. It never sees a token, so the same app works with the BFF. See [ADR 0020](../adr/0020-tokens-stay-in-the-bff.md).
 - The company is in the URL: `/t/:tenant/...`. Links and several tabs work.
 
 ### Layout
@@ -67,6 +67,7 @@ A sidebar as high as the window, with the company and its switcher at the top, t
 | `libs/property/checklists`       | `type:feature`     | The checklist builder                                                        |
 | `libs/property/checklist-form`   | `type:ui`          | The questions as inspectors see them, for inspections and for trying a draft |
 | `libs/property/checklist-rules`  | `type:util`        | What to ask, what is a fault, and what is wrong with a checklist             |
+| `libs/property/http-server`      | `type:server`      | Settings, logs, errors and a clean stop for the BFF and the API              |
 | `libs/property/mock-api`         | `type:mock`        | The mock backend, with its data                                              |
 | `libs/property/api-contract`     | `type:contract`    | OpenAPI and its types                                                        |
 
@@ -153,7 +154,7 @@ The owner wanted to show experience with large questionnaires, without a copy of
 
 1. Checklist builder — built
 2. Repair jobs
-3. BFF, Keycloak (OIDC), plain Node.js and PostgreSQL with row-level security, starting with buildings, and tests that try to cross companies on every endpoint
+3. The real backend. Built: the BFF, Keycloak, and an API on PostgreSQL with row-level security, for the session and buildings. Next: checklists, inspections with photos, branding
 4. React owner portal, with single sign-on between it and the Angular app. It can use `@hieno/tokens` and `@hieno/styles`, but not the Angular components
 5. Docker and k3s
 6. Plans with limits and features, and Stripe in test mode
@@ -162,6 +163,11 @@ The owner wanted to show experience with large questionnaires, without a copy of
 Not planned: microservices, a database for each company, a mobile app and AI features.
 
 ## Known gaps
+
+- The real backend runs only on a developer's computer. The public demo stays on the mock. Hosting needs its own secrets, HTTPS for Keycloak, and an address for each service.
+- With the real backend, checklists, inspections and branding are hidden. The API gives only the permissions for what it can do.
+- The BFF shares a refresh between requests in one process. Two processes could both refresh, which works as long as Keycloak allows a refresh token more than once, as it does now.
+- There is no limit on the number of requests yet. Keycloak does slow down people who guess passwords.
 
 - People cannot archive or delete a checklist, or see older versions of one.
 - With the keyboard, questions move with buttons, not in the outline itself.
@@ -179,7 +185,21 @@ The app is the Vercel project `property-inspections`, with `apps/property-inspec
 
 The routes in `apps/property-inspections/vercel.json` are written out on purpose. With `rewrites`, Vercel adds a rule that answers every unknown path with `index.html`. A script that is gone after a new version would then be HTML, and the browser would keep it.
 
-## Run it
+## Run it with the real backend
+
+It needs Docker. The first command starts PostgreSQL, Valkey and Keycloak, and puts the demo data in the database. It removes what was there.
+
+```sh
+pnpm nx run @property/api:seed
+pnpm nx run @property/inspections:serve-bff      # http://localhost:4325, with the BFF and the API
+pnpm nx run @property/api:test-database
+pnpm nx run @property/inspections:e2e-bff
+docker compose -f infra/property/compose.yaml down
+```
+
+Sign in as `aino`, `mikko`, `sofia` or `noora`, who has no company. The password is `demo`. Keycloak is at http://localhost:8080, with `admin` and `dev-only`. After a change in `property-realm.json`, run `down` first, because Keycloak imports a realm only once.
+
+## Run it with the mock
 
 ```sh
 pnpm nx serve @property/inspections              # http://localhost:4320

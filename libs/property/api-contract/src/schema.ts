@@ -48,7 +48,7 @@ export interface paths {
         /** Who is signed in, and what they can do in each company */
         get: operations["getSession"];
         put?: never;
-        /** Sign in as a demo user. The BFF and Keycloak replace this. */
+        /** Sign in as a demo user. A real backend does not have this. */
         post: operations["signIn"];
         delete: operations["signOut"];
         options?: never;

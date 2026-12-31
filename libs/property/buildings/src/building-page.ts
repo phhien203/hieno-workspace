@@ -66,11 +66,16 @@ export class BuildingPage {
   protected readonly joinAnswer = joinAnswer
   protected readonly kindNames = KIND_NAMES
   protected readonly canUpdate = this.current.can('building.update')
+  protected readonly canReadInspections = this.current.can('inspection.read')
   protected readonly canInspect = this.current.can('inspection.perform')
 
   protected readonly result = this.api.one(() => this.buildingId())
-  protected readonly inspections = this.api.inspections(() => this.buildingId())
-  protected readonly faults = this.api.faults(() => this.buildingId())
+  protected readonly inspections = this.api.inspections(() =>
+    this.canReadInspections ? this.buildingId() : undefined,
+  )
+  protected readonly faults = this.api.faults(() =>
+    this.canReadInspections ? this.buildingId() : undefined,
+  )
 
   protected readonly hasDraft = computed(
     () =>

@@ -36,6 +36,34 @@
       "options": {
         "cwd": "{projectRoot}"
       }
+    },
+    "serve-bff": {
+      "command": "ng serve --configuration bff",
+      "continuous": true,
+      "dependsOn": [
+        "^build",
+        {
+          "projects": ["@property/api", "@property/bff"],
+          "target": "serve"
+        }
+      ],
+      "options": {
+        "cwd": "{projectRoot}"
+      }
+    },
+    "e2e-bff": {
+      "command": "playwright test --config playwright.bff.config.ts",
+      "dependsOn": [
+        "^build",
+        {
+          "projects": ["@property/api"],
+          "target": "seed"
+        }
+      ],
+      "options": {
+        "cwd": "{projectRoot}"
+      }
     }
-  }
+  },
+  "implicitDependencies": ["@property/api", "@property/bff"]
 }

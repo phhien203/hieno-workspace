@@ -3,9 +3,10 @@ info:
   title: Property platform API
   version: 0.1.0
   description: >-
-    The contract between the apps and the backend. MSW answers these requests now. A BFF and a
-    Node.js backend will answer them later, with the same paths. The browser only has a session
-    cookie, never a token.
+    The contract between the apps and the backend. The mock backend answers all of it. The BFF and
+    the API answer the session and the buildings so far. The browser only has a session cookie,
+    never a token. The BFF refuses a change without the header `X-Requested-By`. People sign in at
+    `/auth/login?returnTo=`, which is a page and not a part of this API.
 paths:
   /api/demo-users:
     get:
@@ -34,7 +35,7 @@ paths:
         '401': { $ref: '#/components/responses/Problem' }
     post:
       operationId: signIn
-      summary: Sign in as a demo user. The BFF and Keycloak replace this.
+      summary: Sign in as a demo user. A real backend does not have this.
       requestBody:
         required: true
         content:

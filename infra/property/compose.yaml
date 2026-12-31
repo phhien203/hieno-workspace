@@ -1,0 +1,49 @@
+# What the property platform needs on a developer's computer. The passwords are not secret, so
+# nothing here listens outside this computer.
+name: property
+
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: property_owner
+      POSTGRES_PASSWORD: dev-only
+      POSTGRES_DB: property
+    ports: ['127.0.0.1:5432:5432']
+    volumes:
+      - postgres:/var/lib/postgresql
+      - ./create-api-user.sql:/docker-entrypoint-initdb.d/create-api-user.sql:ro
+    healthcheck:
+      test: pg_isready -h localhost -U property_owner -d property
+      interval: 2s
+      retries: 30
+
+  # Sessions. They may go away with the container.
+  valkey:
+    image: valkey/valkey:9
+    command: valkey-server --save "" --appendonly no
+    ports: ['127.0.0.1:6379:6379']
+    healthcheck:
+      test: valkey-cli ping
+      interval: 2s
+      retries: 30
+
+  # It imports the realm each time the container is new. Changes in its admin pages do not stay.
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.4
+    command: start-dev --import-realm
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: dev-only
+      KC_HEALTH_ENABLED: 'true'
+    ports: ['127.0.0.1:8080:8080']
+    volumes:
+      - ./property-realm.json:/opt/keycloak/data/import/property-realm.json:ro
+    healthcheck:
+      # The image has no curl.
+      test: exec 3<>/dev/tcp/localhost/9000 && printf 'GET /health/ready HTTP/1.0\r\n\r\n' >&3 && grep -q UP <&3
+      interval: 3s
+      retries: 60
+
+volumes:
+  postgres:

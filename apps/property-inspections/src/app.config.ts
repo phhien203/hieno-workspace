@@ -16,6 +16,7 @@ import {
   SessionStore,
   TenantRouteReuse,
   TenantTitle,
+  fromTheAppInterceptor,
   signedOutInterceptor,
 } from '@property/tenancy'
 import { routes } from './routes'
@@ -23,7 +24,9 @@ import { routes } from './routes'
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideHttpClient(withInterceptors([signedOutInterceptor])),
+    provideHttpClient(
+      withInterceptors([fromTheAppInterceptor, signedOutInterceptor]),
+    ),
     provideRouter(
       routes,
       withComponentInputBinding(),

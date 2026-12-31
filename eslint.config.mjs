@@ -48,6 +48,11 @@ export default [
               sourceTag: 'type:util',
               onlyDependOnLibsWithTags: ['type:contract'],
             },
+            // Only the servers use it, never the code for the browser.
+            {
+              sourceTag: 'type:server',
+              onlyDependOnLibsWithTags: ['type:contract'],
+            },
             {
               sourceTag: 'type:ui',
               onlyDependOnLibsWithTags: [

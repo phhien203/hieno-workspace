@@ -1,0 +1,24 @@
+{
+  "name": "@property/api",
+  "version": "0.0.0",
+  "description": "The backend of the property platform",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@property/api-contract": "workspace:^",
+    "@property/http-server": "workspace:^",
+    "express": "catalog:",
+    "jose": "catalog:",
+    "kysely": "catalog:",
+    "pg": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@types/express": "catalog:",
+    "@types/node": "catalog:",
+    "@types/pg": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

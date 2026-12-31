@@ -1,0 +1,23 @@
+{
+  "name": "@property/bff",
+  "version": "0.0.0",
+  "description": "Signs people in for the inspection app, and keeps their tokens away from the browser",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@property/api-contract": "workspace:^",
+    "@property/http-server": "workspace:^",
+    "express": "catalog:",
+    "openid-client": "catalog:",
+    "redis": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@types/express": "catalog:",
+    "@types/node": "catalog:",
+    "jose": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

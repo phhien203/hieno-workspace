@@ -1,0 +1,25 @@
+{
+  "name": "@property/http-server",
+  "version": "0.0.0",
+  "description": "What the servers of the property platform share: settings, logs, errors and a clean stop",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "@property/api-contract": "workspace:^",
+    "express": "catalog:",
+    "pino": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@types/express": "catalog:",
+    "@types/node": "catalog:",
+    "pino-pretty": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

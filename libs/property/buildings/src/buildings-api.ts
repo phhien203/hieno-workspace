@@ -52,16 +52,24 @@ export class BuildingsApi {
   }
 
   /** The newest inspections of a building. Call it in an injection context. */
-  inspections(buildingId: () => string) {
-    return httpResource<InspectionPage>(() => ({
-      url: this.current.apiUrl('inspections'),
-      params: { buildingId: buildingId() },
-    }))
+  inspections(buildingId: () => string | undefined) {
+    return httpResource<InspectionPage>(() => {
+      const id = buildingId()
+      return id === undefined
+        ? undefined
+        : {
+            url: this.current.apiUrl('inspections'),
+            params: { buildingId: id },
+          }
+    })
   }
 
   /** Call it in an injection context. */
-  faults(buildingId: () => string) {
-    return httpResource<Fault[]>(() => `${this.urlOf(buildingId())}/faults`)
+  faults(buildingId: () => string | undefined) {
+    return httpResource<Fault[]>(() => {
+      const id = buildingId()
+      return id === undefined ? undefined : `${this.urlOf(id)}/faults`
+    })
   }
 
   /** The checklists that people can use in this building. */

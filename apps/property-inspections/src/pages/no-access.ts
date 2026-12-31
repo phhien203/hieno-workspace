@@ -23,7 +23,7 @@ import { SessionStore } from '@property/tenancy'
             >{{ each.tenant.name }}</a
           >
         } @empty {
-          <a hnButton routerLink="/sign-in">Sign in as somebody else</a>
+          <a hnButton routerLink="/sign-out">Sign in as somebody else</a>
         }
       </div>
     </main>

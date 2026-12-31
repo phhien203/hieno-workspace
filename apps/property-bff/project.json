@@ -1,0 +1,40 @@
+{
+  "name": "@property/bff",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "sourceRoot": "apps/property-bff/src",
+  "tags": ["scope:property", "type:app"],
+  "targets": {
+    "typecheck": {
+      "command": "tsc -p tsconfig.json",
+      "cache": true,
+      "dependsOn": ["^build"],
+      "inputs": ["default", "^production"],
+      "options": {
+        "cwd": "{projectRoot}"
+      }
+    },
+    "test": {
+      "command": "vitest run",
+      "cache": true,
+      "dependsOn": ["^build"],
+      "inputs": ["default", "^production"],
+      "options": {
+        "cwd": "{projectRoot}"
+      }
+    },
+    "serve": {
+      "command": "node --watch --env-file=dev.env src/main.ts",
+      "options": {
+        "cwd": "{projectRoot}"
+      },
+      "continuous": true,
+      "dependsOn": [
+        {
+          "projects": ["@property/api"],
+          "target": "services"
+        }
+      ]
+    }
+  }
+}

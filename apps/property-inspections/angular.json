@@ -38,6 +38,21 @@
               "optimization": false,
               "outputHashing": "none",
               "sourceMap": true
+            },
+            "bff": {
+              "fileReplacements": [
+                {
+                  "replace": "src/backend.ts",
+                  "with": "src/backend.bff.ts"
+                }
+              ],
+              "assets": [
+                {
+                  "glob": "**/*",
+                  "input": "public",
+                  "output": "/"
+                }
+              ]
             }
           }
         },
@@ -47,6 +62,13 @@
             "buildTarget": "property-inspections:build:development",
             "port": 4320,
             "prebundle": false
+          },
+          "configurations": {
+            "bff": {
+              "buildTarget": "property-inspections:build:development,bff",
+              "port": 4325,
+              "proxyConfig": "proxy.bff.json"
+            }
           }
         }
       }
