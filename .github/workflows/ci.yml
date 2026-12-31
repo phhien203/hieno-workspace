@@ -39,6 +39,21 @@ jobs:
       - run: pnpm output:check
       - run: pnpm --filter @hieno/angular exec playwright install --with-deps --only-shell chromium
       - run: pnpm test-storybook
+      - run: pnpm e2e
+
+  # On its own, because it takes longer than everything else together.
+  visual:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @hieno/angular exec playwright install --with-deps --only-shell chromium
       - run: pnpm test-visual
       - uses: actions/upload-artifact@v7
         if: failure()
@@ -46,4 +61,3 @@ jobs:
           name: visual-report
           path: libs/angular/test-output
           if-no-files-found: ignore
-      - run: pnpm e2e
