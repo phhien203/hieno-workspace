@@ -1,0 +1,110 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './radio-button.stories'
+
+<Meta of={Stories} />
+
+# Radio Button
+
+Radio buttons let people choose one option from a short list. Each one is a real `<input type="radio">` in its own field, and all of them are in a [Selection Group](?path=/docs/components-selection-group--docs).
+
+```tsx
+import {
+  HnField,
+  HnFieldError,
+  HnHelperText,
+  HnLabel,
+  HnLegend,
+} from '@hieno/react/field'
+import { HnRadioButton } from '@hieno/react/radio-button'
+import { HnSelectionGroup } from '@hieno/react/selection-group'
+```
+
+<Canvas of={Stories.Default} />
+
+When people can choose several options, use a [Checkbox](?path=/docs/components-checkbox--docs).
+
+## API
+
+Place each radio button **before** its label.
+
+| Prop              | Type                         | Default        | Purpose                                                                   |
+| ----------------- | ---------------------------- | -------------- | ------------------------------------------------------------------------- |
+| `value`           | `string`                     | `on`           | What the form gets when people choose this option                         |
+| `name`            | `string`                     | From the group | The native name, which is the same for the whole group                    |
+| `onCheckedChange` | `(checked: boolean) => void` | None           | Runs when people choose this option, and not when they choose another one |
+
+Every native attribute of the input works too, such as `checked`, `defaultChecked` and `disabled`. To control the choice, give each option `checked`:
+
+```tsx
+<HnRadioButton
+  value="post"
+  checked={delivery === 'post'}
+  onCheckedChange={() => setDelivery('post')}
+/>
+```
+
+The required and invalid states belong to the group, not to one option.
+
+## Forms
+
+Set `name` and `required` on the group. Place `HnFieldError` in the group too, not in an option. Write your own message, because the built-in "Fill in this field" does not suit a list of options.
+
+<Canvas of={Stories.Invalid} />
+
+With a form library, give every radio button the same field:
+
+<Canvas of={Stories.ReactHookForm} />
+
+## States
+
+<Canvas of={Stories.Hover} />
+<Canvas of={Stories.Focus} />
+<Canvas of={Stories.Disabled} />
+
+HTML has no read-only radio button. Use `disabled`, or show the value as text.
+
+## Long texts and right to left
+
+<Canvas of={Stories.LongTexts} />
+<Canvas of={Stories.RightToLeft} />
+
+## Accessibility
+
+- **Keyboard:** the group is one tab stop. `Tab` moves focus to the chosen option, or to the first one. Arrow keys move to another option and choose it. `Space` chooses the focused option.
+- **Name:** the group needs a legend, which screen readers say when people enter it.
+- **No choice yet:** people cannot go back to choosing nothing. If that is a valid answer, add an option such as "I do not want to say".
+- **Choosing in advance:** choose an option in advance only when it suits most people, because it is easy to miss.
+- **More than colour:** a dot shows the chosen option. An error has an icon, a line and text.
+- **Target size:** the radio button is 24 by 24 pixels, and the label is part of the target.
+- **Motion:** there are no transitions or animations.
+- **Forced colours:** the edge, dot and focus indicator use system colours.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+Set these custom properties on a radio button or on any element around it:
+
+| Custom property                        | Changes                                       |
+| -------------------------------------- | --------------------------------------------- |
+| `--hn-radio-button-color`              | Dot and edge when chosen                      |
+| `--hn-radio-button-color-hover`        | The same, under the pointer                   |
+| `--hn-radio-button-border-color`       | Edge when not chosen                          |
+| `--hn-radio-button-border-color-hover` | The same, under the pointer and while focused |
+
+They do not change an error or a disabled radio button. Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+## Differences from HDS
+
+Compared with RadioButton in the Storybook of `hds-react` 6.0.10. The size, the order of the parts and the colour roles are the same, except for these intended differences:
+
+| HDS                                          | Hieno                             | Reason                                                             |
+| -------------------------------------------- | --------------------------------- | ------------------------------------------------------------------ |
+| One component with a `label` property        | Parts around a native input       | The same pattern as every form component                           |
+| The app sets the same `name` on every option | The group sets it                 | Without it, arrow keys do not work                                 |
+| The edge does not change with an error       | A red edge                        | The same as Text Input                                             |
+| The focus indicator touches the edge         | A small gap                       | It stays visible around a chosen option, which has the same colour |
+| 8 pixels above the helper text               | 4 pixels                          | The same as every field                                            |
+| A grey circle when disabled and not chosen   | A white circle with a grey edge   | The same as Checkbox                                               |
+| A very light edge and dot when disabled      | The colour role for disabled text | People can still see which option is chosen                        |
+| Short transitions                            | None                              | Nothing to turn off for reduced motion                             |

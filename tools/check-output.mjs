@@ -1,14 +1,26 @@
 // Fails if built output refers to Helsinki Grotesk or to City of Helsinki
-// servers, if a package bundles a font, if Storybook lacks a license notice, or if
-// @hieno/angular exports a name without the Hn prefix, such as one from Brain.
-// Run it after building the packages, Storybook and SSR app.
+// servers, if a package bundles a font, if a Storybook lacks a license notice, or if
+// @hieno/angular or @hieno/react exports a name without the Hn prefix, such as one from
+// Brain or Base UI. Run it after building the packages, the Storybooks and the SSR app.
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
-import { join, relative, resolve } from 'node:path'
+import { basename, dirname, join, relative, resolve } from 'node:path'
 
 const root = resolve(import.meta.dirname, '..')
-const PACKAGES = ['libs/tokens/dist', 'libs/styles/dist', 'libs/angular/dist']
-const STORYBOOK = 'libs/angular/dist-storybook'
-const OUTPUTS = [...PACKAGES, STORYBOOK, 'apps/ssr/dist']
+const PACKAGES = [
+  'libs/tokens/dist',
+  'libs/styles/dist',
+  'libs/angular/dist',
+  'libs/react/dist',
+]
+const NOTICES = {
+  'libs/angular/dist-storybook': ['LICENSE', 'THIRD_PARTY_NOTICES.md'],
+  'libs/react/dist-storybook': [
+    'LICENSE',
+    'THIRD_PARTY_NOTICES.md',
+    'libs/react/THIRD_PARTY_NOTICES.md',
+  ],
+}
+const OUTPUTS = [...PACKAGES, ...Object.keys(NOTICES), 'apps/ssr/dist']
 const FORBIDDEN = [
   ['Helsinki Grotesk', /helsinki[\s_-]*grotesk/i],
   ['a City of Helsinki server', /\b(hel\.(fi|ninja)|helsinki\.fi)\b/i],
@@ -53,17 +65,20 @@ for (const output of PACKAGES) {
 }
 
 // Bundlers may escape line breaks, so notices are compared line by line.
-const storybook = existsSync(join(root, STORYBOOK))
-  ? filesIn(join(root, STORYBOOK))
-      .filter((file) => file.endsWith('.js'))
-      .map((file) => readFileSync(file, 'utf8'))
-      .join('\n')
-  : ''
-for (const notice of ['LICENSE', 'THIRD_PARTY_NOTICES.md']) {
-  const lines = readFileSync(join(root, notice), 'utf8').split('\n')
-  for (const line of lines.filter((line) => /^Copyright /.test(line))) {
-    if (!storybook.includes(line)) {
-      problems.push(`${STORYBOOK}: lacks "${line}" from ${notice}`)
+for (const [output, notices] of Object.entries(NOTICES)) {
+  const directory = join(root, output)
+  const scripts = existsSync(directory)
+    ? filesIn(directory)
+        .filter((file) => file.endsWith('.js'))
+        .map((file) => readFileSync(file, 'utf8'))
+        .join('\n')
+    : ''
+  for (const notice of notices) {
+    const lines = readFileSync(join(root, notice), 'utf8').split('\n')
+    for (const line of lines.filter((line) => /^Copyright /.test(line))) {
+      if (!scripts.includes(line)) {
+        problems.push(`${output}: lacks "${line}" from ${notice}`)
+      }
     }
   }
 }
@@ -84,15 +99,26 @@ function exportedNames(declarations) {
   ]
 }
 
-const types = join(root, 'libs/angular/dist/types')
-for (const file of existsSync(types) ? filesIn(types) : []) {
-  if (!file.endsWith('.d.ts')) continue
+// In @hieno/react, only the entry points are public.
+const angular = join(root, 'libs/angular/dist/types')
+const react = join(root, 'libs/react/dist')
+const declarationFiles = [
+  ...(existsSync(angular) ? filesIn(angular) : []).filter((file) =>
+    file.endsWith('.d.ts'),
+  ),
+  ...(existsSync(react) ? filesIn(react) : []).filter(
+    (file) =>
+      basename(file) === 'index.d.ts' &&
+      dirname(file) !== join(react, 'shared'),
+  ),
+]
+for (const file of declarationFiles) {
   const declarations = readFileSync(file, 'utf8')
   if (/^export \*/m.test(declarations)) {
     problems.push(`${relative(root, file)}: uses "export *"`)
   }
   for (const name of exportedNames(declarations)) {
-    if (!/^(Hn|hn|HN_)/.test(name)) {
+    if (!/^(Hn|hn|HN_|useHn)/.test(name)) {
       problems.push(`${relative(root, file)}: exports "${name}"`)
     }
   }

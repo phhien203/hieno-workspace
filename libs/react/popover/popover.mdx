@@ -1,0 +1,78 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './popover.stories'
+
+<Meta of={Stories} />
+
+# Popover
+
+A popover is a panel next to the button that opens it, for something small that people do without leaving the page.
+
+```tsx
+import {
+  HnPopover,
+  HnPopoverBody,
+  HnPopoverClose,
+  HnPopoverContent,
+  HnPopoverHeader,
+  HnPopoverHeading,
+  HnPopoverTrigger,
+} from '@hieno/react/popover'
+```
+
+<Canvas of={Stories.Default} />
+
+| Use                                                         | When                                                       |
+| ----------------------------------------------------------- | ---------------------------------------------------------- |
+| Popover                                                     | People change something small, and can go on with the page |
+| [Dialog](?path=/docs/components-dialog--docs)               | People have to answer before they go on                    |
+| [Tooltip](?path=/docs/components-tooltip--docs)             | There is only a short text to read                         |
+| [Dropdown Menu](?path=/docs/components-dropdown-menu--docs) | People choose one of several actions                       |
+
+## API
+
+| Part                                  | Purpose                                                           |
+| ------------------------------------- | ----------------------------------------------------------------- |
+| `HnPopover`                           | Holds the other parts, and knows whether the popover is open      |
+| `HnPopoverTrigger`                    | The button that opens and closes it                               |
+| `HnPopoverContent`                    | The panel                                                         |
+| `HnPopoverHeader`, `HnPopoverHeading` | The heading, which is also the name, and the button in the corner |
+| `HnPopoverBody`                       | The content. It scrolls when it does not fit                      |
+| `HnPopoverClose`                      | Another button that closes the popover                            |
+
+| Part        | Prop           | Type                     | Default | Purpose                                                   |
+| ----------- | -------------- | ------------------------ | ------- | --------------------------------------------------------- |
+| `HnPopover` | `open`         | `boolean`                | None    | Whether the popover is open, when the app decides         |
+| `HnPopover` | `defaultOpen`  | `boolean`                | `false` | Whether it is open at first, when the app does not decide |
+| `HnPopover` | `onOpenChange` | `(open) => void`         | None    | Runs when people open or close it                         |
+| `HnPopover` | `texts`        | `Partial<HnDialogTexts>` | None    | Built-in texts to replace in this popover                 |
+
+`HnPopoverTrigger` and `HnPopoverClose` have no appearance. Give them one with `render={<HnButton />}`.
+
+<Canvas of={Stories.Open} />
+
+It is below the button, or above it when there is no space. The button in the corner has the name "Close". Replace it with `texts`, or for the whole app with `HnDialogTextsProvider` of [Dialog](?path=/docs/components-dialog--docs).
+
+## Long texts and right to left
+
+<Canvas of={Stories.LongTexts} />
+<Canvas of={Stories.RightToLeft} />
+
+## Accessibility
+
+- **Keyboard:** `Enter` and `Space` on the button open and close the popover, and `Escape` closes it.
+- **Focus:** it moves to the heading when the popover opens. After the last control, `Tab` closes the popover and goes back to the button.
+- **Closing:** it also closes after a press outside, so save each change at once, or use a dialog.
+- **Screen readers:** it is a dialog with the name of its heading, and does not block the page. The button says that it opens a dialog, and whether that is open.
+- **Target size:** the button in the corner is 44 by 44 pixels.
+- **Motion:** there are no transitions or animations.
+- **Forced colours:** the popover has an edge.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+A popover has no custom properties of its own. It is at the end of the page, not inside your component. To change it, set tokens on `:root`, or use the class `hn-popover` in global CSS. Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+## Design
+
+Popover is a Hieno Original. It has the header of a [Dialog](?path=/docs/components-dialog--docs) and the width of a [Tooltip](?path=/docs/components-tooltip--docs).

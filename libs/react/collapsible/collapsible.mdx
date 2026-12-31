@@ -1,0 +1,56 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './collapsible.stories'
+
+<Meta of={Stories} />
+
+# Collapsible
+
+A collapsible shows and hides content with a button of your own.
+
+```tsx
+import {
+  HnCollapsible,
+  HnCollapsibleContent,
+  HnCollapsibleTrigger,
+} from '@hieno/react/collapsible'
+```
+
+<Canvas of={Stories.Default} />
+
+Use an [Accordion](?path=/docs/components-accordion--docs) when the content has a heading. A collapsible has no appearance, and its button can be anywhere in it, such as below a list that shows only its first rows.
+
+## API
+
+| Part                   | Purpose                                                                    |
+| ---------------------- | -------------------------------------------------------------------------- |
+| `HnCollapsible`        | Holds the other parts, and knows whether the content is open               |
+| `HnCollapsibleTrigger` | The button. It has no appearance: give it one with `render={<HnButton />}` |
+| `HnCollapsibleContent` | The content. Its `id` can be your own                                      |
+
+| Prop of `HnCollapsible` | Type                        | Default | Purpose                                                      |
+| ----------------------- | --------------------------- | ------- | ------------------------------------------------------------ |
+| `open`                  | `boolean`                   | None    | Whether people see the content, when the app decides         |
+| `defaultOpen`           | `boolean`                   | `false` | Whether they see it at first, when the app does not decide   |
+| `onOpenChange`          | `(open: boolean) => void`   | None    | Runs when people show or hide it                             |
+| `children`              | A node, or `(open) => node` | None    | The parts. Use the function when a text depends on the state |
+
+<Canvas of={Stories.Open} />
+
+## Accessibility
+
+- **Keyboard:** `Enter` and `Space` on the button show and hide the content.
+- **State:** the button has `aria-expanded` and `aria-controls`.
+- **Order:** put the button before the content when you can. After it, people have to go back to read what appeared.
+- **Search:** the search of the browser finds a text in closed content and opens it, in browsers that support `hidden="until-found"`. Others hide the content.
+- **Before the app runs:** the server sends closed content closed, and the button works after the app starts.
+- **Motion:** there are no transitions or animations.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+A collapsible has no custom properties, because it has no appearance. A margin or an edge on the content itself disappears while it is closed. Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+## Design
+
+Collapsible is a Hieno Original. It hides content in the same way as the accordion.

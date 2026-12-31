@@ -1,0 +1,71 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './tooltip.stories'
+
+<Meta of={Stories} />
+
+# Tooltip
+
+A tooltip is a button with a question mark that shows a short explanation.
+
+```tsx
+import { HnTooltip } from '@hieno/react/tooltip'
+```
+
+<Canvas of={Stories.Default} />
+
+## API
+
+| Prop       | Type                      | Default          | Purpose                                   |
+| ---------- | ------------------------- | ---------------- | ----------------------------------------- |
+| `label`    | `string`                  | More information | The name of the button                    |
+| `children` | `ReactNode`               | Required         | The explanation                           |
+| `texts`    | `Partial<HnTooltipTexts>` | None             | Built-in texts to replace in this tooltip |
+
+Use it only for a text that most people do not need. Put what everybody needs on the page. In a form, use a [helper text](?path=/docs/components-text-input--docs) instead.
+
+The content is text only. For links, buttons or a picture, use an [Accordion](?path=/docs/components-accordion--docs) or a [Dialog](?path=/docs/components-dialog--docs).
+
+<Canvas of={Stories.Open} />
+
+## States
+
+<Canvas of={Stories.Hover} />
+<Canvas of={Stories.Focus} />
+
+## Long texts and right to left
+
+<Canvas of={Stories.LongTexts} />
+<Canvas of={Stories.RightToLeft} />
+
+## Replace the built-in text
+
+The built-in name of the button is "More information". Give each tooltip a better one with `label`, or replace it for a part of the page or the whole app with `HnTooltipTextsProvider`.
+
+## Accessibility
+
+- **Keyboard:** `Tab` moves focus to the button. `Enter` and `Space` open and close the explanation, and `Escape` closes it.
+- **Closing:** it also closes when focus leaves the button, or after a press outside.
+- **Pointer:** it does not open on hover, so it works in the same way with touch, a mouse and a keyboard.
+- **Name:** `label` says what the explanation is about, such as "About the reference number".
+- **Screen readers:** a live region says the explanation when it opens.
+- **Target size:** the icon is 24 by 24 pixels, and the area that people can press is 40 by 40. Leave space around it.
+- **Motion:** there are no transitions or animations.
+- **Forced colours:** the icon and the edge use system colours.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+A tooltip has no custom properties of its own. The explanation is at the end of the page, not inside your component. To change it, set tokens on `:root`, or use the class `hn-tooltip-popup` in global CSS. Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+## Differences from HDS
+
+Compared with Tooltip in `hds-react` 6.0.10. The sizes, the spacing and the use of colour are the same, except for these intended differences:
+
+| HDS                                | Hieno                                           | Reason                                 |
+| ---------------------------------- | ----------------------------------------------- | -------------------------------------- |
+| `placement`                        | Always below, or above when there is no space   | Tooltips look the same everywhere      |
+| `small` and `boxShadow`            | None                                            | One size is enough for a short text    |
+| An arrow points to the button      | None, but the explanation is next to the button | The edge stays clean in forced colours |
+| Blue and other colours of Helsinki | The Brand colour and its light shade            | Hieno has its own replaceable Brand    |
+| At most 350 pixels wide            | At most 288 pixels                              | Hieno uses the steps of its own scale  |

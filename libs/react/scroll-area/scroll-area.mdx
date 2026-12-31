@@ -1,0 +1,62 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './scroll-area.stories'
+
+<Meta of={Stories} />
+
+# Scroll Area
+
+A scroll area has a limited height, and scrolls when its content does not fit.
+
+```tsx
+import { HnScrollArea } from '@hieno/react/scroll-area'
+```
+
+<Canvas of={Stories.Default} />
+
+Let the page scroll when you can. Use a scroll area for something that has to stay next to other content, such as a list of messages. For code, use [Code Block](?path=/docs/components-code-block--docs), and for wide tables, [Table](?path=/docs/components-table--docs). Both scroll themselves.
+
+## API
+
+| Prop         | Type     | Default  | Purpose                |
+| ------------ | -------- | -------- | ---------------------- |
+| `aria-label` | `string` | Required | What the area contains |
+
+Every native attribute of a `<div>` works too.
+
+It scrolls down and sideways. Content that fits is ordinary content:
+
+<Canvas of={Stories.Fits} />
+
+## States
+
+<Canvas of={Stories.Focus} />
+
+## Right to left
+
+<Canvas of={Stories.RightToLeft} />
+
+## Accessibility
+
+- **Keyboard:** `Tab` moves focus to the area while it scrolls, and the arrow keys, `Page Up`, `Page Down`, `Home` and `End` scroll it.
+- **Name:** while it scrolls, it is a region with the name from `aria-label`. Otherwise it is neither a region nor a stop for `Tab`.
+- **Scroll bar:** it is the real one of the browser, so it follows the settings of the system. Some systems hide it, so lines above and below show that there is more.
+- **Zoom:** with a large text on a small screen, an area inside a scrolling page is hard to use. Keep it lower than the screen.
+- **Motion:** there are no transitions or animations.
+- **Forced colours:** the scroll bar uses the colours of the system.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+Set these custom properties on a scroll area or on any element around it:
+
+| Custom property             | Changes                  |
+| --------------------------- | ------------------------ |
+| `--hn-scroll-area-max-size` | Largest height           |
+| `--hn-scroll-area-color`    | Colour of the scroll bar |
+
+Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+## Design
+
+Scroll Area is a Hieno Original. It does not draw a scroll bar of its own, because that would lose the settings, the touch gestures and the size that people chose.

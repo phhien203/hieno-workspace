@@ -1,0 +1,60 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './button-group.stories'
+
+<Meta of={Stories} />
+
+# Button Group
+
+A button group joins buttons that belong together, such as actions for the same loan.
+
+```tsx
+import { HnButton } from '@hieno/react/button'
+import { HnButtonGroup } from '@hieno/react/button-group'
+```
+
+<Canvas of={Stories.Default} />
+
+Use a group for actions of the same importance. When one action matters more, such as "Save" next to "Cancel", put separate buttons next to each other instead.
+
+## API
+
+<Controls of={Stories.Default} />
+
+It is a `<div>`. Put `HnButton` elements directly inside, with the same variant and size.
+
+<Canvas of={Stories.Vertical} />
+
+## Variants
+
+<Canvas of={Stories.Variants} />
+
+## States
+
+<Canvas of={Stories.Hover} />
+<Canvas of={Stories.Active} />
+<Canvas of={Stories.Focus} />
+<Canvas of={Stories.Disabled} />
+
+## Long texts and right to left
+
+<Canvas of={Stories.LongTexts} />
+<Canvas of={Stories.RightToLeft} />
+
+## Accessibility
+
+- **Keyboard:** `Tab` moves focus to each button, as without a group. `Enter` and `Space` press it.
+- **Name:** the group has `role="group"`. Give it an `aria-label` or `aria-labelledby` that says what the buttons are for.
+- **Choices:** the group does not remember which button people pressed. When people choose one of several options, use [Radio Button](?path=/docs/components-radio-button--docs) or [Tabs](?path=/docs/components-tabs--docs).
+- **Focus:** the whole focus indicator is on top of the buttons next to it.
+- **Motion:** there are no transitions or animations.
+- **Forced colours:** every button has an edge.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+A button group has no custom properties. It uses those of [Button](?path=/docs/components-button--docs), which you can set on the group. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+## Design
+
+Button Group is a Hieno Original. The buttons of the Foundation have square corners, so they join without a change.

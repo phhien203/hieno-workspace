@@ -1,0 +1,37 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './container.stories'
+
+<Meta of={Stories} />
+
+# Container
+
+A container gives content the width and margins of a page. `HnContainer` is a `<div>`, and `render` makes it another element, such as `<main />`.
+
+```tsx
+import { HnContainer } from '@hieno/react/container'
+```
+
+<Canvas of={Stories.Default} />
+
+The content is at most 1200 pixels wide. The margins are 16 pixels, and 24 pixels from 768 pixels.
+
+To give a part of a page its own background, use a [Section](?path=/docs/components-section--docs), which has a container inside.
+
+## Accessibility
+
+- **Element:** the container adds no meaning. Choose the element that fits, such as `render={<main />}` for the main content.
+- **Zoom:** the content uses the whole width of a small or enlarged page.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+The width and margins come from the tokens `--hn-container-max-width`, `--hn-spacing-page-margin` and `--hn-spacing-page-margin-wide`. Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+## Differences from HDS
+
+Compared with Container in `hds-react` 6.0.10. The sizes, the spacing and the use of colour are the same, except for these intended differences:
+
+| HDS               | Hieno    | Reason                            |
+| ----------------- | -------- | --------------------------------- |
+| `alignWithHeader` | None yet | It needs Header, which is planned |

@@ -1,0 +1,160 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './select.stories'
+
+<Meta of={Stories} />
+
+# Select
+
+A select lets people choose from a list. `HnSelect` takes one choice, and `HnMultiSelect` takes several.
+
+```tsx
+import {
+  HnField,
+  HnFieldError,
+  HnHelperText,
+  HnLabel,
+} from '@hieno/react/field'
+import { HnMultiSelect, HnSelect } from '@hieno/react/select'
+```
+
+<Canvas of={Stories.Default} />
+<Canvas of={Stories.Open} />
+
+For up to five options that fit on the page, [Radio Button](?path=/docs/components-radio-button--docs) and [Checkbox](?path=/docs/components-checkbox--docs) are easier, because people see every option at once.
+
+## Options
+
+Give the options as data. Each has a `value` for the form and a `label` for people:
+
+```tsx
+const LANGUAGES: HnSelectOption<string>[] = [
+  { value: 'fi', label: 'Finnish' },
+  { value: 'sv', label: 'Swedish', disabled: true },
+]
+
+<HnSelect name="language" options={LANGUAGES} />
+```
+
+A value can have any type, but two options cannot have the same value. With objects, `value` has to be the same object as in the options. A native form sends an object as JSON.
+
+Options can be in groups:
+
+<Canvas of={Stories.Groups} />
+
+`filterable` adds an input that filters the options. Use it for more than about fifteen:
+
+<Canvas of={Stories.Filter} />
+<Canvas of={Stories.NoResults} />
+
+To let people [search in a system](?path=/docs/components-search-input--docs) or type a text that is not in a list, use a Search Input.
+
+## Several choices
+
+<Canvas of={Stories.Multiple} />
+<Canvas of={Stories.MultipleOpen} />
+
+`onValueChange` gets every chosen value, in the order of the options. A value without an option, for example while the options load, stays, but people do not see it.
+
+## API
+
+`HnSelect` and `HnMultiSelect` have the same props:
+
+| Prop                               | Type                                          | Default        | Purpose                                                       |
+| ---------------------------------- | --------------------------------------------- | -------------- | ------------------------------------------------------------- |
+| `options`                          | `HnSelectOption<T>[]` or `HnSelectGroup<T>[]` | Required       | The options, or groups of options                             |
+| `value`                            | `T \| null`, or `T[]` in `HnMultiSelect`      | None           | The choice, when the app keeps it                             |
+| `defaultValue`                     | `T \| null`, or `T[]` in `HnMultiSelect`      | `null` or `[]` | The choice at first, when the select keeps it                 |
+| `onValueChange`                    | `(value: T) => void`, or with `T[]`           | None           | Runs when people change the choice                            |
+| `placeholder`                      | `string`                                      | None           | The text while nothing is chosen                              |
+| `filterable`                       | `boolean`                                     | `false`        | Adds an input that filters the options                        |
+| `disabled`, `readOnly`, `required` | `boolean`                                     | `false`        | The same as in a native input                                 |
+| `name`, `form`, `autoComplete`     | `string`                                      | None           | The same as in a native input                                 |
+| `onBlur`                           | `(event) => void`                             | None           | Runs when people leave the select, with its list and its tags |
+| `texts`                            | `Partial<HnSelectTexts>`                      | None           | Built-in texts to replace in this component                   |
+
+Other native attributes go to the button, such as `id`, `className` and `ref`. Without an `HnLabel`, give it an `aria-label`.
+
+People cannot empty an `HnSelect`. If no choice is a valid answer, add an option for it, such as `{ value: null, label: 'No preference' }`.
+
+## Forms
+
+<Canvas of={Stories.Invalid} />
+
+A native form sends the value under the `name`, and several choices as several values with the same name. `required` in an `HnMultiSelect` asks for at least one choice.
+
+For a rule of your own, pass `validate` to the `HnField`. It gets the value as a text, with several choices on a line each:
+
+<Canvas of={Stories.MultipleInvalid} />
+
+React Hook Form needs its `Controller`:
+
+<Canvas of={Stories.ReactHookForm} />
+
+## Replace the built-in texts
+
+| Text                    | Built-in English                                         |
+| ----------------------- | -------------------------------------------------------- |
+| `filter`                | Filter the options                                       |
+| `results`               | 2 results, No results                                    |
+| `remove`                | Remove Oulu                                              |
+| `removeAll`             | Remove all                                               |
+| `removed`, `removedAll` | Oulu removed, All removed. Only screen readers get these |
+
+Replace them for one component with `texts`, or for a part of the page or the whole app with `HnSelectTextsProvider`.
+
+## States
+
+<Canvas of={Stories.Hover} />
+<Canvas of={Stories.Focus} />
+<Canvas of={Stories.Disabled} />
+<Canvas of={Stories.ReadOnly} />
+<Canvas of={Stories.Success} />
+
+## Long texts and right to left
+
+<Canvas of={Stories.LongTexts} />
+<Canvas of={Stories.RightToLeft} />
+
+## Accessibility
+
+- **Keyboard:**
+
+| Key                                      | What it does                                           |
+| ---------------------------------------- | ------------------------------------------------------ |
+| `Enter`, `Space`, up and down arrow keys | Open the list                                          |
+| Up and down arrow keys, `Home`, `End`    | Move through the options                               |
+| Letters                                  | Move to an option that starts with them, or filter     |
+| `Enter`, `Space`                         | Choose the option. `Space` types a space in the filter |
+| `Escape`                                 | Closes the list and changes nothing                    |
+| `Tab`                                    | Closes the list                                        |
+
+- **Focus:** it stays on the button or in the filter, and `aria-activedescendant` points to the option. After the list closes, focus is on the button.
+- **Errors:** an error appears when people leave the whole select, not when the list closes.
+- **Changes:** screen readers hear the number of results, and which choice was removed.
+- **Tags:** each tag is a button. After people remove one, focus moves to the next.
+- **More than colour:** a chosen option has a check mark.
+- **Target size:** options are at least 44 pixels high, and tags at least 24.
+- **Motion:** there are no transitions or animations.
+- **Forced colours:** the chosen and the active option use system colours.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+A select uses the custom properties of [Text Input](?path=/docs/components-text-input--docs). Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+The list is at the end of the page, not inside your component. To change it, set tokens on `:root`, or use its classes in global CSS.
+
+## Differences from HDS
+
+Compared with Select in `hds-react` 6.0.10. The size, the spacing and the use of colour are the same. The [differences of Text Input](?path=/docs/components-text-input--docs) apply here too, and also these:
+
+| HDS                                                 | Hieno                                                    | Reason                                 |
+| --------------------------------------------------- | -------------------------------------------------------- | -------------------------------------- |
+| One component with `multiSelect`                    | `HnSelect` and `HnMultiSelect`                           | The type of the value is always right  |
+| `onChange` gives the chosen options                 | `onValueChange` gives the values                         | The app already has the options        |
+| A button that removes the choice of a single select | Add an option for no choice                              | People see that no choice is an answer |
+| A group has a checkbox that chooses all of it       | None yet                                                 | Can be added when an app needs it      |
+| The app can load options while people type          | Only filters the options that it has. Use a Search Input | One clear task for each component      |
+| Shows some tags, and a button for the others        | Shows every tag                                          | Nothing is hidden                      |
+| Finnish, Swedish or English                         | Any language, with `texts` or a provider                 | The same as in other components        |

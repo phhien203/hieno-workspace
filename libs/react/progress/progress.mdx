@@ -1,0 +1,60 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './progress.stories'
+
+<Meta of={Stories} />
+
+# Progress
+
+A progress bar shows how much of some work is done, such as sending files. It is a real `<progress>`, so a `<label>` names it, and it works before the page is interactive.
+
+```tsx
+import { HnProgress } from '@hieno/react/progress'
+```
+
+<Canvas of={Stories.Default} />
+
+For the steps of a form, use a [Stepper](?path=/docs/components-stepper--docs). When you never know how much is left, use a [Loading Spinner](?path=/docs/components-loading-spinner--docs).
+
+## API
+
+<Controls of={Stories.Default} />
+
+The browser keeps a value between 0 and `max`.
+
+## Values
+
+<Canvas of={Stories.Values} />
+
+While you do not know the value yet, leave it out or set it to `null`.
+
+<Canvas of={Stories.Unknown} />
+
+## Right to left
+
+<Canvas of={Stories.RightToLeft} />
+
+## Accessibility
+
+- **Name:** give the bar a `<label>`, or an `aria-label` when there is a text next to it that already says the same.
+- **Amount:** screen readers say a percentage. People who see the bar cannot read the amount from it, so write it in the label when it matters.
+- **Announcement:** the bar does not say that it changes. Tell people when the work is done or fails with a [Notification](?path=/docs/components-notification--docs).
+- **Time limits:** a bar that moves does not tell people whether something went wrong. Say so after a while.
+- **Motion:** the bar without a value moves. With reduced motion, it fades slowly instead.
+- **Forced colours:** the edge and the bar use the colour of text.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+Set these custom properties on a progress bar or on any element around it:
+
+| Custom property            | Changes          |
+| -------------------------- | ---------------- |
+| `--hn-progress-color`      | The bar and edge |
+| `--hn-progress-background` | The rest         |
+
+Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+## Design
+
+Progress is a Hieno Original. It has the square corners of the Foundation and the colour of an action. The edge shows how much is left, also on a background with the Brand colour.

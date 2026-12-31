@@ -93,11 +93,11 @@
     max-inline-size: var(--hn-prose-width);
   }
 
-  .hn-prose > * {
+  :where(.hn-prose) > * {
     margin-block: 0;
   }
 
-  .hn-prose > * + * {
+  :where(.hn-prose) > * + * {
     margin-block-start: var(--hn-spacing-stack-gap);
   }
 

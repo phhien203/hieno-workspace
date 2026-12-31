@@ -1,0 +1,75 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './command.stories'
+
+<Meta of={Stories} />
+
+# Command
+
+A command is a list of things that people can do, with a search box. It is for people who know what they want.
+
+```tsx
+import { HnCommand, HnCommandGroup, HnCommandItem } from '@hieno/react/command'
+```
+
+<Canvas of={Stories.Default} />
+
+Offer the same actions in other places too, because many people do not look here. To search content, use a [Search Input](?path=/docs/components-search-input--docs), and in a form, a [Select](?path=/docs/components-select--docs) with a filter.
+
+## API
+
+`HnCommand`. Other native attributes go to the element around the search box and the list:
+
+| Prop          | Type                      | Default  | Purpose                                      |
+| ------------- | ------------------------- | -------- | -------------------------------------------- |
+| `label`       | `string`                  | Required | The name of the search box and the list      |
+| `placeholder` | `string`                  | None     | An example of what people can type           |
+| `inputRef`    | `Ref<HTMLInputElement>`   | None     | The search box, for example to give it focus |
+| `texts`       | `Partial<HnCommandTexts>` | None     | Built-in texts to replace in this component  |
+
+`HnCommandItem`:
+
+| Prop       | Type         | Default | Purpose                         |
+| ---------- | ------------ | ------- | ------------------------------- |
+| `onChoose` | `() => void` | None    | Runs when people choose it      |
+| `keywords` | `string`     | `''`    | Other words that find it        |
+| `disabled` | `boolean`    | `false` | Whether people cannot choose it |
+
+`HnCommandGroup` has a `label` and holds items. Put a shortcut in a [Kbd](?path=/docs/components-kbd--docs) at the end of an item. The list only shows it; your app has to listen to the keys.
+
+The search finds every word that people type, in any order, without capital letters and accents. After a choice, the search box is empty again.
+
+<Canvas of={Stories.NoResults} />
+
+## In a dialog
+
+Give the `inputRef` to the `initialFocus` of the dialog, so that people can type at once. When you open it with a shortcut, also show a button.
+
+<Canvas of={Stories.InDialog} />
+
+## Long texts and right to left
+
+<Canvas of={Stories.LongTexts} />
+<Canvas of={Stories.RightToLeft} />
+
+## Replace the built-in text
+
+The texts "1 result" and "No results" come from `results`, a function that gets the number. Replace it for one component with `texts`, or for a part of the page or the whole app with `HnCommandTextsProvider`.
+
+## Accessibility
+
+- **Keyboard:** focus stays in the search box. The up and down arrows move in the list, past disabled items, and `Enter` chooses.
+- **Screen readers:** the search box is a combobox that points to the active item. A live region says how many commands there are after people type.
+- **Name:** `label` names the search box. A placeholder is not a name.
+- **Target size:** each item is at least 44 pixels high.
+- **Motion:** there are no transitions or animations.
+- **Forced colours:** the active item has an edge in a system colour.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+The search box uses the custom properties of [Text Input](?path=/docs/components-text-input--docs). To change the list, use the classes `hn-command` and `hn-command-item`. Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+## Design
+
+Command is a Hieno Original. It has the search box of [Text Input](?path=/docs/components-text-input--docs) and the list of [Select](?path=/docs/components-select--docs).

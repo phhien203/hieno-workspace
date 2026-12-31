@@ -1,0 +1,90 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './linkbox.stories'
+
+<Meta of={Stories} />
+
+# Linkbox
+
+A linkbox is a box that people can press anywhere to follow its one link.
+
+```tsx
+import {
+  HnLinkbox,
+  HnLinkboxHeading,
+  HnLinkboxLink,
+} from '@hieno/react/linkbox'
+```
+
+<Canvas of={Stories.Default} />
+
+## API
+
+<Controls of={Stories.Default} />
+
+`HnLinkboxHeading` is an `<h2>`. Choose another level with `render={<h3 />}`. `HnLinkboxLink` takes `external`, `target` and `texts`, as a [link](?path=/docs/components-link--docs) does, and `render` for the link of a router.
+
+Put the link inside the heading. The box takes any other content, except more links and buttons, because the link covers them.
+
+## Sizes
+
+<Canvas of={Stories.Sizes} />
+
+## Transparent
+
+Without a background, the content starts at the edge.
+
+<Canvas of={Stories.Transparent} />
+
+## Images
+
+An `<img>` directly inside the box fills its width.
+
+<Canvas of={Stories.Image} />
+
+## Other sites and new tabs
+
+<Canvas of={Stories.Links} />
+
+## States
+
+<Canvas of={Stories.Hover} />
+<Canvas of={Stories.Focus} />
+
+## Long texts and right to left
+
+<Canvas of={Stories.LongTexts} />
+<Canvas of={Stories.RightToLeft} />
+
+## Accessibility
+
+- **Keyboard:** `Tab` moves focus to the link, and `Enter` follows it. The focus outline is around the whole box.
+- **Name:** screen readers hear the heading as the name of the link, not the whole box.
+- **Heading:** choose the level that fits the page.
+- **Selection:** people cannot select the text with a pointer, because the link covers it.
+- **Several boxes:** put them in a `<ul>`, so that people hear how many there are.
+- **Forced colours:** every box has an edge.
+- **Motion:** there are no transitions or animations.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+Set these custom properties on a linkbox or on any element around it:
+
+| Custom property             | Changes                 |
+| --------------------------- | ----------------------- |
+| `--hn-linkbox-background`   | Background              |
+| `--hn-linkbox-border-color` | The edge, with `border` |
+
+Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+## Differences from HDS
+
+Compared with Linkbox in `hds-react` 6.0.10. The sizes, the spacing and the use of colour are the same, except for these intended differences:
+
+| HDS                                                                           | Hieno                               | Reason                                                          |
+| ----------------------------------------------------------------------------- | ----------------------------------- | --------------------------------------------------------------- |
+| The box is a region that takes focus, and a script presses the link inside it | One native link that covers the box | Screen readers hear a link, and people can open it in a new tab |
+| `heading`, `text`, `imgProps` and two names                                   | Your own elements                   | Any content works, and the heading is the name                  |
+| `href`, `openInNewTab` and `external` on the box                              | On the link                         | The link is native, so the link of a router works too           |
+| `noBackground`                                                                | `transparent`                       | The word says what people see                                   |

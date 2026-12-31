@@ -13,6 +13,7 @@
       "!{projectRoot}/test-setup.ts",
       "!{projectRoot}/.storybook/**/*",
       "!{projectRoot}/**/*.stories.ts",
+      "!{projectRoot}/**/*.stories.tsx",
       "!{projectRoot}/e2e/**/*"
     ],
     "sharedGlobals": []

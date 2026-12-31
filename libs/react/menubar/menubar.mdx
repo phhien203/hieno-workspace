@@ -1,0 +1,69 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './menubar.stories'
+
+<Meta of={Stories} />
+
+# Menubar
+
+A menubar is a row of menus that is always visible, for an app that works like a desktop program.
+
+```tsx
+import { HnMenuContent, HnMenuItem } from '@hieno/react/dropdown-menu'
+import {
+  HnMenubar,
+  HnMenubarMenu,
+  HnMenubarTrigger,
+} from '@hieno/react/menubar'
+```
+
+<Canvas of={Stories.Default} />
+
+Use it in an editor with many commands. It is not for the pages of a site: screen readers handle a menubar in another way than links. Use a [Header](?path=/docs/components-header--docs) or a [Navigation Menu](?path=/docs/components-navigation-menu--docs) there.
+
+## API
+
+| Part               | Purpose                                |
+| ------------------ | -------------------------------------- |
+| `HnMenubar`        | The row. It needs an `aria-label`      |
+| `HnMenubarMenu`    | Holds a button and its `HnMenuContent` |
+| `HnMenubarTrigger` | The button                             |
+
+| Part               | Prop           | Type             | Default | Purpose                                                   |
+| ------------------ | -------------- | ---------------- | ------- | --------------------------------------------------------- |
+| `HnMenubarMenu`    | `open`         | `boolean`        | None    | Whether the menu is open, when the app decides            |
+| `HnMenubarMenu`    | `defaultOpen`  | `boolean`        | `false` | Whether it is open at first, when the app does not decide |
+| `HnMenubarMenu`    | `onOpenChange` | `(open) => void` | None    | Runs when people open or close it                         |
+| `HnMenubarTrigger` | `disabled`     | `boolean`        | `false` | Whether people cannot open the menu                       |
+
+[Dropdown Menu](?path=/docs/components-dropdown-menu--docs) explains what a menu can hold.
+
+<Canvas of={Stories.Open} />
+
+## States
+
+<Canvas of={Stories.Hover} />
+<Canvas of={Stories.Focus} />
+
+## Right to left
+
+<Canvas of={Stories.RightToLeft} />
+
+## Accessibility
+
+- **Keyboard:** the row is one stop for `Tab`. The left and right arrows move between the buttons, also while a menu is open. `Enter`, `Space`, the up arrow and the down arrow open a menu, and `Escape` closes it.
+- **Pointer:** after people open one menu, the others open under the pointer.
+- **Disabled buttons:** people can find them, and hear that they are not available.
+- **Small screens:** the buttons go to the next line.
+- **Target size:** each button is at least 44 by 44 pixels.
+- **Motion:** there are no transitions or animations.
+- **Forced colours:** the buttons have an edge under the pointer and with focus.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+A menubar has no custom properties of its own. Use the classes `hn-menubar` and `hn-menubar-item`. The menus change with [Dropdown Menu](?path=/docs/components-dropdown-menu--docs). Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+## Design
+
+Menubar is a Hieno Original. It has the text of a button, and the thin edge of the Foundation around the row.

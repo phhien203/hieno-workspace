@@ -1,0 +1,158 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './date-input.stories'
+
+<Meta of={Stories} />
+
+# Date Input
+
+A date input collects a date. People can type it, or choose it in a calendar. `HnDateInput` is a native `<input>`, and `HnDatePicker` adds a button that opens the calendar.
+
+```tsx
+import {
+  HnField,
+  HnFieldError,
+  HnHelperText,
+  HnLabel,
+} from '@hieno/react/field'
+import { HnDateInput, HnDatePicker } from '@hieno/react/date-input'
+```
+
+<Canvas of={Stories.Default} />
+<Canvas of={Stories.Calendar} />
+
+Leave out `HnDatePicker` for a date that people know, such as a date of birth:
+
+<Canvas of={Stories.WithoutCalendar} />
+
+## Value
+
+The form gets a text such as `2026-12-31`, or an empty text. It has no time or time zone, so the date is the same day for everyone, also after you send it to a server. Do not make a `Date` from it with `new Date('2026-12-31')`: that is midnight in UTC, which is still 30 December in America.
+
+| People type                                      | The form gets                         |
+| ------------------------------------------------ | ------------------------------------- |
+| `4.6.2026`, `4/6/2026`, `4 6 2026` or `04062026` | `2026-06-04`                          |
+| `2026-06-04`                                     | `2026-06-04`                          |
+| `31.6.2026` or `4.6.26`                          | An empty text, and the problem `date` |
+
+When people leave the field, the text changes to the format of the app. A text with an error stays, so that they can correct it. The year needs four digits, because `26` could be a year of birth.
+
+## Format and language
+
+By default a date looks like `31.12.2026`, weeks start on Monday, and the names of months and days are in English. Change them for the app or a part of it:
+
+```tsx
+<HnDateSettingsProvider
+  settings={{ format: 'YYYY-MM-DD', locale: 'sv', firstDayOfWeek: 1 }}
+>
+```
+
+The first day of the week is a number from 0, which is Sunday, to 6. The language does not follow the browser, because the server does not know that one.
+
+`format` can have `D` or `DD`, `M` or `MM`, and `YYYY`, in any order and with any other text between them. The calendar is always the Gregorian one, because the form is too. Write the format in the helper text, in words that people understand.
+
+## API
+
+`HnDatePicker` is a `<div>` and takes its native attributes:
+
+| Prop             | Type                         | Default | Purpose                                                       |
+| ---------------- | ---------------------------- | ------- | ------------------------------------------------------------- |
+| `min`, `max`     | `string`                     | None    | The first and last date in the calendar, such as `2026-12-31` |
+| `isDateDisabled` | `(date: string) => boolean`  | None    | Dates that people cannot choose in the calendar               |
+| `texts`          | `Partial<HnDatePickerTexts>` | None    | Built-in texts to replace in this component                   |
+
+`HnDateInput` is the input:
+
+| Prop            | Type                      | Default | Purpose                                                  |
+| --------------- | ------------------------- | ------- | -------------------------------------------------------- |
+| `value`         | `string`                  | None    | The value, when the app controls it                      |
+| `defaultValue`  | `string`                  | `''`    | The value at the start, when the app does not control it |
+| `onValueChange` | `(value: string) => void` | None    | Runs when people change the value                        |
+| `name`          | `string`                  | None    | The name of the value in a native form                   |
+
+Every other native attribute works too, and `ref` is the native input. Use `onValueChange` and not `onChange`, whose event has the text.
+
+<Canvas of={Stories.Limits} />
+
+## Forms
+
+`required` and `validate` of `HnField` work as in [Text Input](?path=/docs/components-text-input--docs). `validate` gets the value, not the text. The limits of the calendar do not stop people from typing another date, so the field needs a rule too. Every date has the same form, so you can compare dates as text. With a `name`, a native form gets the value.
+
+<Canvas of={Stories.Invalid} />
+
+With React Hook Form, use `Controller`, because `register` would read the text:
+
+<Canvas of={Stories.ReactHookForm} />
+
+While the text is not a date, the value is empty and the problem has the kind `date`. The browser then does not submit the form. To empty the input from your code, reset the form or change the `key` of the input: an empty value that stays empty changes nothing, so the text would stay. Replace the message as `date` in [the built-in texts](?path=/docs/components-text-input--docs). It is a function that gets an example in the format of the app.
+
+Moving from the input to the button or the calendar is not leaving the field, so an error waits until people leave all of them.
+
+## Replace the built-in texts
+
+| Text                         | Built-in English           |
+| ---------------------------- | -------------------------- |
+| `open`                       | Choose a date              |
+| `close`                      | Close                      |
+| `previousMonth`, `nextMonth` | Previous month, Next month |
+| `month`, `year`              | Month, Year                |
+
+Replace them for one component with `texts`, or for a part of the app with `HnDatePickerTextsProvider`.
+
+## States
+
+<Canvas of={Stories.Hover} />
+<Canvas of={Stories.Focus} />
+<Canvas of={Stories.Disabled} />
+<Canvas of={Stories.ReadOnly} />
+<Canvas of={Stories.Success} />
+
+## Long texts and right to left
+
+<Canvas of={Stories.LongTexts} />
+<Canvas of={Stories.RightToLeft} />
+
+## Accessibility
+
+- **Two ways:** everything that the calendar does is also possible by typing, which is faster for many people.
+- **Keyboard in the calendar:**
+
+| Key                    | Moves to                                                                       |
+| ---------------------- | ------------------------------------------------------------------------------ |
+| Arrow keys             | The next day or week. The left and right keys follow the direction of the text |
+| `Home`, `End`          | The first or last day of the week                                              |
+| `Page Up`, `Page Down` | The previous or next month, or year with `Shift`                               |
+| `Enter`, `Space`       | Chooses the day, and closes the calendar                                       |
+| `Tab`                  | The next part of the calendar                                                  |
+| `Escape`               | Closes the calendar                                                            |
+
+<Canvas of={Stories.Keyboard} />
+
+- **Focus:** it goes to the chosen day or today when the calendar opens, stays inside, and goes back to the button. A button that changes the month keeps focus, and a live region says the new month.
+- **Names:** each day has its full date as its name, such as "Friday, June 14, 2024".
+- **Days that people cannot choose:** the arrow keys still reach them, so that people hear that they exist and are not available.
+- **More than colour:** today is bold and underlined.
+- **Target size:** each day is 44 by 44 pixels.
+- **Motion:** there are no transitions or animations.
+- **Forced colours:** the chosen day, icons and focus indicators use system colours.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+A date input uses the custom properties of [Text Input](?path=/docs/components-text-input--docs). Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+The calendar is at the end of the page, not inside your component. To change it, set tokens on `:root`, or use its classes in global CSS.
+
+## Differences from HDS
+
+Compared with DateInput in `hds-react` 6.0.10. The size, the spacing and the use of colour are the same. The [differences of Text Input](?path=/docs/components-text-input--docs) apply here too, and also these:
+
+| HDS                                                                       | Hieno                                                                 | Reason                                                            |
+| ------------------------------------------------------------------------- | --------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| `onChange` gives a text and a `Date`                                      | A text such as `2026-12-31`                                           | A `Date` has a time and a time zone, so it can become another day |
+| People confirm the day with a button, unless `disableConfirmation` is set | A day closes the calendar at once                                     | One step less, and people can still correct the date              |
+| `disableDatePicker` hides the button                                      | Leave out `HnDatePicker`                                              | The calendar is a separate part                                   |
+| Finnish, Swedish or English                                               | Any language of the browser                                           | The browser knows the names of months and days                    |
+| Limits of ten years before and after today                                | No limits, and years from 100 years ago to 10 years ahead in the list | People can choose any date that the form accepts                  |
+| The app checks limits with texts for them on the component                | A rule in the field                                                   | All rules are in one place                                        |
+| `legend`, `setDateClassName` and `setDateAriaDescribedBy` mark days       | None yet                                                              | Can be added when an app needs it                                 |

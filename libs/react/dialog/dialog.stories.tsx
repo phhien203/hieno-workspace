@@ -14,7 +14,7 @@ import {
   HnDialogHeader,
   HnDialogHeading,
   HnDialogTrigger,
-} from './dialog'
+} from '@hieno/react/dialog'
 
 const meta: Meta<typeof HnDialog> = {
   title: 'Components/Dialog',

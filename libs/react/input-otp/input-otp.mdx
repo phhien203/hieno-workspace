@@ -1,0 +1,78 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './input-otp.stories'
+
+<Meta of={Stories} />
+
+# Input OTP
+
+An input OTP is for a code that people get in a message or an app, with a box for each character. It is one real `<input>` in a field.
+
+```tsx
+import {
+  HnField,
+  HnFieldError,
+  HnHelperText,
+  HnLabel,
+} from '@hieno/react/field'
+import { HnInputOtp } from '@hieno/react/input-otp'
+```
+
+<Canvas of={Stories.Default} />
+
+OTP means one-time password. For a number that people know, such as a customer number, use a [Text Input](?path=/docs/components-text-input--docs).
+
+## API
+
+| Prop            | Type                      | Default | Purpose                                                  |
+| --------------- | ------------------------- | ------- | -------------------------------------------------------- |
+| `length`        | `number`                  | `6`     | How many characters the code has                         |
+| `letters`       | `boolean`                 | `false` | Whether it can have the letters A to Z                   |
+| `value`         | `string`                  | None    | The code, when the app controls it                       |
+| `defaultValue`  | `string`                  | `''`    | The code at the start, when the app does not control it  |
+| `onValueChange` | `(value: string) => void` | None    | Runs when people change the code, also an incomplete one |
+
+Every other native attribute works too, such as `name` and `required`, and `ref` is the native input.
+
+<Canvas of={Stories.Filled} />
+<Canvas of={Stories.Letters} />
+
+Spaces and other characters disappear, so people can paste a code as it is in the message. Do not send the form when the last box is full: people check the code first, and may have made a mistake.
+
+## Forms
+
+The form gets an incomplete code too, so that your rule and your message decide what is wrong. Write the rule in `validate`: the browser ignores `minLength` after the input has removed a space from the code.
+
+<Canvas of={Stories.Invalid} />
+<Canvas of={Stories.ReactHookForm} />
+
+## States
+
+<Canvas of={Stories.Hover} />
+<Canvas of={Stories.Focus} />
+<Canvas of={Stories.Disabled} />
+<Canvas of={Stories.ReadOnly} />
+
+## Right to left
+
+<Canvas of={Stories.RightToLeft} />
+
+## Accessibility
+
+- **One input:** there is one label and one stop for `Tab`. Screen readers read and edit the code like any other text.
+- **Keyboard:** all the usual keys work, also in the middle of the code. Phones show a keyboard with digits, unless there are letters.
+- **Autofill:** `autoComplete="one-time-code"` lets phones offer the code from a message, so that nobody has to remember it.
+- **Focus:** all the boxes get the edge of focus, because it is one input.
+- **Time:** give people enough time, and a way to get a new code.
+- **Errors and required state:** the same as for [Text Input](?path=/docs/components-text-input--docs).
+- **Motion:** there are no transitions or animations.
+- **Forced colours:** the boxes use system colours.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+An input OTP uses the custom properties of [Text Input](?path=/docs/components-text-input--docs): `--hn-input-background`, `--hn-input-color`, `--hn-input-border-color` and `--hn-input-border-color-hover`. Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+## Design
+
+Input OTP is a Hieno Original. The boxes are a background of one input, not several inputs, which break pasting, autofill and screen readers. On a small screen, the boxes are narrower.

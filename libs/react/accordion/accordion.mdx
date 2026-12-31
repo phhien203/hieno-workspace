@@ -1,0 +1,104 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './accordion.stories'
+
+<Meta of={Stories} />
+
+# Accordion
+
+An accordion is a heading that shows and hides the content below it.
+
+```tsx
+import {
+  HnAccordion,
+  HnAccordionContent,
+  HnAccordionTrigger,
+} from '@hieno/react/accordion'
+```
+
+<Canvas of={Stories.Default} />
+
+## API
+
+| Part                 | Purpose                                             |
+| -------------------- | --------------------------------------------------- |
+| `HnAccordion`        | Holds the other parts, and knows whether it is open |
+| `HnAccordionTrigger` | The heading, with the button that shows the content |
+| `HnAccordionContent` | The content, with a second button to close it       |
+
+| Part                 | Prop           | Type                        | Default  | Purpose                                                    |
+| -------------------- | -------------- | --------------------------- | -------- | ---------------------------------------------------------- |
+| `HnAccordion`        | `open`         | `boolean`                   | None     | Whether people see the content, when the app decides       |
+| `HnAccordion`        | `defaultOpen`  | `boolean`                   | `false`  | Whether they see it at first, when the app does not decide |
+| `HnAccordion`        | `onOpenChange` | `(open: boolean) => void`   | None     | Runs when people open or close it                          |
+| `HnAccordion`        | `size`         | `small`, `medium`, `large`  | `medium` | The size of the heading                                    |
+| `HnAccordion`        | `card`         | `boolean`                   | `false`  | Whether it has a background and space around it, as a card |
+| `HnAccordion`        | `border`       | `boolean`                   | `false`  | Whether a card has a visible edge                          |
+| `HnAccordion`        | `texts`        | `Partial<HnAccordionTexts>` | None     | Built-in texts to replace in this component                |
+| `HnAccordionTrigger` | `headingLevel` | `2` to `6`                  | `2`      | The level of the heading, so that it fits the page         |
+| `HnAccordionContent` | `closeButton`  | `boolean`                   | `true`   | Whether there is a second button to close it               |
+
+Use it for content that only some people need. Do not hide something that everybody has to read.
+
+<Canvas of={Stories.Open} />
+
+`open` and `onOpenChange` open and close it from the app.
+
+## Groups
+
+Every accordion opens and closes by itself, so people can compare the contents. To close the others, use `open` and `onOpenChange`.
+
+<Canvas of={Stories.Group} />
+
+## Cards and sizes
+
+<Canvas of={Stories.Card} />
+<Canvas of={Stories.Sizes} />
+
+## States
+
+<Canvas of={Stories.Hover} />
+<Canvas of={Stories.Focus} />
+
+## Long texts and right to left
+
+<Canvas of={Stories.LongTexts} />
+<Canvas of={Stories.RightToLeft} />
+
+## Replace the built-in texts
+
+The button at the end has the text "Close" (`close`). Screen readers also say the heading after it, such as "Close Opening hours". Replace the text for one component with `texts`, or for a part of the page or the whole app with `HnAccordionTextsProvider`.
+
+## Accessibility
+
+- **Keyboard:** `Tab` moves focus to the heading. `Enter` and `Space` open and close the content.
+- **Heading:** set `headingLevel` to a level that fits the page, because people use headings to find their way.
+- **Second button:** the button at the end closes the content and moves focus to the heading. Leave it out for short content, with `closeButton={false}`.
+- **Search:** in browsers that support it, the search of the browser also finds hidden content, and opens it. Closed content is on the page and in the HTML of the server, and is only hidden.
+- **Target size:** the heading is at least 44 pixels high.
+- **Motion:** there are no transitions or animations.
+- **Forced colours:** the icons use system colours.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+Set these custom properties on an accordion or on any element around it:
+
+| Custom property               | Changes                               |
+| ----------------------------- | ------------------------------------- |
+| `--hn-accordion-background`   | Background of a card                  |
+| `--hn-accordion-border-color` | The line below, or the edge of a card |
+
+Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+## Differences from HDS
+
+Compared with Accordion in `hds-react` 6.0.10. The sizes, the spacing and the use of colour are the same, except for these intended differences:
+
+| HDS                                            | Hieno                                       | Reason                                                  |
+| ---------------------------------------------- | ------------------------------------------- | ------------------------------------------------------- |
+| `initiallyOpen`                                | `defaultOpen`, or `open` and `onOpenChange` | The app can follow and change it                        |
+| The content is rendered as hidden              | The browser can find hidden texts           | People look for a word on the page, not in an accordion |
+| `language`                                     | `texts`                                     | Any language works                                      |
+| `theme`                                        | Tokens and custom properties                | They also work in plain CSS                             |
+| A medium or large heading has a lighter weight | Every heading is bold                       | The headings of Hieno have one weight                   |

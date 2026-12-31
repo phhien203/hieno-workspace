@@ -1,0 +1,135 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './table.stories'
+
+<Meta of={Stories} />
+
+# Table
+
+A table shows data that people compare. `HnTable` gives a native `<table>` the Hieno appearance, and scrolls when it does not fit.
+
+```tsx
+import {
+  HnTable,
+  HnTableCaption,
+  HnTableSelect,
+  HnTableSelectAll,
+  HnTableSortHeader,
+} from '@hieno/react/table'
+```
+
+<Canvas of={Stories.Default} />
+
+## API
+
+`HnTable`:
+
+| Prop                | Type                                  | Default     | Purpose                                               |
+| ------------------- | ------------------------------------- | ----------- | ----------------------------------------------------- |
+| `variant`           | `'primary' \| 'secondary'`            | `'primary'` | The background of the header                          |
+| `dense`             | `boolean`                             | `false`     | Lower rows. Every table has them on a small screen    |
+| `zebra`             | `boolean`                             | `false`     | A background on every second row                      |
+| `verticalLines`     | `boolean`                             | `false`     | Lines between the columns                             |
+| `sort`              | `HnTableSort`                         | None        | The column and the order: `ascending` or `descending` |
+| `defaultSort`       | `HnTableSort`                         | None        | The order at the start, without `sort`                |
+| `onSortChange`      | `(sort: HnTableSort) => void`         | None        | Runs when people press the header of a column         |
+| `selection`         | `readonly Key[]`                      | None        | The keys of the selected rows, also on other pages    |
+| `defaultSelection`  | `readonly Key[]`                      | `[]`        | The selected rows at the start, without `selection`   |
+| `onSelectionChange` | `(selection: readonly Key[]) => void` | None        | Runs when people select or clear rows                 |
+| `texts`             | `Partial<HnTableTexts>`               | None        | Built-in texts to replace in this table               |
+| `aria-label`        | `string`                              | None        | The name of a table without a caption                 |
+
+The other parts are cells and a caption, and take the native attributes of their element:
+
+| Part                | Element     | Prop       | Type      | Purpose                                             |
+| ------------------- | ----------- | ---------- | --------- | --------------------------------------------------- |
+| `HnTableCaption`    | `<caption>` |            |           | Names the table                                     |
+| `HnTableSortHeader` | `<th>`      | `column`   | `string`  | The name of the column in `sort`. Required          |
+| `HnTableSelectAll`  | `<th>`      |            |           | Selects every row that the table shows              |
+| `HnTableSelect`     | `<td>`      | `rowKey`   | `Key`     | The key of the row in `selection`. Required         |
+| `HnTableSelect`     | `<td>`      | `rowName`  | `string`  | What the row is about, for screen readers. Required |
+| `HnTableSelect`     | `<td>`      | `disabled` | `boolean` | Whether people cannot select the row                |
+
+## Appearance
+
+<Canvas of={Stories.Secondary} />
+<Canvas of={Stories.Dense} />
+<Canvas of={Stories.Zebra} />
+
+## Sorting and selection
+
+The table shows the rows that the app gives it. It tells the app how people want to sort and what they select, and the app sorts the data.
+
+<Canvas of={Stories.SortingAndSelection} />
+
+- `HnTableSortHeader` makes the header of a column a button. Its `column` is the name of the column in `sort`.
+- `HnTableSelect` is a cell with a checkbox. Its `rowKey` is the key of the row in `selection`, such as an id. Give it a `rowName`, too.
+- `HnTableSelectAll` selects every row that the table shows now, and does not change the selection of other pages.
+
+Do not use the number of the row as its key, because sorting changes it.
+
+<Canvas of={Stories.Selected} />
+
+## A lot of data
+
+Give the table one page of rows, and let the server sort and filter. The selection keeps the keys of other pages, so tell people how many they selected. The table has no virtual scrolling, because people then cannot search the page or print it, and screen readers do not know how many rows there are.
+
+## Small screens
+
+A table that does not fit scrolls, and a shadow shows where there is more.
+
+<Canvas of={Stories.Scrolling} />
+
+## States
+
+<Canvas of={Stories.Hover} />
+<Canvas of={Stories.Focus} />
+
+## Right to left
+
+<Canvas of={Stories.RightToLeft} />
+
+## Replace the built-in texts
+
+| Text        | Built-in English              |
+| ----------- | ----------------------------- |
+| `selectAll` | Select every row on this page |
+| `selectRow` | Select Central Library        |
+
+Replace them for one component with `texts`, or for a part of the page or the whole app with `HnTableTextsProvider`. Only screen readers get these texts.
+
+## Accessibility
+
+- **Name:** give every table a `<caption>`. With a heading instead, use `aria-label` on both `HnTable` and `<table>`.
+- **Headers:** use `<th scope="col">` for the columns, and `<th scope="row">` for the cell that names a row.
+- **Keyboard:** `Tab` moves focus to the buttons and checkboxes. `Enter` and `Space` sort, and `Space` selects. A table that does not fit takes focus, and the arrow keys scroll it.
+- **Sorting:** `aria-sort` tells screen readers which column is sorted. Tell people when new rows arrive later, for example with a live region.
+- **Numbers:** add `data-align="end"` to the header and the cells of a column with numbers.
+- **Motion:** there are no transitions or animations.
+- **Forced colours:** selected rows have an edge, and the icons use system colours.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+Set these custom properties on a table or on any element around it:
+
+| Custom property                | Changes                      |
+| ------------------------------ | ---------------------------- |
+| `--hn-table-header-background` | Background of the header     |
+| `--hn-table-header-color`      | Text and icons of the header |
+
+Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+## Differences from HDS
+
+Compared with Table in `hds-react` 6.0.10. The sizes, the spacing and the use of colour are the same, except for these intended differences:
+
+| HDS                                                             | Hieno                                               | Reason                                                       |
+| --------------------------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------ |
+| `cols` and `rows`                                               | Your own `<table>`                                  | Cells can have any content, merged cells and several headers |
+| The table sorts the rows itself, unless the app stops it        | The app always sorts                                | One way that also works with a server. The docs show how     |
+| `variant` is `dark` or `light`                                  | `primary` or `secondary`                            | The same names as in the other components                    |
+| Buttons above the table select and clear all rows               | A checkbox in the header                            | It shows whether all, some or none are selected              |
+| `sortIconType`                                                  | One icon                                            | The direction is enough                                      |
+| `verticalHeaders`, `textAlignContentRight` and `renderIndexCol` | `<th scope="row">`, `data-align="end"`, and no cell | You write the cells                                          |
+| `withoutOuterBorder`                                            | None                                                | Use CSS on the `<table>`                                     |

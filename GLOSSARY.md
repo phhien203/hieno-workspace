@@ -1,6 +1,6 @@
 # Hieno Design System
 
-A design system built on the foundations of the Helsinki Design System (HDS), with its own brand and its own component API. Angular is its first implementation.
+A design system built on the foundations of the Helsinki Design System (HDS), with its own brand and its own component API. Angular is its first implementation, and React the second.
 
 ## Language
 
@@ -30,6 +30,10 @@ _Avoid_: Skin, theme
 
 **Brain**:
 Spartan's behaviour layer, which supplies keyboard handling, focus and ARIA without any appearance.
+_Avoid_: Headless layer, primitives
+
+**Base UI**:
+The behaviour layer of the React package, which has the place that **Brain** has in Angular.
 _Avoid_: Headless layer, primitives
 
 **Variant**:

@@ -17,7 +17,7 @@ import { OwnErrorContent } from './examples/own-error-content'
 import ownErrorContentSource from './examples/own-error-content.tsx?raw'
 import { OwnTexts } from './examples/own-texts'
 import ownTextsSource from './examples/own-texts.tsx?raw'
-import { HnInput } from './input'
+import { HnInput } from '@hieno/react/input'
 
 const meta: Meta<typeof HnInput> = {
   title: 'Components/Text Input',

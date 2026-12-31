@@ -1,0 +1,71 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './slider.stories'
+
+<Meta of={Stories} />
+
+# Slider
+
+A slider lets people choose a number when the exact value is not important. It is a real `<input type="range">` in a field.
+
+```tsx
+import { HnField, HnHelperText, HnLabel } from '@hieno/react/field'
+import { HnSlider } from '@hieno/react/slider'
+```
+
+<Canvas of={Stories.Default} />
+
+For an exact number, use a [Number Input](?path=/docs/components-number-input--docs). Many people cannot place a slider exactly.
+
+## API
+
+| Prop            | Type                      | Default       | Purpose                                                                         |
+| --------------- | ------------------------- | ------------- | ------------------------------------------------------------------------------- |
+| `min`, `max`    | `number`                  | `0`, `100`    | The ends                                                                        |
+| `step`          | `number`                  | `1`           | The distance between two values                                                 |
+| `value`         | `number \| string`        | None          | The value, when the app controls it                                             |
+| `defaultValue`  | `number \| string`        | In the middle | The value at the start                                                          |
+| `onValueChange` | `(value: string) => void` | None          | Runs while people move the thumb. The value is a text, as in every native input |
+
+Every native attribute of the input works too, such as `name` and `disabled`.
+
+A slider always has a value, so it cannot be empty or required. Show the value in the label or next to the slider.
+
+## Forms
+
+<Canvas of={Stories.ReactHookForm} />
+
+## States
+
+<Canvas of={Stories.Hover} />
+<Canvas of={Stories.Focus} />
+<Canvas of={Stories.Disabled} />
+
+## Right to left
+
+<Canvas of={Stories.RightToLeft} />
+
+## Accessibility
+
+- **Keyboard:** `Tab` moves focus to the slider. The arrow keys change the value by one step, `Page Up` and `Page Down` by more, and `Home` and `End` go to the ends.
+- **Without dragging:** a press on the line moves the thumb there.
+- **Value:** screen readers say the number. Set `aria-valuetext` when it needs a unit, such as "20 kilometres".
+- **Target size:** the slider is 44 pixels high, and the thumb is 24 by 24 pixels.
+- **Motion:** there are no transitions or animations.
+- **Forced colours:** the line and the thumb use system colours.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+Set these custom properties on a slider or on any element around it:
+
+| Custom property           | Changes                          |
+| ------------------------- | -------------------------------- |
+| `--hn-slider-color`       | The thumb and the line before it |
+| `--hn-slider-track-color` | The line after the thumb         |
+
+Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+## Design
+
+Slider is a Hieno Original. The square thumb follows the corners of the Foundation. It has one thumb: for a range, use two sliders or two number inputs, which are easier to use with a keyboard and a screen reader.

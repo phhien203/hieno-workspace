@@ -22,7 +22,7 @@ export const Licences: StoryObj<typeof NoticesPage> = {
     for (const holder of [
       'Hien Pham',
       'City of Helsinki',
-      'ROBIN GOETZ',
+      'Material-UI SAS',
       'Lucide Icons and Contributors',
       'Cole Bemis',
       'The Inter Project Authors',

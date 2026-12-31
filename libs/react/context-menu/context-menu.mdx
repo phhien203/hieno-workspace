@@ -1,0 +1,53 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './context-menu.stories'
+
+<Meta of={Stories} />
+
+# Context Menu
+
+A context menu shows what people can do with something, where they press the right button of the mouse.
+
+```tsx
+import { HnContextMenu, HnContextMenuTrigger } from '@hieno/react/context-menu'
+import { HnMenuContent, HnMenuItem } from '@hieno/react/dropdown-menu'
+```
+
+<Canvas of={Stories.Default} />
+
+Many people never find a context menu, and some cannot open it. Always offer the same actions in another way too, such as a [Dropdown Menu](?path=/docs/components-dropdown-menu--docs) with the same items.
+
+## API
+
+| Part                   | Purpose                                |
+| ---------------------- | -------------------------------------- |
+| `HnContextMenu`        | Holds the area and its `HnMenuContent` |
+| `HnContextMenuTrigger` | The area. It renders a `<div>`         |
+
+| Part            | Prop           | Type             | Default | Purpose                                        |
+| --------------- | -------------- | ---------------- | ------- | ---------------------------------------------- |
+| `HnContextMenu` | `disabled`     | `boolean`        | `false` | Whether the browser shows its own menu instead |
+| `HnContextMenu` | `onOpenChange` | `(open) => void` | None    | Runs when the menu opens or closes             |
+
+[Dropdown Menu](?path=/docs/components-dropdown-menu--docs) explains what a menu can hold.
+
+<Canvas of={Stories.Open} />
+
+The menu of the browser does not open in this area. Do not use it on ordinary text, where people want to copy, translate or look up words.
+
+## Accessibility
+
+- **Keyboard:** the menu key, or `Shift` and `F10`, opens the menu while something in the area has focus. Without a button or a link in the area, people cannot reach it.
+- **Touch:** a long press opens it.
+- **Name:** the menu needs an `aria-label` that says what it is about, such as the name of the file.
+- **Focus:** it moves into the menu, and goes back when the menu closes.
+- **Everything else:** the same as for [Dropdown Menu](?path=/docs/components-dropdown-menu--docs).
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+A context menu looks like a [Dropdown Menu](?path=/docs/components-dropdown-menu--docs), and changes with it. Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+## Design
+
+Context Menu is a Hieno Original. It is the menu of [Dropdown Menu](?path=/docs/components-dropdown-menu--docs) in another place.

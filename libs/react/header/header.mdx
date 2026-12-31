@@ -1,0 +1,146 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './header.stories'
+
+<Meta of={Stories} />
+
+# Header
+
+A header is at the top of every page. It has the logo, the most important actions and the navigation.
+
+```tsx
+import {
+  HnHeader,
+  HnHeaderActions,
+  HnHeaderBar,
+  HnHeaderLink,
+  HnHeaderLogo,
+  HnHeaderNavigation,
+  HnHeaderTrigger,
+  HnSkipLink,
+} from '@hieno/react/header'
+```
+
+<Canvas of={Stories.Default} />
+
+## API
+
+Every part is optional, and takes the attributes of its element. `render` changes the element of actions and links, such as to the link of a router.
+
+<Canvas of={Stories.Minimal} />
+
+| Part                                    | Element       | Use                                                                                 |
+| --------------------------------------- | ------------- | ----------------------------------------------------------------------------------- |
+| `HnSkipLink`                            | `<a>`         | The first link of the page, before the header                                       |
+| `HnHeader`                              | `<header>`    | Holds an `HnHeaderBar` and an `HnHeaderNavigation`                                  |
+| `HnHeaderUniversalBar`                  | `<div>`       | Links to other sites of the same organisation, for the `universalBar` of the header |
+| `HnHeaderBar`                           | `<div>`       | Holds the next parts, in this order                                                 |
+| `HnHeaderLogo`                          | `<a>`         | Your own logo and the name of the site. It goes to the front page                   |
+| `HnHeaderActions`                       | `<div>`       | Holds actions and menus                                                             |
+| `HnHeaderAction`                        | `<button>`    | An action, with `iconStart` for its icon. `render={<a href="…" />}` makes it a link |
+| `HnHeaderMenu`                          | `<div>`       | A button that opens a panel                                                         |
+| `HnHeaderMenuItem`                      | `<a>`         | A link in that panel. `render={<button type="button" />}` makes it a button         |
+| `HnHeaderTrigger`                       | `<button>`    | Opens the navigation on a small screen. Leave it out without a navigation           |
+| `HnHeaderLanguages`, `HnHeaderLanguage` | `<ul>`, `<a>` | The languages, each in an `<li>`                                                    |
+| `HnHeaderNavigation`                    | `<nav>`       | A `<ul>` with `HnHeaderLink` and `HnHeaderSubmenu`                                  |
+
+| Part                              | Prop                          | Type                     | Default  | Purpose                                                    |
+| --------------------------------- | ----------------------------- | ------------------------ | -------- | ---------------------------------------------------------- |
+| `HnHeader`                        | `universalBar`                | `ReactNode`              | None     | An `HnHeaderUniversalBar`, above everything else           |
+| `HnHeader`                        | `texts`                       | `Partial<HnHeaderTexts>` | None     | Built-in texts to replace in this header                   |
+| `HnHeaderMenu`, `HnHeaderSubmenu` | `label`                       | `ReactNode`              | Required | The text of the button                                     |
+| `HnHeaderMenu`, `HnHeaderSubmenu` | `open`                        | `boolean`                | None     | Whether people see the panel, when the app decides         |
+| `HnHeaderMenu`, `HnHeaderSubmenu` | `defaultOpen`                 | `boolean`                | `false`  | Whether people see the panel at first                      |
+| `HnHeaderMenu`, `HnHeaderSubmenu` | `onOpenChange`                | `(open) => void`         | None     | Runs when the panel opens or closes                        |
+| `HnHeaderMenu`                    | `iconStart`                   | `ReactNode`              | None     | A decorative icon above the text                           |
+| `HnHeaderMenu`                    | `wide`                        | `boolean`                | `false`  | Whether the panel is as wide as the header                 |
+| `HnHeaderLink`                    | `external`, `target`, `texts` |                          |          | The same as in a [link](?path=/docs/components-link--docs) |
+
+## Logo
+
+Use an `<img>` or an `<svg>`. It gets its height from `--hn-header-logo-size`, or `--hn-header-logo-size-wide` from 992 pixels. If the name of the site is next to it, the logo is decorative: use `alt=""` or `aria-hidden="true"`.
+
+## Link to the content
+
+<Canvas of={Stories.SkipLink} />
+
+Give the `<main>` the `id` from the `href`. The link also works in an app with a `<base>`.
+
+## Menus
+
+<Canvas of={Stories.OpenMenu} />
+<Canvas of={Stories.Search} />
+
+## Navigation
+
+The page that is open has `aria-current="page"`. The `NavLink` of React Router sets it itself: `<HnHeaderLink render={<NavLink to="/loans" />}>`. A submenu can hold another one.
+
+<Canvas of={Stories.Submenu} />
+
+## Universal bar
+
+<Canvas of={Stories.UniversalBar} />
+
+## Small screens
+
+On a screen that is narrower than 992 pixels, `HnHeaderTrigger` opens the navigation, and the languages have their own row. Make this window smaller to see it.
+
+## States
+
+<Canvas of={Stories.Hover} />
+<Canvas of={Stories.Focus} />
+
+## Long texts and right to left
+
+<Canvas of={Stories.LongTexts} />
+<Canvas of={Stories.RightToLeft} />
+
+## Replace the built-in texts
+
+| Text         | Built-in English                 |
+| ------------ | -------------------------------- |
+| `menu`       | Menu                             |
+| `navigation` | Main. Only screen readers get it |
+
+Replace them for one header with `texts`, or for a part of the page or the whole app with `HnHeaderTextsProvider`. `aria-label` replaces the name of one navigation.
+
+## Accessibility
+
+- **Keyboard:** `Tab` moves focus through all parts. `Enter` and `Space` open and close menus. `Escape` closes a menu and moves focus to its button.
+- **Menus:** they are buttons that show a list, not an ARIA `menu`, because people expect to use `Tab` for links. They open with a press, never with the pointer alone.
+- **Closing:** a menu closes when people press outside it, or move focus out of it.
+- **Languages:** give each one a `lang`, so that screen readers say its name correctly. Write the name in the language itself.
+- **Target size:** actions, languages and links are at least 44 pixels high, and links in the universal bar 24.
+- **Forced colours:** the icons use system colours.
+- **Motion:** there are no transitions or animations.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+Set these custom properties on a header or on any element around it:
+
+| Custom property               | Changes                            |
+| ----------------------------- | ---------------------------------- |
+| `--hn-header-background`      | Background                         |
+| `--hn-header-color`           | Colour of the text                 |
+| `--hn-header-indicator-color` | Line of the current page           |
+| `--hn-header-logo-size`       | Height of the logo                 |
+| `--hn-header-logo-size-wide`  | Height of the logo from 992 pixels |
+| `--hn-header-max-width`       | Widest content                     |
+
+Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+## Differences from HDS
+
+Compared with Header in `hds-react` 6.0.10. The sizes, the spacing and the use of colour are the same, except for these intended differences:
+
+| HDS                                                           | Hieno                                             | Reason                                                 |
+| ------------------------------------------------------------- | ------------------------------------------------- | ------------------------------------------------------ |
+| The logo of the city                                          | Your own logo                                     | Hieno is not the design system of a city               |
+| `languages`, `onDidChangeLanguage` and a context              | Your own links or buttons                         | The app or its router knows the language               |
+| The first languages are buttons, and the others are in a menu | A row, or `HnHeaderMenu` when there are many      | The app decides                                        |
+| Login buttons, user menu and session                          | `HnHeaderAction` and `HnHeaderMenu`               | Login depends on the app                               |
+| A link with a separate button for its submenu                 | One button. Put the page itself first in the list | There is one thing to press                            |
+| On a small screen, one level at a time slides in              | All levels in one list                            | People see where they are, and there are no animations |
+| The universal bar moves into the menu on a small screen       | It stays above the header                         | The page is the same on every screen                   |
+| `theme`                                                       | Tokens and custom properties                      | They also work in plain CSS                            |

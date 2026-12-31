@@ -1,0 +1,23 @@
+export {
+  HnFooter,
+  HnFooterBackToTop,
+  type HnFooterBackToTopProps,
+  HnFooterBase,
+  type HnFooterBaseProps,
+  HnFooterGroup,
+  HnFooterGroupHeading,
+  type HnFooterGroupHeadingProps,
+  type HnFooterGroupProps,
+  HnFooterLink,
+  type HnFooterLinkProps,
+  HnFooterLogo,
+  type HnFooterLogoProps,
+  HnFooterNavigation,
+  type HnFooterNavigationProps,
+  type HnFooterProps,
+  HnFooterTitle,
+  type HnFooterTitleProps,
+  HnFooterUtilities,
+  type HnFooterUtilitiesProps,
+} from './footer'
+export { type HnFooterTexts, HnFooterTextsProvider } from './footer-texts'

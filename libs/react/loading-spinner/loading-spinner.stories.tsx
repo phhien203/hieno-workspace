@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 import { expect, screen, userEvent, waitFor, within } from 'storybook/test'
 import { HnButton } from '@hieno/react/button'
-import { HnLoadingSpinner } from './loading-spinner'
+import { HnLoadingSpinner } from '@hieno/react/loading-spinner'
 
 const meta: Meta<typeof HnLoadingSpinner> = {
   title: 'Components/Loading Spinner',

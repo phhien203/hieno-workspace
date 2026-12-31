@@ -10,10 +10,12 @@ const NOTHING_HIDDEN = {
 }
 
 /** An area that scrolls when its content does not fit. @internal */
-export interface Scrollable extends Readonly<typeof NOTHING_HIDDEN> {
+export interface Scrollable<
+  Area extends HTMLElement = HTMLDivElement,
+> extends Readonly<typeof NOTHING_HIDDEN> {
   /** The attributes of the area. It needs one child that holds all of its content. */
   props: {
-    ref: RefObject<HTMLDivElement | null>
+    ref: RefObject<Area | null>
     tabIndex: 0 | undefined
     'data-scroll-start': '' | undefined
     'data-scroll-end': '' | undefined
@@ -33,8 +35,10 @@ export interface Scrollable extends Readonly<typeof NOTHING_HIDDEN> {
  *
  * @internal
  */
-export function useScrollable(takesFocus = true): Scrollable {
-  const ref = useRef<HTMLDivElement>(null)
+export function useScrollable<Area extends HTMLElement = HTMLDivElement>(
+  takesFocus = true,
+): Scrollable<Area> {
+  const ref = useRef<Area>(null)
   const [state, setState] = useState(NOTHING_HIDDEN)
 
   const update = useCallback(() => {

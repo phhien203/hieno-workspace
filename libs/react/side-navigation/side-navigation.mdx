@@ -1,0 +1,92 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './side-navigation.stories'
+
+<Meta of={Stories} />
+
+# Side Navigation
+
+A side navigation shows the pages of one part of a site, next to the content.
+
+```tsx
+import {
+  HnSideNavigation,
+  HnSideNavigationGroup,
+  HnSideNavigationLink,
+} from '@hieno/react/side-navigation'
+```
+
+<Canvas of={Stories.Default} />
+
+## API
+
+| Part                    | Prop                          | Type             | Default  | Purpose                                                                  |
+| ----------------------- | ----------------------------- | ---------------- | -------- | ------------------------------------------------------------------------ |
+| `HnSideNavigation`      | `label`                       | `string`         | Required | The name of the navigation, and the text of the button on a small screen |
+| `HnSideNavigationLink`  | `iconStart`                   | `ReactNode`      | None     | A decorative icon before the text                                        |
+| `HnSideNavigationLink`  | `external`, `target`, `texts` |                  |          | The same as in a [link](?path=/docs/components-link--docs)               |
+| `HnSideNavigationLink`  | `render`                      | `ReactElement`   | None     | Another element, such as the link of a router                            |
+| `HnSideNavigationGroup` | `label`                       | `ReactNode`      | Required | The text of the button                                                   |
+| `HnSideNavigationGroup` | `iconStart`                   | `ReactNode`      | None     | A decorative icon before the text                                        |
+| `HnSideNavigationGroup` | `open`                        | `boolean`        | None     | Whether people see the links, when the app decides                       |
+| `HnSideNavigationGroup` | `defaultOpen`                 | `boolean`        | `false`  | Whether people see the links at first                                    |
+| `HnSideNavigationGroup` | `onOpenChange`                | `(open) => void` | None     | Runs when people open or close the group                                 |
+
+Put a `<ul>` inside it. An item holds a link or a group. The page that is open has `aria-current="page"`. The `NavLink` of React Router sets it itself: `<HnSideNavigationLink render={<NavLink to="/loans" />}>`.
+
+## Groups
+
+Open the group of the current page yourself, with `defaultOpen` or `open`.
+
+<Canvas of={Stories.ClosedGroup} />
+<Canvas of={Stories.SeveralLists} />
+
+## Small screens
+
+On a screen that is narrower than 768 pixels, a button with the `label` opens the navigation on top of the content. It closes after a choice, with `Escape`, and when people go somewhere else. Make this window smaller to see it.
+
+## States
+
+<Canvas of={Stories.Hover} />
+<Canvas of={Stories.Focus} />
+
+## Long texts and right to left
+
+<Canvas of={Stories.LongTexts} />
+<Canvas of={Stories.RightToLeft} />
+
+## Accessibility
+
+- **Keyboard:** `Tab` moves focus to the links and groups. `Enter` and `Space` open and close a group.
+- **Name:** `label` is the name of the navigation. Two navigations on one page need different names.
+- **Current page:** screen readers hear it through `aria-current`, and people see bold text and a line.
+- **Target size:** a link is at least 48 pixels high, and 40 inside a group.
+- **Forced colours:** the current page has a line in the system colour for a selection.
+- **Motion:** there are no transitions or animations.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+Set these custom properties on a side navigation or on any element around it:
+
+| Custom property                          | Changes                                               |
+| ---------------------------------------- | ----------------------------------------------------- |
+| `--hn-side-navigation-background`        | Background                                            |
+| `--hn-side-navigation-background-active` | Background of the current page, and under the pointer |
+| `--hn-side-navigation-color`             | Colour of the text                                    |
+| `--hn-side-navigation-indicator-color`   | Line of the current page                              |
+
+Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+## Differences from HDS
+
+Compared with Side Navigation in `hds-react` 6.0.10. The sizes, the spacing and the use of colour are the same, except for these intended differences:
+
+| HDS                                                                       | Hieno                                  | Reason                                                          |
+| ------------------------------------------------------------------------- | -------------------------------------- | --------------------------------------------------------------- |
+| `mainLevel` and `subLevel` components                                     | Your own `<ul>` with links             | The links of a router work                                      |
+| `active` on each level                                                    | `aria-current="page"`                  | The appearance and what screen readers hear are always the same |
+| `defaultOpenMainLevels`, and the group of the active page opens by itself | `open` and `defaultOpen` on each group | The app can follow and change every group                       |
+| `toggleButtonLabel` and a separate name                                   | One `label`                            | The button and the navigation are the same thing                |
+| `withDivider`                                                             | Two `<ul>` elements                    | Screen readers also hear two lists                              |
+| `theme`                                                                   | Tokens and custom properties           | They also work in plain CSS                                     |

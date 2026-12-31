@@ -1,0 +1,97 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './search-input.stories'
+
+<Meta of={Stories} />
+
+# Search Input
+
+A search input lets people search with their own words, and can suggest texts while they type. `HnSearchInput` is a native `<input type="search">` that looks like a [Text Input](?path=/docs/components-text-input--docs), with buttons that search and clear.
+
+```tsx
+import { HnField, HnLabel } from '@hieno/react/field'
+import { HnSearchInput } from '@hieno/react/search-input'
+```
+
+<Canvas of={Stories.Default} />
+<Canvas of={Stories.Suggestions} />
+
+To choose from a fixed list, use a [Select](?path=/docs/components-select--docs) with `filterable`.
+
+## API
+
+| Prop            | Type                          | Default | Purpose                                                              |
+| --------------- | ----------------------------- | ------- | -------------------------------------------------------------------- |
+| `value`         | `string`                      | None    | The text, when the app keeps it                                      |
+| `defaultValue`  | `string`                      | `''`    | The text at first, when the input keeps it                           |
+| `onValueChange` | `(value: string) => void`     | None    | Runs when the text changes. The native `onChange` works too          |
+| `onSearch`      | `(value: string) => void`     | None    | Runs when people press the button or `Enter`, or choose a suggestion |
+| `suggestions`   | `string[]`                    | None    | Texts that people can choose. Without it, there is no list           |
+| `onBlur`        | `(event) => void`             | None    | Runs when people leave both the input and its buttons                |
+| `texts`         | `Partial<HnSearchInputTexts>` | None    | Built-in texts to replace in this component                          |
+
+Every other native attribute goes to the input, such as `name`, `required` and `className`.
+
+The component does not filter `suggestions`. Change them when the value changes: filter a short list while you render, or load them from a server. With a server, wait until people stop typing for a moment.
+
+In a native `<form>`, `Enter` submits the form too, except when it chooses a suggestion. Use either `onSearch` or the submit event, not both.
+
+## Forms
+
+<Canvas of={Stories.Invalid} />
+
+The text is in React, so React Hook Form needs its `Controller`:
+
+<Canvas of={Stories.ReactHookForm} />
+
+## Replace the built-in texts
+
+| Text          | Built-in English                            |
+| ------------- | ------------------------------------------- |
+| `search`      | Search                                      |
+| `clear`       | Clear                                       |
+| `suggestions` | 2 suggestions. Only screen readers get this |
+
+Replace them for one component with `texts`, or for a part of the page or the whole app with `HnSearchInputTextsProvider`.
+
+## States
+
+<Canvas of={Stories.WithText} />
+<Canvas of={Stories.Hover} />
+<Canvas of={Stories.Focus} />
+<Canvas of={Stories.Disabled} />
+<Canvas of={Stories.ReadOnly} />
+
+## Long texts and right to left
+
+<Canvas of={Stories.LongTexts} />
+<Canvas of={Stories.RightToLeft} />
+
+## Accessibility
+
+- **Keyboard:** `Tab` moves focus to the input and then to each button. With suggestions, the up and down arrow keys move through them, `Enter` chooses one, and `Escape` closes the list and keeps the text.
+- **Focus** stays in the input, and `aria-activedescendant` points to the suggestion. No suggestion is active at first, so `Enter` searches for the text that people typed.
+- **Suggestions:** a live region says how many there are.
+- **Landmark:** put the search of a whole site in a `<search>` element, so that people can jump to it.
+- **Results:** say how many results there are, or move focus to their heading.
+- **Target size:** each button is 52 by 52 pixels.
+- **Motion:** there are no transitions or animations.
+- **Forced colours:** the icons and focus indicators use system colours.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+A search input uses the custom properties of [Text Input](?path=/docs/components-text-input--docs). Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+The suggestions are at the end of the page, not inside your component. To change them, set tokens on `:root`, or use their classes in global CSS.
+
+## Differences from HDS
+
+Compared with Search in `hds-react` 6.0.10. The size, the spacing and the use of colour are the same. The [differences of Text Input](?path=/docs/components-text-input--docs) apply here too, and also these:
+
+| HDS                                                        | Hieno                       | Reason                                    |
+| ---------------------------------------------------------- | --------------------------- | ----------------------------------------- |
+| `onSend` gets an object                                    | `onSearch` gets the text    | There is only one value                   |
+| The component asks the app for suggestions with `onSearch` | The app gives `suggestions` | The app decides when and how to load them |
+| `historyId` keeps earlier searches                         | None                        | The app decides what to keep about people |
+| `hideSubmitButton`                                         | Always shows the button     | People can search without a keyboard      |

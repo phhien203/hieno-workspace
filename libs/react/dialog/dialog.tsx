@@ -53,7 +53,8 @@ export function DialogRoot({
   texts,
   onOpenChange,
   ...props
-}: HnDialogProps & { closesOutside: boolean }) {
+}: HnDialogProps &
+  Pick<Dialog.Root.Props, 'actionsRef'> & { closesOutside: boolean }) {
   const headingRef = useRef<HTMLHeadingElement>(null)
   const context = useMemo(
     () => ({ dismissible, texts, headingRef }),

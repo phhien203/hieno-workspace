@@ -1,0 +1,69 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './step-by-step.stories'
+
+<Meta of={Stories} />
+
+# Step by Step
+
+Step by step explains a process that happens in a certain order.
+
+```tsx
+import { HnStepByStep, HnStepByStepHeading } from '@hieno/react/step-by-step'
+```
+
+<Canvas of={Stories.Default} />
+
+## API
+
+| Part                  | Element                                         | Purpose                                          |
+| --------------------- | ----------------------------------------------- | ------------------------------------------------ |
+| `HnStepByStep`        | `<ol>`, or `<ul>` with `render={<ul />}`        | The list. It takes all attributes of the element |
+| `HnStepByStepHeading` | `<h2>`, or another level with `render={<h3 />}` | The heading of a step                            |
+
+Use it to explain something. For the steps of a form, use a [stepper](?path=/docs/components-stepper--docs).
+
+Every `<li>` is a step. It starts with a heading, and takes any other content.
+
+## Without numbers
+
+<Canvas of={Stories.WithoutNumbers} />
+
+## Another first number
+
+<Canvas of={Stories.Start} />
+
+## Long texts and right to left
+
+<Canvas of={Stories.LongTexts} />
+<Canvas of={Stories.RightToLeft} />
+
+## Accessibility
+
+- **List:** screen readers hear a list, how many steps there are, and on an `<ol>` also their numbers.
+- **Heading:** choose the level that fits the page.
+- **Forced colours:** every step has an edge.
+- **Motion:** there are no transitions or animations.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+Set these custom properties on a list or on any element around it:
+
+| Custom property                | Changes                  |
+| ------------------------------ | ------------------------ |
+| `--hn-step-by-step-background` | Background of the steps  |
+| `--hn-step-by-step-color`      | The circles and the line |
+
+Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+## Differences from HDS
+
+Compared with Step by Step in `hds-react` 6.0.10. The sizes, the spacing and the use of colour are the same, except for these intended differences:
+
+| HDS                                                    | Hieno                              | Reason                               |
+| ------------------------------------------------------ | ---------------------------------- | ------------------------------------ |
+| `steps` with a title, a description, links and buttons | Your own elements                  | Any content works                    |
+| `numberedList`                                         | `<ol>` or `<ul>`                   | The element already says it          |
+| `title` and `helpText`                                 | Write them above the list          | They are ordinary headings and texts |
+| The circles have the same size on every screen         | They are smaller on a small screen | There is more space for the text     |

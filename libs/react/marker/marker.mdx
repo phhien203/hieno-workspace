@@ -1,0 +1,59 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './marker.stories'
+
+<Meta of={Stories} />
+
+# Marker
+
+A marker is a short text between the messages of a conversation, such as a day or "Ada joined".
+
+```tsx
+import { HnMarker } from '@hieno/react/marker'
+```
+
+<Canvas of={Stories.Default} />
+
+For a line without text, use a [Separator](?path=/docs/components-separator--docs).
+
+## API
+
+<Controls of={Stories.Default} />
+
+A marker is a `<p>`. `icon` takes an `<svg>`, or another element that accepts a `className`. Icons in the examples are from [`lucide-react`](https://lucide.dev/guide/packages/lucide-react), which the app installs.
+
+## Lines
+
+<Canvas of={Stories.Line} />
+
+## Icon
+
+<Canvas of={Stories.Icon} />
+
+## Long texts and right to left
+
+<Canvas of={Stories.LongTexts} />
+<Canvas of={Stories.RightToLeft} />
+
+## Accessibility
+
+- **Element:** use a heading, such as `render={<h2 />}`, for a day or another part of the conversation, so that people can jump to it. Keep the `<p>` for something that happened.
+- **Icon:** screen readers skip it, so the text has to say everything.
+- **Forced colours:** the lines use a system colour.
+- **Motion:** there are no transitions or animations.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+Set these custom properties on a marker or on any element around it:
+
+| Custom property          | Changes       |
+| ------------------------ | ------------- |
+| `--hn-marker-color`      | Text and icon |
+| `--hn-marker-line-color` | Lines         |
+
+Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+## Design
+
+Marker is a Hieno Original. It has the small text of the Foundation and the lines of a [Separator](?path=/docs/components-separator--docs).

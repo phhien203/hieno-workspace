@@ -1,0 +1,91 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './switch.stories'
+
+<Meta of={Stories} />
+
+# Switch
+
+A switch turns one setting on or off, with immediate effect. It is a real `<input type="checkbox">` with the role `switch`. HDS calls it a toggle button.
+
+```tsx
+import { HnField, HnHelperText, HnLabel } from '@hieno/react/field'
+import { HnSwitch } from '@hieno/react/switch'
+```
+
+<Canvas of={Stories.Default} />
+<Canvas of={Stories.On} />
+
+When the choice takes effect only after people send a form, use a [Checkbox](?path=/docs/components-checkbox--docs).
+
+## API
+
+Place the switch **after** its label.
+
+| Prop              | Type                         | Default | Purpose                                                             |
+| ----------------- | ---------------------------- | ------- | ------------------------------------------------------------------- |
+| `inline`          | `boolean`                    | `false` | On the same line as its label, at the end of the field              |
+| `onCheckedChange` | `(checked: boolean) => void` | None    | Runs when people turn it on or off. The native `onChange` works too |
+
+Every native attribute of the input works too, such as `checked`, `defaultChecked`, `name` and `disabled`.
+
+<Canvas of={Stories.Inline} />
+
+## Forms
+
+A switch has immediate effect, so act in `onCheckedChange`.
+
+<Canvas of={Stories.NativeForm} />
+<Canvas of={Stories.ReactHookForm} />
+
+## States
+
+<Canvas of={Stories.Hover} />
+<Canvas of={Stories.Focus} />
+<Canvas of={Stories.Disabled} />
+<Canvas of={Stories.Invalid} />
+
+HTML has no read-only checkbox. Use `disabled`.
+
+## Long texts and right to left
+
+<Canvas of={Stories.LongTexts} />
+<Canvas of={Stories.RightToLeft} />
+
+## Accessibility
+
+- **Keyboard:** `Tab` moves focus to the switch, and `Space` changes it. A disabled switch does not take focus.
+- **Name:** screen readers say the label, "switch", and "on" or "off". The label names the setting and stays the same in both states, so do not write "Turn on notifications".
+- **Immediate effect:** do not move focus or open a new page when people press a switch.
+- **When saving fails:** set the switch back and explain why, for example in the helper text, which is a live region.
+- **More than colour:** the position and the icon show the state. An invalid switch has only a red edge, so always show an error text with `HnFieldError`.
+- **Target size:** the switch is 56 by 32 pixels, and the label is part of the target.
+- **Motion:** there are no transitions or animations.
+- **Forced colours:** the edge, icon and focus indicator use system colours.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+Set these custom properties on a switch or on any element around it:
+
+| Custom property            | Changes                     |
+| -------------------------- | --------------------------- |
+| `--hn-switch-color`        | Background and edge when on |
+| `--hn-switch-color-hover`  | The same, under the pointer |
+| `--hn-switch-border-color` | Edge and icon when off      |
+
+They do not change a disabled switch. Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+## Differences from HDS
+
+Compared with ToggleButton in the Storybook of `hds-react` 6.0.10. The size, the shape and the use of colour are the same, except for these intended differences:
+
+| HDS                                  | Hieno                                    | Reason                                                   |
+| ------------------------------------ | ---------------------------------------- | -------------------------------------------------------- |
+| Called a toggle button               | Called a switch                          | In Hieno, a toggle is a button that stays pressed        |
+| A `<button>` with `aria-pressed`     | A native checkbox with the role `switch` | Native forms work, and screen readers say "on" and "off" |
+| `Enter` and `Space` change it        | `Space` changes it                       | `Enter` sends the form, as in every native input         |
+| `variant="inline"`                   | `inline`                                 | There are only two layouts                               |
+| Filled icons                         | Lucide icons, which have an outline      | Hieno uses Lucide everywhere                             |
+| No change under the pointer when off | A grey background                        | People see that it reacts                                |
+| Movement takes 0.2 seconds           | None                                     | Nothing to turn off for reduced motion                   |
