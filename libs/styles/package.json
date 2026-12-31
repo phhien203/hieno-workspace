@@ -62,6 +62,7 @@
     "./notification.css": "./dist/notification.css",
     "./number-input.css": "./dist/number-input.css",
     "./option-list.css": "./dist/option-list.css",
+    "./overlay.css": "./dist/overlay.css",
     "./pagination.css": "./dist/pagination.css",
     "./password-input.css": "./dist/password-input.css",
     "./phone-input.css": "./dist/phone-input.css",

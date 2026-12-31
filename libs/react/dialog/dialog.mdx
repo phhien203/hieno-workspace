@@ -1,0 +1,113 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks'
+import * as Stories from './dialog.stories'
+
+<Meta of={Stories} />
+
+# Dialog
+
+A dialog asks for an answer on top of the page. People cannot use the page until they close it.
+
+```tsx
+import {
+  HnDialog,
+  HnDialogActions,
+  HnDialogBody,
+  HnDialogClose,
+  HnDialogContent,
+  HnDialogDescription,
+  HnDialogHeader,
+  HnDialogHeading,
+  HnDialogTrigger,
+} from '@hieno/react/dialog'
+```
+
+<Canvas of={Stories.Default} />
+
+## API
+
+| Part                                | Purpose                                                              |
+| ----------------------------------- | -------------------------------------------------------------------- |
+| `HnDialog`                          | Holds the other parts, and knows whether the dialog is open          |
+| `HnDialogTrigger`                   | The button that opens it. Leave it out when something else does      |
+| `HnDialogContent`                   | The panel                                                            |
+| `HnDialogHeader`, `HnDialogHeading` | The heading, which is also the name, and the button in the corner    |
+| `HnDialogBody`                      | The content. It scrolls when it does not fit                         |
+| `HnDialogDescription`               | A short text in the body, which screen readers say after the heading |
+| `HnDialogActions`, `HnDialogClose`  | The buttons at the end, and a button that closes the dialog          |
+
+| Part              | Prop           | Type                     | Default   | Purpose                                                                |
+| ----------------- | -------------- | ------------------------ | --------- | ---------------------------------------------------------------------- |
+| `HnDialog`        | `open`         | `boolean`                | None      | Whether the dialog is open, when the app decides                       |
+| `HnDialog`        | `defaultOpen`  | `boolean`                | `false`   | Whether it is open at first, when the app does not decide              |
+| `HnDialog`        | `onOpenChange` | `(open) => void`         | None      | Runs when people open or close it                                      |
+| `HnDialog`        | `dismissible`  | `boolean`                | `true`    | Whether people can close it with the button in the corner and `Escape` |
+| `HnDialog`        | `texts`        | `Partial<HnDialogTexts>` | None      | Built-in texts to replace in this dialog                               |
+| `HnDialogContent` | `variant`      | `primary`, `danger`      | `primary` | Whether it is about something dangerous                                |
+| `HnDialogContent` | `initialFocus` | `RefObject<HTMLElement>` | None      | The element that gets focus instead of the heading                     |
+
+Use it only when people really have to stop. For something small that does not have to stop them, use a [Popover](?path=/docs/components-popover--docs). For a message without a question, use a [Notification](?path=/docs/components-notification--docs).
+
+`HnDialogTrigger` and `HnDialogClose` have no appearance. Give them one with `render={<HnButton />}`. To open or close the dialog yourself, set `open` and `onOpenChange` together, because people can close it too.
+
+## Variants
+
+<Canvas of={Stories.Open} />
+<Canvas of={Stories.Danger} />
+
+## Without a button to close it
+
+With `dismissible={false}`, people have to choose one of your actions. Always give them one that changes nothing.
+
+<Canvas of={Stories.NotDismissible} />
+
+## Forms
+
+Put the form in the content, and the button in `HnDialogActions` with the `form` attribute. Close the dialog when the form is saved.
+
+<Canvas of={Stories.Form} />
+
+## States
+
+<Canvas of={Stories.Hover} />
+<Canvas of={Stories.Focus} />
+
+## Long texts and right to left
+
+<Canvas of={Stories.LongTexts} />
+<Canvas of={Stories.RightToLeft} />
+
+## Replace the built-in text
+
+The button in the corner has the name "Close". Replace it for one dialog with `texts={{ close: '…' }}`, or for a part of the page or the whole app with `HnDialogTextsProvider`. That also replaces it in [Sheet](?path=/docs/components-sheet--docs), [Drawer](?path=/docs/components-drawer--docs) and [Popover](?path=/docs/components-popover--docs).
+
+## Accessibility
+
+- **Keyboard:** `Escape` closes the dialog. `Tab` moves through it and does not leave it.
+- **Focus:** it moves to the heading when the dialog opens, so that people hear what it is about. Use `initialFocus` only when people open the dialog to type at once, such as in a [Command](?path=/docs/components-command--docs). After closing, it goes back to where it was. When that element has gone, move focus yourself.
+- **Description:** put a short text in `HnDialogDescription`, and screen readers say it after the heading. Leave it out for long content.
+- **Outside:** a press outside does not close it, so that nobody loses what they wrote.
+- **Actions:** the buttons say what happens, such as "Delete", not "Yes".
+- **Small screens:** the content scrolls, also with the arrow keys, and the heading and the buttons stay visible.
+- **Target size:** the button in the corner is 44 by 44 pixels.
+- **Motion:** there are no transitions or animations.
+- **Forced colours:** the dialog has an edge.
+
+The automatic checks do not replace a test with a screen reader.
+
+## Overrides
+
+A dialog has no custom properties of its own. It is at the end of the page, not inside your component. To change it, set tokens on `:root`, or use its classes, such as `hn-dialog` and `hn-dialog-backdrop`, in global CSS. Check the contrast of your own colours. [Overriding styles](?path=/docs/foundations-overriding-styles--docs) explains tokens, ordinary classes and CSS resets.
+
+## Differences from HDS
+
+Compared with Dialog in `hds-react` 6.0.10. The sizes, the spacing and the use of colour are the same, except for these intended differences:
+
+| HDS                                                          | Hieno                                                  | Reason                                |
+| ------------------------------------------------------------ | ------------------------------------------------------ | ------------------------------------- |
+| `Dialog.Header`, `Dialog.Content` and `Dialog.ActionButtons` | `HnDialogHeader`, `HnDialogBody` and `HnDialogActions` | The names of the classes in the CSS   |
+| `isOpen` and `close`                                         | `open`, `onOpenChange` and `dismissible`               | The app and the dialog always agree   |
+| Focus goes back only with `focusAfterCloseRef`               | Focus always goes back                                 | Nobody has to remember it             |
+| The content scrolls only with `scrollable`                   | The content always scrolls when it has to              | No text is out of reach               |
+| `iconStart`, `boxShadow` and `targetElement`                 | None                                                   | They have one right value             |
+| Blue and other colours of Helsinki                           | The Brand colour and its light shade                   | Hieno has its own replaceable Brand   |
+| 558 pixels wide, with a line of 10 pixels                    | 544 pixels, with a line of 8 pixels                    | Hieno uses the steps of its own scale |

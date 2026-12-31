@@ -1,0 +1,54 @@
+/*
+ * Contract:
+ *   .hn-overlay-backdrop   covers the page
+ *   .hn-overlay-viewport   covers the page, with its panel in the centre
+ *     [data-side]          start, end: the panel is at that side and as high as the page.
+ *                          bottom: the panel is at the bottom
+ *   .hn-overlay-popup      inside it, holds the panel, and has role="dialog"
+ *   .hn-overlay-anchored   a panel next to its control
+ *
+ * Places what is on top of the page, for packages without the Angular CDK, which does this in
+ * @hieno/angular. It has no appearance.
+ */
+@layer hieno {
+  .hn-overlay-backdrop,
+  .hn-overlay-viewport {
+    inset: 0;
+    position: fixed;
+    z-index: 1000;
+  }
+
+  .hn-overlay-viewport {
+    align-items: center;
+    display: flex;
+    justify-content: center;
+    /* A press next to the panel is a press on the backdrop. */
+    pointer-events: none;
+  }
+
+  .hn-overlay-viewport[data-side='start'] {
+    align-items: stretch;
+    justify-content: flex-start;
+  }
+
+  .hn-overlay-viewport[data-side='end'] {
+    align-items: stretch;
+    justify-content: flex-end;
+  }
+
+  .hn-overlay-viewport[data-side='bottom'] {
+    align-items: flex-end;
+  }
+
+  .hn-overlay-popup {
+    display: flex;
+    max-inline-size: 100%;
+    outline: none;
+    pointer-events: auto;
+  }
+
+  .hn-overlay-anchored {
+    outline: none;
+    z-index: 1000;
+  }
+}

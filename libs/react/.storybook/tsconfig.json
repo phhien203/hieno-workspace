@@ -1,0 +1,16 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "resolveJsonModule": true,
+    "types": ["node", "vite/client"]
+  },
+  "include": [
+    "./*.ts",
+    "./*.tsx",
+    "./*/*.ts",
+    "./*/*.tsx",
+    "../*/*.ts",
+    "../*/*.tsx"
+  ],
+  "exclude": ["../**/*.spec.ts", "../**/*.spec.tsx"]
+}

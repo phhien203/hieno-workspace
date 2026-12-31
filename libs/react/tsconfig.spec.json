@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["node", "vite/client"]
+  },
+  "include": [
+    "vitest.config.ts",
+    "playwright.config.ts",
+    "test-setup.ts",
+    "*/*.ts",
+    "*/*.tsx"
+  ],
+  "exclude": ["**/*.stories.tsx"]
+}
