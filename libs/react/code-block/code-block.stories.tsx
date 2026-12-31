@@ -144,7 +144,8 @@ export const Wrapping: Story = {
 export const Highlighted: Story = {
   render: () => (
     <HnCodeBlock label="brand.ts" code="const color = '#5b2a86'">
-      <b>const</b> color ={' '}
+      <b>const</b>
+      {' color = '}
       <span style={{ color: 'var(--hn-color-success)' }}>
         &apos;#5b2a86&apos;
       </span>

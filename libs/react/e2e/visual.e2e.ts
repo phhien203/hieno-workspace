@@ -36,6 +36,14 @@ const DIFFERENT: Record<string, string> = {
   'status-licences--licences': 'It has the notices of this package too',
 }
 
+// Base UI places a panel on whole pixels, and the Angular CDK between them. In these stories the
+// edges of the letters then differ, depending on the width of the Arabic font. The numbers are a
+// little above what CI finds. The other stories have the default of the configuration.
+const ROUNDED: Record<string, number> = {
+  'components-date-input--right-to-left': 800,
+  'components-tooltip--right-to-left': 120,
+}
+
 // In Angular, an icon in the header and footer is in an element of its own, which makes the row of
 // text 4 pixels higher, and some texts 2 pixels higher than the others in the row. Here they are in
 // line. The test adds that element, and compares everything else.
@@ -70,6 +78,7 @@ for (const id of stories) {
     if (id in DIFFERENT) return
     await expect(page).toHaveScreenshot(`${counterpart(id)}.png`, {
       fullPage: true,
+      ...(id in ROUNDED && { maxDiffPixels: ROUNDED[id] }),
     })
   })
 }
