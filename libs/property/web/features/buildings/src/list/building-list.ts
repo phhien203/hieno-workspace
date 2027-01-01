@@ -33,7 +33,7 @@ import { lucideBuilding2, lucidePlus } from '@ng-icons/lucide'
 import type { BuildingPage } from '@property/api-contract'
 import { KIND_NAMES } from '@property/checklist-rules'
 import { CurrentTenant } from '@property/tenancy'
-import { type BuildingQuery, BuildingsApi } from './buildings-api'
+import { type BuildingQuery, BuildingsApi } from '../buildings-api'
 import { toOrder, toPage, toSearch, toSort } from './query-params'
 
 const SEARCH_DELAY = 300

@@ -26,7 +26,7 @@ import { HnTable } from '@hieno/angular/table'
 import { HnHeading } from '@hieno/angular/typography'
 import { LIMITS } from '@property/checklist-rules'
 import { CurrentTenant } from '@property/tenancy'
-import { ChecklistsApi } from './checklists-api'
+import { ChecklistsApi } from '../checklists-api'
 
 const EMPTY = { name: '', copyOf: '' }
 

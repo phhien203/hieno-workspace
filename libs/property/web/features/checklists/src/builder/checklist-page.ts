@@ -7,7 +7,7 @@ import { HnNotification } from '@hieno/angular/notification'
 import { HnHeading } from '@hieno/angular/typography'
 import { CurrentTenant } from '@property/tenancy'
 import { ChecklistBuilder } from './checklist-builder'
-import { ChecklistsApi } from './checklists-api'
+import { ChecklistsApi } from '../checklists-api'
 
 /** Loads one checklist, and lets people change it. */
 @Component({

@@ -15,8 +15,8 @@ import {
   visibleSections,
 } from '@property/checklist-rules'
 import { CurrentTenant, TenantBrand } from '@property/tenancy'
-import { InspectionSummaryView } from './inspection-summary'
-import { InspectionsApi } from './inspections-api'
+import { InspectionSummaryView } from '../editor/inspection-summary'
+import { InspectionsApi } from '../inspections-api'
 
 const ORDER: Record<Severity, number> = { urgent: 0, serious: 1, minor: 2 }
 

@@ -9,8 +9,8 @@ import {
 } from '@angular/core'
 import type { Brand } from '@property/api-contract'
 import { receivePreviewBrand } from './brand-preview'
-import { CurrentTenant } from './current-tenant'
-import { SessionStore } from './session-store'
+import { CurrentTenant } from '../tenant/current-tenant'
+import { SessionStore } from '../session/session-store'
 
 type Step = 'color' | 'colorDark' | 'colorMediumLight' | 'colorLight'
 

@@ -3,7 +3,7 @@ import { HnHeading } from '@hieno/angular/typography'
 import type { BuildingInput } from '@property/api-contract'
 import { BuildingEditor } from './building-editor'
 import { BuildingForm, EMPTY_BUILDING } from './building-form'
-import { BuildingsApi } from './buildings-api'
+import { BuildingsApi } from '../buildings-api'
 
 @Component({
   selector: 'property-new-building',

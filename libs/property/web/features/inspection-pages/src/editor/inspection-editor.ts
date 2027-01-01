@@ -25,7 +25,7 @@ import {
   toDrafts,
 } from '@property/checklist-form'
 import { Autosave } from './autosave'
-import { InspectionsApi } from './inspections-api'
+import { InspectionsApi } from '../inspections-api'
 
 /** The checklist of a draft. It saves each answer while people work. */
 @Component({

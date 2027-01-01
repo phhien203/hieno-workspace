@@ -6,7 +6,7 @@ import {
   type RouterStateSnapshot,
 } from '@angular/router'
 import type { Permission } from '@property/api-contract'
-import { SessionStore } from './session-store'
+import { SessionStore } from '../session/session-store'
 import { TENANT_PARAM } from './tenant-param'
 
 // The address stays, so people can see it and send it to somebody who can help.

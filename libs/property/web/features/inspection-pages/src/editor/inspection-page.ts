@@ -10,7 +10,7 @@ import type { Inspection } from '@property/api-contract'
 import { CurrentTenant } from '@property/tenancy'
 import { InspectionEditor } from './inspection-editor'
 import { InspectionSummaryView } from './inspection-summary'
-import { InspectionsApi } from './inspections-api'
+import { InspectionsApi } from '../inspections-api'
 
 /** One inspection: the checklist while this person can change it, and a summary otherwise. */
 @Component({

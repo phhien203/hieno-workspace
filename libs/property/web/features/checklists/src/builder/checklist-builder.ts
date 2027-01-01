@@ -44,7 +44,7 @@ import {
   isSame,
 } from '@property/checklist-rules'
 import { ChecklistTrial } from './checklist-trial'
-import { ChecklistsApi } from './checklists-api'
+import { ChecklistsApi } from '../checklists-api'
 import {
   duplicateItem,
   insertItem,

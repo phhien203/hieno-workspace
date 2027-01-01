@@ -23,7 +23,7 @@ import type { ChecklistChoice } from '@property/api-contract'
 import { SeverityLabel } from '@property/checklist-form'
 import { KIND_NAMES, joinAnswer } from '@property/checklist-rules'
 import { CurrentTenant } from '@property/tenancy'
-import { BuildingsApi } from './buildings-api'
+import { BuildingsApi } from '../buildings-api'
 
 /** One building, with its faults and inspections. */
 @Component({

@@ -1,7 +1,7 @@
 import { Service, inject } from '@angular/core'
 import { Title } from '@angular/platform-browser'
 import { type RouterStateSnapshot, TitleStrategy } from '@angular/router'
-import { SessionStore } from './session-store'
+import { SessionStore } from '../session/session-store'
 import { TENANT_PARAM } from './tenant-param'
 
 const PRODUCT = 'Property Inspections'

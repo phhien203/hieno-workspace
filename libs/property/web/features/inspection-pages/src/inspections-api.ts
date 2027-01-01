@@ -9,7 +9,7 @@ import type {
 import { valuesOf } from '@property/checklist-form'
 import { CurrentTenant } from '@property/tenancy'
 import { firstValueFrom, map } from 'rxjs'
-import type { Save } from './autosave'
+import type { Save } from './editor/autosave'
 
 export interface InspectionQuery {
   readonly status: InspectionStatus | ''

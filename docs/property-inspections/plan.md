@@ -85,6 +85,8 @@ The folders say where code can run, and each has a tag:
 - `features`: what the app routes to. Features do not import each other.
 - `common`: what several features or the app use, such as the session and the questions of a checklist.
 
+Inside a feature there is one folder for each screen or task, such as `list` and `form`. Only `index.ts`, the routes and the API calls stay at the top of `src`. Small libraries have no folders.
+
 ESLint enforces the direction: app → feature → data-access → contract. Features can also use `type:ui`, and features and the mock backend `type:util`. `type:util` knows only the contract. Features do not know each other. Only the app knows the mock backend. The design system knows none of these.
 
 The libraries have no build of their own. The app compiles their source.

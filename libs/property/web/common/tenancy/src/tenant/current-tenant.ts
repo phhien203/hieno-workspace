@@ -1,7 +1,7 @@
 import { Service, inject } from '@angular/core'
 import { ActivatedRoute } from '@angular/router'
 import type { Permission } from '@property/api-contract'
-import { SessionStore } from './session-store'
+import { SessionStore } from '../session/session-store'
 import { TENANT_PARAM } from './tenant-param'
 
 /**

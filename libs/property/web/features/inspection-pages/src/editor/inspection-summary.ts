@@ -12,7 +12,7 @@ import {
   isFault,
   visibleSections,
 } from '@property/checklist-rules'
-import { InspectionsApi } from './inspections-api'
+import { InspectionsApi } from '../inspections-api'
 
 /** An inspection that this person can only read. */
 @Component({

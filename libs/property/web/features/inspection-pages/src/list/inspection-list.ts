@@ -16,7 +16,7 @@ import { HnTable } from '@hieno/angular/table'
 import { HnHeading } from '@hieno/angular/typography'
 import type { InspectionPage } from '@property/api-contract'
 import { CurrentTenant } from '@property/tenancy'
-import { type InspectionQuery, InspectionsApi } from './inspections-api'
+import { type InspectionQuery, InspectionsApi } from '../inspections-api'
 
 const toStatus = (value: string | undefined): InspectionQuery['status'] =>
   value === 'draft' || value === 'submitted' ? value : ''
