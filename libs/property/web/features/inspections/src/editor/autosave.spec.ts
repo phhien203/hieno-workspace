@@ -14,12 +14,18 @@ class Backend {
   lastSaveId = ''
   readonly notes: Record<string, string> = {}
   readonly received: Save[] = []
-  trouble: 'request' | 'answer' | number | undefined
+  trouble: 'request' | 'answer' | 'other-tenant' | number | undefined
 
   readonly send = async (save: Save, version: number) => {
     await new Promise((resolve) => setTimeout(resolve, 100))
     this.received.push(save)
     if (this.trouble === 'request') throw new HttpErrorResponse({ status: 0 })
+    if (this.trouble === 'other-tenant') {
+      throw new HttpErrorResponse({
+        status: 409,
+        error: { code: 'other-tenant' },
+      })
+    }
     if (typeof this.trouble === 'number') {
       throw new HttpErrorResponse({ status: this.trouble })
     }
@@ -125,6 +131,17 @@ describe('Autosave', () => {
     expect(autosave.state()).toBe(state)
     expect(backend.received).toHaveLength(1)
     expect(await autosave.flush()).toBe(false)
+  })
+
+  it('keeps trying while another company is active', async () => {
+    const { autosave, backend, write } = setup()
+    backend.trouble = 'other-tenant'
+    write(0, 'A hole')
+    await vi.advanceTimersByTimeAsync(800)
+    expect(autosave.state()).toBe('failed')
+    backend.trouble = undefined
+    await vi.advanceTimersByTimeAsync(3000)
+    expect(autosave.state()).toBe('saved')
   })
 
   it('flushes without waiting, also during a save', async () => {

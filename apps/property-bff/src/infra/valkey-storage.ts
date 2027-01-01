@@ -6,10 +6,16 @@ export interface Storage {
   add(key: string, value: string, seconds: number): Promise<void>
   /** Gives false, and stores nothing, when the key has gone away. */
   replace(key: string, value: string, seconds: number): Promise<boolean>
-  remove(key: string): Promise<void>
+  /** Makes a text stay for this long from now. It does nothing when the key has gone away. */
+  extend(key: string, seconds: number): Promise<void>
+  /** Removes all of them, or none when it fails. */
+  remove(...keys: string[]): Promise<void>
 }
 
-type Valkey = Pick<ReturnType<typeof createClient>, 'get' | 'set' | 'del'>
+type Valkey = Pick<
+  ReturnType<typeof createClient>,
+  'get' | 'set' | 'expire' | 'del'
+>
 
 export function valkeyStorage(valkey: Valkey): Storage {
   const expiration = (value: number) => ({ type: 'EX', value }) as const
@@ -25,8 +31,11 @@ export function valkeyStorage(valkey: Valkey): Storage {
       })
       return answer !== null
     },
-    async remove(key) {
-      await valkey.del(key)
+    async extend(key, seconds) {
+      await valkey.expire(key, seconds)
+    },
+    async remove(...keys) {
+      await valkey.del(keys)
     },
   }
 }

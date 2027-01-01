@@ -1,5 +1,13 @@
 import { expect, test } from '@playwright/test'
-import { alert, expectAccessible, row, setBackend, signIn } from './property'
+import {
+  alert,
+  chooseCompany,
+  expectAccessible,
+  row,
+  setBackend,
+  signIn,
+  switchCompany,
+} from './property'
 
 test('the sidebar stays small after a reload', async ({ page }) => {
   await signIn(page, 'Aino Virtanen')
@@ -62,9 +70,13 @@ test('every page passes the automatic accessibility checks', async ({
   await expectAccessible(page)
 
   await page.goto('/t/harbour/buildings')
+  await expect(page).toHaveURL(/select-company/)
+  await expectAccessible(page)
+  await chooseCompany(page, 'Harbour Property Services')
   await expect(row(page, 'Anchor Flats')).toBeVisible()
   await expectAccessible(page)
 
+  await switchCompany(page, 'Northside Care')
   await page.goto('/t/northside/buildings?search=castle')
   await expect(page.getByText('No buildings found')).toBeVisible()
   await expectAccessible(page)

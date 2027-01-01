@@ -16,21 +16,22 @@ A multi-tenant SaaS platform that shows the owner's experience, built with the H
 
 ## Words
 
-| Word       | Meaning                                                                                                                                    |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Company    | A maintenance company, which is the tenant. The code says `tenant`, and the screen "company"                                               |
-| Membership | One person in one company, with a role and permissions                                                                                     |
-| Role       | A name to show, such as Admin. Code never checks it                                                                                        |
-| Permission | What code checks, such as `building.create`                                                                                                |
-| Building   | What a company looks after                                                                                                                 |
-| Checklist  | The questions for an inspection, in sections. It has a draft, and versions once it is published                                            |
-| Version    | A published checklist with a number. An inspection keeps the one that it started with                                                      |
-| Question   | One thing to look at, with a type of answer. The code says `item`                                                                          |
-| Follow-up  | A question that is asked only after some answers to an earlier one                                                                         |
-| Inspection | One visit to a building with a checklist. A draft until somebody submits it                                                                |
-| Fault      | An answer that shows something wrong in a submitted inspection: a failed check, an answer marked as a fault, or a number outside its range |
-| Severity   | How soon somebody has to repair a fault: minor, serious or urgent. Each question has one                                                   |
-| Brand      | The logo and colours of a company, on top of the design system                                                                             |
+| Word           | Meaning                                                                                                                                    |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Company        | A maintenance company, which is the tenant. The code says `tenant`, and the screen "company"                                               |
+| Active company | The one that a session works in, in all tabs. The code says `activeTenant` or `activeMembership`                                           |
+| Membership     | One person in one company, with a role and permissions                                                                                     |
+| Role           | A name to show, such as Admin. Code never checks it                                                                                        |
+| Permission     | What code checks, such as `building.create`                                                                                                |
+| Building       | What a company looks after                                                                                                                 |
+| Checklist      | The questions for an inspection, in sections. It has a draft, and versions once it is published                                            |
+| Version        | A published checklist with a number. An inspection keeps the one that it started with                                                      |
+| Question       | One thing to look at, with a type of answer. The code says `item`                                                                          |
+| Follow-up      | A question that is asked only after some answers to an earlier one                                                                         |
+| Inspection     | One visit to a building with a checklist. A draft until somebody submits it                                                                |
+| Fault          | An answer that shows something wrong in a submitted inspection: a failed check, an answer marked as a fault, or a number outside its range |
+| Severity       | How soon somebody has to repair a fault: minor, serious or urgent. Each question has one                                                   |
+| Brand          | The logo and colours of a company, on top of the design system                                                                             |
 
 ## Decisions
 
@@ -47,7 +48,7 @@ A multi-tenant SaaS platform that shows the owner's experience, built with the H
 - MSW proves nothing about isolation. Only the real backend can. `isolation.database.ts` tries to cross companies on every endpoint that it has.
 - The contract is OpenAPI, in `libs/property/shared/api-contract`. The types come from it, and `typecheck` fails when they differ.
 - The app calls `/api/...` on its own origin and reads `GET /api/session`. It never sees a token, so the same app works with the BFF. See [ADR 0020](../adr/0020-tokens-stay-in-the-bff.md).
-- The company is in the URL: `/t/:tenant/...`. Links and several tabs work.
+- The company is in the URL: `/t/:tenant/...`. People work in one company at a time, in all tabs. See [ADR 0021](../adr/0021-one-active-company-for-each-session.md).
 
 ### Layout
 
@@ -55,22 +56,22 @@ A sidebar as high as the window, with the company and its switcher at the top, t
 
 ### Projects
 
-| Project                                   | Tag                | Contents                                                                     |
-| ----------------------------------------- | ------------------ | ---------------------------------------------------------------------------- |
-| `apps/property-web`                       | `type:app`         | Routes, sign-in and error pages, browser tests                               |
-| `libs/property/web/features/shell`        | `type:feature`     | The layout                                                                   |
-| `libs/property/web/features/buildings`    | `type:feature`     | The pages about buildings                                                    |
-| `libs/property/web/features/inspections`  | `type:feature`     | The list of inspections, the checklist and the summary                       |
-| `libs/property/web/common/tenancy`        | `type:data-access` | Session, current company, guards, brand, page title                          |
-| `libs/property/web/features/branding`     | `type:feature`     | The branding settings                                                        |
-| `libs/property/shared/brand-colors`       | `type:util`        | The steps of a brand colour, and whether people can read it                  |
-| `libs/property/web/features/checklists`   | `type:feature`     | The checklist builder                                                        |
-| `libs/property/web/common/checklist-form` | `type:ui`          | The questions as inspectors see them, for inspections and for trying a draft |
-| `libs/property/shared/checklist-rules`    | `type:util`        | What to ask, what is a fault, and what is wrong with a checklist             |
-| `libs/property/shared/demo-data`          | `type:util`        | The checklists and answers of the demo, for the mock and the database        |
-| `libs/property/server/http-server`        | `type:server`      | Settings, logs, errors and a clean stop for the BFF and the API              |
-| `libs/property/shared/mock-api`           | `type:mock`        | The mock backend, with its data                                              |
-| `libs/property/shared/api-contract`       | `type:contract`    | OpenAPI and its types                                                        |
+| Project                                   | Tag                | Contents                                                                      |
+| ----------------------------------------- | ------------------ | ----------------------------------------------------------------------------- |
+| `apps/property-web`                       | `type:app`         | Routes, the pages to sign in and choose a company, error pages, browser tests |
+| `libs/property/web/features/shell`        | `type:feature`     | The layout                                                                    |
+| `libs/property/web/features/buildings`    | `type:feature`     | The pages about buildings                                                     |
+| `libs/property/web/features/inspections`  | `type:feature`     | The list of inspections, the checklist and the summary                        |
+| `libs/property/web/common/tenancy`        | `type:data-access` | Session, current company, guards, brand, page title                           |
+| `libs/property/web/features/branding`     | `type:feature`     | The branding settings                                                         |
+| `libs/property/shared/brand-colors`       | `type:util`        | The steps of a brand colour, and whether people can read it                   |
+| `libs/property/web/features/checklists`   | `type:feature`     | The checklist builder                                                         |
+| `libs/property/web/common/checklist-form` | `type:ui`          | The questions as inspectors see them, for inspections and for trying a draft  |
+| `libs/property/shared/checklist-rules`    | `type:util`        | What to ask, what is a fault, and what is wrong with a checklist              |
+| `libs/property/shared/demo-data`          | `type:util`        | The checklists and answers of the demo, for the mock and the database         |
+| `libs/property/server/http-server`        | `type:server`      | Settings, logs, errors and a clean stop for the BFF and the API               |
+| `libs/property/shared/mock-api`           | `type:mock`        | The mock backend, with its data                                               |
+| `libs/property/shared/api-contract`       | `type:contract`    | OpenAPI and its types                                                         |
 
 The folders say where code can run, and each has a tag:
 
@@ -113,7 +114,7 @@ The app uses the Angular CLI from its own folder, like `apps/ssr`, because pnpm 
 - An inspection keeps its own copy of the questions, so a later checklist does not change old answers.
 - A fault needs a note. It becomes a fault when the inspection is submitted, and nobody can change the inspection after that.
 - Answers save by themselves, one request at a time. Each save sends the version that it read, and the backend refuses an old one with `409`. A second try has the same `saveId`, so a save that arrived without its answer coming back is not a conflict.
-- After a lost connection the app tries again by itself. Leaving the page saves first, and asks when that fails. Sign-out is a page for this reason: the page before it can save while the session still exists.
+- After a lost connection the app tries again by itself. Leaving the page saves first, and asks when that fails, except after a switch of company in another tab ([ADR 0021](../adr/0021-one-active-company-for-each-session.md)). Sign-out is a page for this reason: the page before it can save while the session still exists.
 - Building edits use the same versions.
 - The real backend keeps the name of the inspector with the inspection, because only Keycloak knows the names of people. A new name shows from the next inspection on.
 - The date of the last inspection is the day in Finland, wherever the server is.
@@ -207,7 +208,8 @@ Not planned: microservices, a database for each company, a mobile app and AI fea
 - A photo that is uploaded, but never saved in an answer, stays in the storage. The real backend removes it when the inspection is submitted, or after a week, when somebody in the company adds another photo.
 - Faults have no status. Closing them comes with repair jobs.
 - The building form and the branding page do not warn about unsaved changes, also when people switch company.
-- The demo data is in the session storage, so each tab has its own.
+- A switch in one tab moves the others at once, and what is not saved there is lost.
+- The demo data is in the session storage, so each tab has its own. Tabs of the demo therefore do not follow each other to another company. With the real backend they do.
 - The screen texts are only in English.
 
 ## Deployment

@@ -7,6 +7,8 @@ import type { StoredInspection } from './stored-inspection'
 
 interface State {
   userId: string | null
+  /** The slug of the company that the person works in. */
+  tenant: string | null
   /** By the slug of the company, like the inspections. */
   buildings: Record<string, Building[]>
   inspections: Record<string, StoredInspection[]>
@@ -16,7 +18,7 @@ interface State {
 }
 
 // Change the number when the shape of the state changes.
-const KEY = 'property-mock-state-4'
+const KEY = 'property-mock-state-5'
 const PHOTO_PREFIX = 'property-mock-photo/'
 
 function seed(): State {
@@ -24,6 +26,7 @@ function seed(): State {
   const checklists = seedChecklists()
   return {
     userId: null,
+    tenant: null,
     buildings,
     inspections: seedInspections(buildings, checklists),
     checklists,
@@ -49,6 +52,16 @@ export class MockStore {
 
   set userId(userId: string | null) {
     this.state.userId = userId
+    this.state.tenant = null
+    this.save()
+  }
+
+  get tenant(): string | null {
+    return this.state.tenant
+  }
+
+  set tenant(slug: string | null) {
+    this.state.tenant = slug
     this.save()
   }
 

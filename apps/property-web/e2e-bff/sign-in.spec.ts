@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { fillIn, signIn } from './property'
+import { chooseCompany, fillIn, signIn } from './property'
 
 const SESSION = '__Host-property-session'
 
@@ -80,7 +80,29 @@ test('people cannot open a company of others', async ({ page }) => {
   const status = await page.evaluate(
     async () => (await fetch('/api/tenants/harbour/buildings')).status,
   )
-  expect(status).toBe(403)
+  // Every company but the active one gets the same answer.
+  expect(status).toBe(409)
+})
+
+test('all tabs are in the same company', async ({ page, context }) => {
+  await signIn(page, 'aino', '/t/northside/buildings')
+  const other = await context.newPage()
+  await other.goto('/t/northside/buildings')
+  await expect(
+    other.getByRole('link', { name: 'Birch House', exact: true }),
+  ).toBeVisible()
+
+  await page.getByRole('button', { name: /^Company:/ }).click()
+  await page
+    .getByRole('menuitem', { name: 'Harbour Property Services' })
+    .click()
+  for (const tab of [page, other]) {
+    await expect(tab).toHaveURL('/t/harbour/buildings')
+  }
+  const status = await other.evaluate(
+    async () => (await fetch('/api/tenants/northside/buildings')).status,
+  )
+  expect(status).toBe(409)
 })
 
 test('somebody without a company can sign in as somebody else', async ({
@@ -125,6 +147,7 @@ test('people who lose their session sign in and go on', async ({
   await expect(page).toHaveURL(/sign-in\?returnTo=/)
   // They are still signed in to Keycloak.
   await page.getByRole('link', { name: 'Sign in' }).click()
+  await chooseCompany(page, 'Northside Care')
   await expect(
     page.getByRole('heading', { level: 1, name: 'Birch House' }),
   ).toBeVisible()

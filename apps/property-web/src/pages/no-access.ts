@@ -2,11 +2,11 @@ import { Component, inject } from '@angular/core'
 import { RouterLink } from '@angular/router'
 import { HnButton } from '@hieno/angular/button'
 import { HnHeading, HnText } from '@hieno/angular/typography'
-import { SessionStore } from '@property/tenancy'
+import { SessionStore, TenantLink } from '@property/tenancy'
 
 @Component({
   selector: 'app-no-access',
-  imports: [HnButton, HnHeading, HnText, RouterLink],
+  imports: [HnButton, HnHeading, HnText, RouterLink, TenantLink],
   template: `
     <main tabindex="-1">
       <h1 hnHeading size="l">You do not have access to this page</h1>
@@ -19,7 +19,7 @@ import { SessionStore } from '@property/tenancy'
           <a
             hnButton
             variant="secondary"
-            [routerLink]="['/t', each.tenant.slug]"
+            [propertyTenantLink]="['/t', each.tenant.slug]"
             >{{ each.tenant.name }}</a
           >
         } @empty {

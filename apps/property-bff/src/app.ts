@@ -7,12 +7,12 @@ import {
 import express, { type Express } from 'express'
 import { onlyFromTheApp } from './common/only-from-the-app.ts'
 import { Access } from './common/session/access.ts'
-import { sessionCookie } from './common/session/cookies.ts'
 import { Sessions } from './common/session/sessions.ts'
 import type { Keycloak } from './infra/keycloak.ts'
 import type { Storage } from './infra/valkey-storage.ts'
 import { apiProxy } from './modules/api-proxy/api-proxy.ts'
 import { appFiles, safePages } from './modules/app-files/app-files.ts'
+import { tenantRoutes } from './modules/tenant/tenant.routes.ts'
 import { authRoutes } from './modules/auth/auth.routes.ts'
 import { signOut } from './modules/auth/sign-out.ts'
 import { healthRoutes } from './modules/health/health.routes.ts'
@@ -32,10 +32,7 @@ export function createApp(parts: AppParts): Express {
   const { publicUrl, apiUrl, storage, key, keycloak, logger } = parts
   const sessions = new Sessions(storage, key)
   const access = new Access(sessions, keycloak)
-  const toApi = apiProxy(apiUrl, async (request) => {
-    const id = sessionCookie.read(request)
-    return id ? access.tokenOf(id) : undefined
-  })
+  const toApi = apiProxy(apiUrl, sessions, access)
 
   const app = express()
   app.disable('x-powered-by')
@@ -48,6 +45,7 @@ export function createApp(parts: AppParts): Express {
   app.use('/api', onlyFromTheApp)
   app.delete('/api/session', signOut(sessions, keycloak))
   app.get('/api/session', toApi)
+  app.use('/api', tenantRoutes(apiUrl, sessions, access))
   app.all('/api/tenants/*path', toApi)
 
   app.use(['/api', '/auth'], noSuchRoute)

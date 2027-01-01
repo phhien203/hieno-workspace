@@ -1,5 +1,11 @@
 import { type Page, expect, test } from '@playwright/test'
-import { row, setBackend, signIn, switchCompany } from './property'
+import {
+  chooseCompany,
+  row,
+  setBackend,
+  signIn,
+  switchCompany,
+} from './property'
 
 const NORTHSIDE = 'Northside Care'
 const HARBOUR = 'Harbour Property Services'
@@ -89,6 +95,116 @@ test('a late save does not pull people back to the company before', async ({
   await setBackend(page, {})
   await switchCompany(page, NORTHSIDE)
   await expect(row(page, 'Birch House East')).toBeVisible()
+})
+
+/** Switches company in the backend only, as another tab does with the real one. */
+const switchElsewhere = (page: Page) =>
+  page.evaluate(async () => {
+    const answer = await fetch('/api/session/tenant', {
+      method: 'PUT',
+      body: JSON.stringify({ slug: 'harbour' }),
+    })
+    if (!answer.ok) throw new Error('No switch')
+  })
+
+test('a tab moves by itself when another one switches', async ({
+  page,
+  context,
+}) => {
+  await signIn(page, 'Aino Virtanen', '/t/northside/buildings/n-1/edit')
+  await page.getByLabel('Name').fill('Not saved')
+  await switchElsewhere(page)
+  const other = await context.newPage()
+  await other.goto('/sign-in')
+  await other.evaluate(() =>
+    new BroadcastChannel('property-tenant').postMessage(null),
+  )
+
+  await expect(page).toHaveURL('/t/harbour/buildings')
+  await expect(row(page, 'Anchor Flats')).toBeVisible()
+})
+
+test('a tab that heard nothing moves with its next request', async ({
+  page,
+}) => {
+  await signIn(page, 'Aino Virtanen', '/t/northside/buildings/n-1/edit')
+  await page.getByLabel('Name').fill('Not saved')
+  await switchElsewhere(page)
+  await page.getByRole('button', { name: 'Save building' }).click()
+
+  await expect(page).toHaveURL('/t/harbour/buildings')
+  await switchCompany(page, NORTHSIDE)
+  await expect(row(page, 'Birch House')).toBeVisible()
+  await expect(row(page, 'Not saved')).toBeHidden()
+})
+
+test('a page with unsaved changes moves without asking', async ({ page }) => {
+  await signIn(page, 'Aino Virtanen', '/t/northside/checklists/quick')
+  await page.getByLabel('Name of the checklist').fill('Not saved')
+  await switchElsewhere(page)
+  await page.getByRole('button', { name: 'Save draft' }).click()
+  await expect(page).toHaveURL('/t/harbour/buildings')
+})
+
+test('a tab starts again when somebody else signs in', async ({
+  page,
+  context,
+}) => {
+  await signIn(page, 'Aino Virtanen', '/t/northside/checklists/quick')
+  await page.getByLabel('Name of the checklist').fill('Not saved')
+  await page.evaluate(async () => {
+    await fetch('/api/session', {
+      method: 'POST',
+      body: JSON.stringify({ userId: 'mikko' }),
+    })
+    await fetch('/api/session/tenant', {
+      method: 'PUT',
+      body: JSON.stringify({ slug: 'northside' }),
+    })
+  })
+  const other = await context.newPage()
+  await other.goto('/sign-in')
+  await other.evaluate(() =>
+    new BroadcastChannel('property-tenant').postMessage(null),
+  )
+
+  // An inspector cannot see the page that the admin had open.
+  await expect(
+    page.getByRole('heading', { name: /do not have access/ }),
+  ).toBeVisible()
+  await page.goto('/t/northside/buildings')
+  await expect(page.getByText('Mikko Laine')).toBeVisible()
+})
+
+test('people with one company have nothing to choose', async ({ page }) => {
+  await signIn(page, 'Mikko Laine')
+  await page.goto('/select-company')
+  await expect(page).toHaveURL('/t/northside/buildings')
+})
+
+test('the page before a switch takes no more input', async ({ page }) => {
+  await signIn(page, 'Aino Virtanen', '/t/northside/buildings/n-1/edit')
+  await setBackend(page, { delay: 800 })
+  await page.getByRole('button', { name: /^Company:/ }).click()
+  await page.getByRole('menuitem', { name: HARBOUR }).click()
+  await expect(page.locator('property-shell')).toHaveAttribute('inert')
+  await expect(page).toHaveURL('/t/harbour/buildings')
+  await expect(page.locator('property-shell')).not.toHaveAttribute('inert')
+  await expect(page.getByRole('main')).toBeFocused()
+})
+
+test('a link to another company asks first', async ({ page }) => {
+  await signIn(page, 'Aino Virtanen')
+  await page.goto('/t/harbour/buildings?search=Anchor')
+  await chooseCompany(page, HARBOUR)
+  await expect(page).toHaveURL('/t/harbour/buildings?search=Anchor')
+  await expect(row(page, 'Anchor Flats')).toBeVisible()
+
+  // The choice is not in the history, and the page before it is of another company.
+  await page.goBack()
+  await expect(page).toHaveURL(
+    '/select-company?returnTo=%2Ft%2Fnorthside%2Fbuildings',
+  )
 })
 
 test('people outside a company cannot open it', async ({ page }) => {

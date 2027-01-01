@@ -33,7 +33,16 @@ const ANSWER = {
 
 let handlers: ReturnType<typeof createHandlers>
 
+/** Sends a request like `request`, after choosing the company that it is about. */
 async function send(method: string, path: string, body?: unknown) {
+  const tenant = /^\/tenants\/([^/]+)/.exec(path)?.[1]
+  if (tenant) await choose(tenant)
+  return request(method, path, body)
+}
+
+const choose = (slug: string) => request('PUT', '/session/tenant', { slug })
+
+async function request(method: string, path: string, body?: unknown) {
   const response = await getResponse(
     handlers,
     new Request(`http://localhost/api${path}`, {
@@ -117,11 +126,34 @@ describe('requests about a company', () => {
       const outside = await send(method, `/tenants/harbour${path}`, body)
       const missing = await send(method, `/tenants/nobody${path}`, body)
 
-      expect(outside.status).toBe(403)
+      expect((await choose('harbour')).status).toBe(403)
+      expect(outside.status).toBe(409)
       // The answer does not tell which companies exist.
       expect(await missing.json()).toEqual(await outside.json())
     },
   )
+
+  it('work only in the active company', async () => {
+    const status = async (slug: string) =>
+      (await request('GET', `/tenants/${slug}/buildings`)).status
+    const both = async () => [
+      await status('northside'),
+      await status('harbour'),
+    ]
+    await signIn('aino')
+    expect(await both()).toEqual([409, 409])
+    await choose('northside')
+    expect(await both()).toEqual([200, 409])
+    await choose('harbour')
+    expect(await both()).toEqual([409, 200])
+    expect((await choose('')).status).toBe(422)
+
+    // Signing in again starts without a company.
+    await signIn('aino')
+    expect(await (await request('GET', '/session/tenant')).json()).toEqual({
+      slug: null,
+    })
+  })
 
   it('do not find the building of another company', async () => {
     await signIn('aino')

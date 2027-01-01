@@ -17,7 +17,13 @@ import {
   lucidePalette,
 } from '@ng-icons/lucide'
 import type { Permission } from '@property/api-contract'
-import { CurrentTenant, SessionStore, TenantBrand } from '@property/tenancy'
+import {
+  CurrentTenant,
+  ROLE_NAMES,
+  SessionStore,
+  TenantBrand,
+  TenantSwitch,
+} from '@property/tenancy'
 import { SidebarState } from './sidebar-state'
 import { TenantSwitcher } from './tenant-switcher'
 
@@ -29,7 +35,6 @@ interface Page {
   readonly permission?: Permission
 }
 
-const ROLE_NAMES = { admin: 'Admin', inspector: 'Inspector' }
 const PAGES: readonly Page[] = [
   { path: 'buildings', name: 'Buildings', icon: 'lucideBuilding2' },
   { path: 'inspections', name: 'Inspections', icon: 'lucideClipboardCheck' },
@@ -78,12 +83,16 @@ const PAGES: readonly Page[] = [
   ],
   templateUrl: './shell.html',
   styleUrl: './shell.css',
-  host: { '[class.collapsed]': 'sidebar.isCollapsed()' },
+  host: {
+    '[class.collapsed]': 'sidebar.isCollapsed()',
+    '[inert]': 'tenants.isChoosing()',
+  },
 })
 export class Shell {
   private readonly session = inject(SessionStore)
   protected readonly current = inject(CurrentTenant)
   protected readonly sidebar = inject(SidebarState)
+  protected readonly tenants = inject(TenantSwitch)
 
   // Signing out empties the session a moment before this page goes away.
   protected readonly userName = this.session.user()?.name ?? ''

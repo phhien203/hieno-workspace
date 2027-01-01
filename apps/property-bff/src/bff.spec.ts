@@ -81,7 +81,7 @@ const issuerServer = createServer(async (request, response) => {
   })
 })
 
-// The API answers with what it got.
+// The API answers with what it got, and with the companies of a person.
 const apiServer = createServer(async (request, response) => {
   let body = ''
   for await (const part of request) body += part
@@ -95,16 +95,19 @@ const apiServer = createServer(async (request, response) => {
       method: request.method,
       headers: request.headers,
       body,
+      memberships: ['north', 'south'].map((slug) => ({ tenant: { slug } })),
     }),
   )
 })
 
 const stored = new Map<string, string>()
+const extended: string[] = []
 const storage: Storage = {
   get: async (key) => stored.get(key) ?? null,
   add: async (key, value) => void stored.set(key, value),
   replace: async (key, value) => stored.has(key) && !!stored.set(key, value),
-  remove: async (key) => void stored.delete(key),
+  extend: async (key) => void extended.push(key),
+  remove: async (...keys) => keys.forEach((key) => stored.delete(key)),
 }
 const appFolder = mkdtempSync(path.join(tmpdir(), 'app-'))
 writeFileSync(path.join(appFolder, 'index.html'), 'the app')
@@ -138,6 +141,7 @@ afterAll(() => {
 })
 beforeEach(() => {
   stored.clear()
+  extended.length = 0
   Object.assign(keycloak, {
     accessSeconds: 300,
     refreshes: 0,
@@ -158,6 +162,15 @@ const change = (method: string, path: string, cookie: string, body?: string) =>
     method,
     headers: { 'x-requested-by': 'property-inspections' },
     ...(body && { body }),
+  })
+const choose = (slug: unknown, cookie: string) =>
+  get('/api/session/tenant', cookie, {
+    method: 'PUT',
+    headers: {
+      'x-requested-by': 'property-inspections',
+      'content-type': 'application/json',
+    },
+    body: JSON.stringify({ slug }),
   })
 const cookieOf = (response: Response, name: string) =>
   response.headers
@@ -202,6 +215,7 @@ it('signs people in, and gives the browser only an id', async () => {
 
 it('sends the token to the API, but not the cookie', async () => {
   const { session } = await signIn()
+  await choose('north', session)
   const response = await change(
     'PUT',
     '/api/tenants/north/buildings/1?x=1',
@@ -218,6 +232,84 @@ it('sends the token to the API, but not the cookie', async () => {
     headers: { authorization: 'Bearer access-0' },
   })
   expect(got.headers.cookie).toBeUndefined()
+})
+
+/** Like `get`, but without tidying up the path before it goes out. */
+async function rawStatus(path: string, cookie: string) {
+  const { request } = await import('node:http')
+  return new Promise((done) =>
+    request(base, { path, headers: { cookie } }, (answer) => {
+      answer.resume()
+      done(answer.statusCode)
+    }).end(),
+  )
+}
+
+it('lets a session work in one company at a time', async () => {
+  const { session } = await signIn()
+  const status = async (slug: string) =>
+    (await get(`/api/tenants/${slug}/buildings`, session)).status
+  const both = async () => [await status('north'), await status('south')]
+  const active = async () => (await get('/api/session/tenant', session)).json()
+
+  expect(await active()).toEqual({ slug: null })
+  expect(await both()).toEqual([409, 409])
+
+  expect((await choose('north', session)).status).toBe(204)
+  expect(await active()).toEqual({ slug: 'north' })
+  expect(await both()).toEqual([200, 409])
+  const refused = await change('PUT', '/api/tenants/south/a', session, '{}')
+  expect(await refused.json()).toMatchObject({ code: 'other-tenant' })
+  // A path cannot start in one company and end in another.
+  expect(
+    await rawStatus('/api/tenants/north/../south/buildings', session),
+  ).toBe(409)
+
+  await choose('south', session)
+  expect(await both()).toEqual([409, 200])
+})
+
+it('refuses a company that the person is not in', async () => {
+  const { session } = await signIn()
+  await choose('north', session)
+  expect((await choose('west', session)).status).toBe(403)
+  expect((await choose(7, session)).status).toBe(422)
+  expect((await choose('south', '')).status).toBe(401)
+  const fromElsewhere = await get('/api/session/tenant', session, {
+    method: 'PUT',
+    body: '{"slug":"south"}',
+  })
+  expect(fromElsewhere.status).toBe(403)
+  expect(await (await get('/api/session/tenant', session)).json()).toEqual({
+    slug: 'north',
+  })
+  // The company goes away with the session.
+  await change('DELETE', '/api/session', session)
+  expect(stored.size).toBe(0)
+})
+
+it('keeps a switch that happens during a refresh', async () => {
+  keycloak.accessSeconds = 10
+  const { session } = await signIn()
+  await choose('north', session)
+  const started = Promise.withResolvers<void>()
+  const finished = Promise.withResolvers<void>()
+  keycloak.beforeRefresh = () => {
+    started.resolve()
+    return finished.promise
+  }
+  const other = get('/api/session', session)
+  await started.promise
+  const switched = choose('south', session)
+  finished.resolve()
+  await Promise.all([other, switched])
+  keycloak.accessSeconds = 300
+  keycloak.beforeRefresh = async () => undefined
+  expect(await (await get('/api/session/tenant', session)).json()).toEqual({
+    slug: 'south',
+  })
+  // The choice lives as long as the new tokens.
+  expect(extended.some((key) => key.includes('tenant'))).toBe(true)
 })
 
 it('refuses a sign-in that this browser did not start', async () => {
@@ -323,22 +415,9 @@ it('refuses changes from other sites, and paths outside the API', async () => {
     (await get('/api/session', session, { method: 'DELETE' })).status,
   ).toBe(403)
   expect((await get('/api/demo-users', session)).status).toBe(404)
-  // `fetch` would tidy up this path before it goes out.
-  const { request } = await import('node:http')
-  const status = await new Promise((done) =>
-    request(
-      base,
-      {
-        path: '/api/tenants/%2e%2e/%2e%2e/health',
-        headers: { cookie: session },
-      },
-      (answer) => {
-        answer.resume()
-        done(answer.statusCode)
-      },
-    ).end(),
+  expect(await rawStatus('/api/tenants/%2e%2e/%2e%2e/health', session)).toBe(
+    404,
   )
-  expect(status).toBe(404)
 })
 
 it('serves the app, but never instead of an answer or a file', async () => {

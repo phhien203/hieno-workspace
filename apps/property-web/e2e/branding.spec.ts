@@ -60,7 +60,7 @@ test('an admin tries a brand, and publishes it', async ({ page }) => {
   // It is only the brand of this company, and it stays.
   await switchCompany(page, 'Harbour Property Services')
   expect(await brandColor(page)).not.toBe(PURPLE)
-  await page.goto('/t/northside/buildings')
+  await switchCompany(page, 'Northside Care')
   await expect(page.getByRole('heading', { name: 'Buildings' })).toBeVisible()
   expect(await brandColor(page)).toBe(PURPLE)
 })

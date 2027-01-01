@@ -56,12 +56,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/session/tenant": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The company that this session works in, in every tab of the browser */
+        get: operations["getActiveTenant"];
+        /** Work in another company. Requests about any other company fail from now on. */
+        put: operations["chooseTenant"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/tenants/{tenant}/buildings": {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                /** @description The slug of the company. The answer is 403 when the person is not a member, also when the company does not exist. */
+                /** @description The slug of the company. First, the answer is 409 with the code `other-tenant` when it is not the active company of the session. That is also so for a company that does not exist or that the person is not in, because nobody can choose those. It is 403 when the person does not have the permission, or has left the company since they chose it. */
                 tenant: components["parameters"]["Tenant"];
             };
             cookie?: never;
@@ -80,7 +98,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                /** @description The slug of the company. The answer is 403 when the person is not a member, also when the company does not exist. */
+                /** @description The slug of the company. First, the answer is 409 with the code `other-tenant` when it is not the active company of the session. That is also so for a company that does not exist or that the person is not in, because nobody can choose those. It is 403 when the person does not have the permission, or has left the company since they chose it. */
                 tenant: components["parameters"]["Tenant"];
                 buildingId: string;
             };
@@ -100,7 +118,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                /** @description The slug of the company. The answer is 403 when the person is not a member, also when the company does not exist. */
+                /** @description The slug of the company. First, the answer is 409 with the code `other-tenant` when it is not the active company of the session. That is also so for a company that does not exist or that the person is not in, because nobody can choose those. It is 403 when the person does not have the permission, or has left the company since they chose it. */
                 tenant: components["parameters"]["Tenant"];
                 buildingId: string;
             };
@@ -121,7 +139,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                /** @description The slug of the company. The answer is 403 when the person is not a member, also when the company does not exist. */
+                /** @description The slug of the company. First, the answer is 409 with the code `other-tenant` when it is not the active company of the session. That is also so for a company that does not exist or that the person is not in, because nobody can choose those. It is 403 when the person does not have the permission, or has left the company since they chose it. */
                 tenant: components["parameters"]["Tenant"];
                 buildingId: string;
             };
@@ -142,7 +160,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                /** @description The slug of the company. The answer is 403 when the person is not a member, also when the company does not exist. */
+                /** @description The slug of the company. First, the answer is 409 with the code `other-tenant` when it is not the active company of the session. That is also so for a company that does not exist or that the person is not in, because nobody can choose those. It is 403 when the person does not have the permission, or has left the company since they chose it. */
                 tenant: components["parameters"]["Tenant"];
             };
             cookie?: never;
@@ -162,7 +180,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                /** @description The slug of the company. The answer is 403 when the person is not a member, also when the company does not exist. */
+                /** @description The slug of the company. First, the answer is 409 with the code `other-tenant` when it is not the active company of the session. That is also so for a company that does not exist or that the person is not in, because nobody can choose those. It is 403 when the person does not have the permission, or has left the company since they chose it. */
                 tenant: components["parameters"]["Tenant"];
                 checklistId: components["parameters"]["Checklist"];
             };
@@ -183,7 +201,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                /** @description The slug of the company. The answer is 403 when the person is not a member, also when the company does not exist. */
+                /** @description The slug of the company. First, the answer is 409 with the code `other-tenant` when it is not the active company of the session. That is also so for a company that does not exist or that the person is not in, because nobody can choose those. It is 403 when the person does not have the permission, or has left the company since they chose it. */
                 tenant: components["parameters"]["Tenant"];
                 checklistId: components["parameters"]["Checklist"];
             };
@@ -204,7 +222,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                /** @description The slug of the company. The answer is 403 when the person is not a member, also when the company does not exist. */
+                /** @description The slug of the company. First, the answer is 409 with the code `other-tenant` when it is not the active company of the session. That is also so for a company that does not exist or that the person is not in, because nobody can choose those. It is 403 when the person does not have the permission, or has left the company since they chose it. */
                 tenant: components["parameters"]["Tenant"];
             };
             cookie?: never;
@@ -225,7 +243,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                /** @description The slug of the company. The answer is 403 when the person is not a member, also when the company does not exist. */
+                /** @description The slug of the company. First, the answer is 409 with the code `other-tenant` when it is not the active company of the session. That is also so for a company that does not exist or that the person is not in, because nobody can choose those. It is 403 when the person does not have the permission, or has left the company since they chose it. */
                 tenant: components["parameters"]["Tenant"];
                 inspectionId: components["parameters"]["Inspection"];
             };
@@ -245,7 +263,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                /** @description The slug of the company. The answer is 403 when the person is not a member, also when the company does not exist. */
+                /** @description The slug of the company. First, the answer is 409 with the code `other-tenant` when it is not the active company of the session. That is also so for a company that does not exist or that the person is not in, because nobody can choose those. It is 403 when the person does not have the permission, or has left the company since they chose it. */
                 tenant: components["parameters"]["Tenant"];
                 inspectionId: components["parameters"]["Inspection"];
                 itemId: string;
@@ -267,7 +285,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                /** @description The slug of the company. The answer is 403 when the person is not a member, also when the company does not exist. */
+                /** @description The slug of the company. First, the answer is 409 with the code `other-tenant` when it is not the active company of the session. That is also so for a company that does not exist or that the person is not in, because nobody can choose those. It is 403 when the person does not have the permission, or has left the company since they chose it. */
                 tenant: components["parameters"]["Tenant"];
                 inspectionId: components["parameters"]["Inspection"];
             };
@@ -288,7 +306,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                /** @description The slug of the company. The answer is 403 when the person is not a member, also when the company does not exist. */
+                /** @description The slug of the company. First, the answer is 409 with the code `other-tenant` when it is not the active company of the session. That is also so for a company that does not exist or that the person is not in, because nobody can choose those. It is 403 when the person does not have the permission, or has left the company since they chose it. */
                 tenant: components["parameters"]["Tenant"];
                 photoId: string;
             };
@@ -308,7 +326,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                /** @description The slug of the company. The answer is 403 when the person is not a member, also when the company does not exist. */
+                /** @description The slug of the company. First, the answer is 409 with the code `other-tenant` when it is not the active company of the session. That is also so for a company that does not exist or that the person is not in, because nobody can choose those. It is 403 when the person does not have the permission, or has left the company since they chose it. */
                 tenant: components["parameters"]["Tenant"];
                 inspectionId: components["parameters"]["Inspection"];
             };
@@ -329,7 +347,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                /** @description The slug of the company. The answer is 403 when the person is not a member, also when the company does not exist. */
+                /** @description The slug of the company. First, the answer is 409 with the code `other-tenant` when it is not the active company of the session. That is also so for a company that does not exist or that the person is not in, because nobody can choose those. It is 403 when the person does not have the permission, or has left the company since they chose it. */
                 tenant: components["parameters"]["Tenant"];
             };
             cookie?: never;
@@ -350,8 +368,11 @@ export interface components {
     schemas: {
         Problem: {
             /** @enum {string} */
-            code: "signed-out" | "forbidden" | "not-found" | "conflict" | "invalid" | "unavailable";
+            code: "signed-out" | "forbidden" | "not-found" | "conflict" | "other-tenant" | "invalid" | "unavailable";
             message: string;
+        };
+        ActiveTenant: {
+            slug: string | null;
         };
         DemoUser: {
             id: string;
@@ -624,7 +645,7 @@ export interface components {
         };
     };
     parameters: {
-        /** @description The slug of the company. The answer is 403 when the person is not a member, also when the company does not exist. */
+        /** @description The slug of the company. First, the answer is 409 with the code `other-tenant` when it is not the active company of the session. That is also so for a company that does not exist or that the person is not in, because nobody can choose those. It is 403 when the person does not have the permission, or has left the company since they chose it. */
         Tenant: string;
         Inspection: string;
         Checklist: string;
@@ -729,6 +750,54 @@ export interface operations {
             };
         };
     };
+    getActiveTenant: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The active company, or null when the person has not chosen one yet */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActiveTenant"];
+                };
+            };
+            401: components["responses"]["Problem"];
+        };
+    };
+    chooseTenant: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    slug: string;
+                };
+            };
+        };
+        responses: {
+            /** @description This is the active company now */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            422: components["responses"]["Problem"];
+        };
+    };
     listBuildings: {
         parameters: {
             query?: {
@@ -741,7 +810,7 @@ export interface operations {
             };
             header?: never;
             path: {
-                /** @description The slug of the company. The answer is 403 when the person is not a member, also when the company does not exist. */
+                /** @description The slug of the company. First, the answer is 409 with the code `other-tenant` when it is not the active company of the session. That is also so for a company that does not exist or that the person is not in, because nobody can choose those. It is 403 when the person does not have the permission, or has left the company since they chose it. */
                 tenant: components["parameters"]["Tenant"];
             };
             cookie?: never;
@@ -759,6 +828,7 @@ export interface operations {
             };
             401: components["responses"]["Problem"];
             403: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
         };
     };
     createBuilding: {
@@ -766,7 +836,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description The slug of the company. The answer is 403 when the person is not a member, also when the company does not exist. */
+                /** @description The slug of the company. First, the answer is 409 with the code `other-tenant` when it is not the active company of the session. That is also so for a company that does not exist or that the person is not in, because nobody can choose those. It is 403 when the person does not have the permission, or has left the company since they chose it. */
                 tenant: components["parameters"]["Tenant"];
             };
             cookie?: never;
@@ -776,6 +846,7 @@ export interface operations {
             201: components["responses"]["Building"];
             401: components["responses"]["Problem"];
             403: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
             422: components["responses"]["Problem"];
         };
     };
@@ -784,7 +855,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description The slug of the company. The answer is 403 when the person is not a member, also when the company does not exist. */
+                /** @description The slug of the company. First, the answer is 409 with the code `other-tenant` when it is not the active company of the session. That is also so for a company that does not exist or that the person is not in, because nobody can choose those. It is 403 when the person does not have the permission, or has left the company since they chose it. */
                 tenant: components["parameters"]["Tenant"];
                 buildingId: string;
             };
@@ -796,6 +867,7 @@ export interface operations {
             401: components["responses"]["Problem"];
             403: components["responses"]["Problem"];
             404: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
         };
     };
     updateBuilding: {
@@ -803,7 +875,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description The slug of the company. The answer is 403 when the person is not a member, also when the company does not exist. */
+                /** @description The slug of the company. First, the answer is 409 with the code `other-tenant` when it is not the active company of the session. That is also so for a company that does not exist or that the person is not in, because nobody can choose those. It is 403 when the person does not have the permission, or has left the company since they chose it. */
                 tenant: components["parameters"]["Tenant"];
                 buildingId: string;
             };
@@ -828,7 +900,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description The slug of the company. The answer is 403 when the person is not a member, also when the company does not exist. */
+                /** @description The slug of the company. First, the answer is 409 with the code `other-tenant` when it is not the active company of the session. That is also so for a company that does not exist or that the person is not in, because nobody can choose those. It is 403 when the person does not have the permission, or has left the company since they chose it. */
                 tenant: components["parameters"]["Tenant"];
                 buildingId: string;
             };
@@ -848,6 +920,7 @@ export interface operations {
             401: components["responses"]["Problem"];
             403: components["responses"]["Problem"];
             404: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
         };
     };
     listChecklistChoices: {
@@ -855,7 +928,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description The slug of the company. The answer is 403 when the person is not a member, also when the company does not exist. */
+                /** @description The slug of the company. First, the answer is 409 with the code `other-tenant` when it is not the active company of the session. That is also so for a company that does not exist or that the person is not in, because nobody can choose those. It is 403 when the person does not have the permission, or has left the company since they chose it. */
                 tenant: components["parameters"]["Tenant"];
                 buildingId: string;
             };
@@ -875,6 +948,7 @@ export interface operations {
             401: components["responses"]["Problem"];
             403: components["responses"]["Problem"];
             404: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
         };
     };
     listChecklists: {
@@ -882,7 +956,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description The slug of the company. The answer is 403 when the person is not a member, also when the company does not exist. */
+                /** @description The slug of the company. First, the answer is 409 with the code `other-tenant` when it is not the active company of the session. That is also so for a company that does not exist or that the person is not in, because nobody can choose those. It is 403 when the person does not have the permission, or has left the company since they chose it. */
                 tenant: components["parameters"]["Tenant"];
             };
             cookie?: never;
@@ -900,6 +974,7 @@ export interface operations {
             };
             401: components["responses"]["Problem"];
             403: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
         };
     };
     createChecklist: {
@@ -907,7 +982,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description The slug of the company. The answer is 403 when the person is not a member, also when the company does not exist. */
+                /** @description The slug of the company. First, the answer is 409 with the code `other-tenant` when it is not the active company of the session. That is also so for a company that does not exist or that the person is not in, because nobody can choose those. It is 403 when the person does not have the permission, or has left the company since they chose it. */
                 tenant: components["parameters"]["Tenant"];
             };
             cookie?: never;
@@ -926,6 +1001,7 @@ export interface operations {
             401: components["responses"]["Problem"];
             403: components["responses"]["Problem"];
             404: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
             422: components["responses"]["Problem"];
         };
     };
@@ -934,7 +1010,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description The slug of the company. The answer is 403 when the person is not a member, also when the company does not exist. */
+                /** @description The slug of the company. First, the answer is 409 with the code `other-tenant` when it is not the active company of the session. That is also so for a company that does not exist or that the person is not in, because nobody can choose those. It is 403 when the person does not have the permission, or has left the company since they chose it. */
                 tenant: components["parameters"]["Tenant"];
                 checklistId: components["parameters"]["Checklist"];
             };
@@ -946,6 +1022,7 @@ export interface operations {
             401: components["responses"]["Problem"];
             403: components["responses"]["Problem"];
             404: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
         };
     };
     saveChecklist: {
@@ -953,7 +1030,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description The slug of the company. The answer is 403 when the person is not a member, also when the company does not exist. */
+                /** @description The slug of the company. First, the answer is 409 with the code `other-tenant` when it is not the active company of the session. That is also so for a company that does not exist or that the person is not in, because nobody can choose those. It is 403 when the person does not have the permission, or has left the company since they chose it. */
                 tenant: components["parameters"]["Tenant"];
                 checklistId: components["parameters"]["Checklist"];
             };
@@ -978,7 +1055,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description The slug of the company. The answer is 403 when the person is not a member, also when the company does not exist. */
+                /** @description The slug of the company. First, the answer is 409 with the code `other-tenant` when it is not the active company of the session. That is also so for a company that does not exist or that the person is not in, because nobody can choose those. It is 403 when the person does not have the permission, or has left the company since they chose it. */
                 tenant: components["parameters"]["Tenant"];
                 checklistId: components["parameters"]["Checklist"];
             };
@@ -1010,7 +1087,7 @@ export interface operations {
             };
             header?: never;
             path: {
-                /** @description The slug of the company. The answer is 403 when the person is not a member, also when the company does not exist. */
+                /** @description The slug of the company. First, the answer is 409 with the code `other-tenant` when it is not the active company of the session. That is also so for a company that does not exist or that the person is not in, because nobody can choose those. It is 403 when the person does not have the permission, or has left the company since they chose it. */
                 tenant: components["parameters"]["Tenant"];
             };
             cookie?: never;
@@ -1028,6 +1105,7 @@ export interface operations {
             };
             401: components["responses"]["Problem"];
             403: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
         };
     };
     startInspection: {
@@ -1035,7 +1113,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description The slug of the company. The answer is 403 when the person is not a member, also when the company does not exist. */
+                /** @description The slug of the company. First, the answer is 409 with the code `other-tenant` when it is not the active company of the session. That is also so for a company that does not exist or that the person is not in, because nobody can choose those. It is 403 when the person does not have the permission, or has left the company since they chose it. */
                 tenant: components["parameters"]["Tenant"];
             };
             cookie?: never;
@@ -1055,6 +1133,7 @@ export interface operations {
             401: components["responses"]["Problem"];
             403: components["responses"]["Problem"];
             404: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
             422: components["responses"]["Problem"];
         };
     };
@@ -1063,7 +1142,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description The slug of the company. The answer is 403 when the person is not a member, also when the company does not exist. */
+                /** @description The slug of the company. First, the answer is 409 with the code `other-tenant` when it is not the active company of the session. That is also so for a company that does not exist or that the person is not in, because nobody can choose those. It is 403 when the person does not have the permission, or has left the company since they chose it. */
                 tenant: components["parameters"]["Tenant"];
                 inspectionId: components["parameters"]["Inspection"];
             };
@@ -1075,6 +1154,7 @@ export interface operations {
             401: components["responses"]["Problem"];
             403: components["responses"]["Problem"];
             404: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
         };
     };
     saveAnswer: {
@@ -1082,7 +1162,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description The slug of the company. The answer is 403 when the person is not a member, also when the company does not exist. */
+                /** @description The slug of the company. First, the answer is 409 with the code `other-tenant` when it is not the active company of the session. That is also so for a company that does not exist or that the person is not in, because nobody can choose those. It is 403 when the person does not have the permission, or has left the company since they chose it. */
                 tenant: components["parameters"]["Tenant"];
                 inspectionId: components["parameters"]["Inspection"];
                 itemId: string;
@@ -1118,7 +1198,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description The slug of the company. The answer is 403 when the person is not a member, also when the company does not exist. */
+                /** @description The slug of the company. First, the answer is 409 with the code `other-tenant` when it is not the active company of the session. That is also so for a company that does not exist or that the person is not in, because nobody can choose those. It is 403 when the person does not have the permission, or has left the company since they chose it. */
                 tenant: components["parameters"]["Tenant"];
                 inspectionId: components["parameters"]["Inspection"];
             };
@@ -1144,6 +1224,7 @@ export interface operations {
             401: components["responses"]["Problem"];
             403: components["responses"]["Problem"];
             404: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
             413: components["responses"]["Problem"];
             422: components["responses"]["Problem"];
             507: components["responses"]["Problem"];
@@ -1154,7 +1235,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description The slug of the company. The answer is 403 when the person is not a member, also when the company does not exist. */
+                /** @description The slug of the company. First, the answer is 409 with the code `other-tenant` when it is not the active company of the session. That is also so for a company that does not exist or that the person is not in, because nobody can choose those. It is 403 when the person does not have the permission, or has left the company since they chose it. */
                 tenant: components["parameters"]["Tenant"];
                 photoId: string;
             };
@@ -1174,6 +1255,7 @@ export interface operations {
             401: components["responses"]["Problem"];
             403: components["responses"]["Problem"];
             404: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
         };
     };
     submitInspection: {
@@ -1181,7 +1263,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description The slug of the company. The answer is 403 when the person is not a member, also when the company does not exist. */
+                /** @description The slug of the company. First, the answer is 409 with the code `other-tenant` when it is not the active company of the session. That is also so for a company that does not exist or that the person is not in, because nobody can choose those. It is 403 when the person does not have the permission, or has left the company since they chose it. */
                 tenant: components["parameters"]["Tenant"];
                 inspectionId: components["parameters"]["Inspection"];
             };
@@ -1208,7 +1290,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description The slug of the company. The answer is 403 when the person is not a member, also when the company does not exist. */
+                /** @description The slug of the company. First, the answer is 409 with the code `other-tenant` when it is not the active company of the session. That is also so for a company that does not exist or that the person is not in, because nobody can choose those. It is 403 when the person does not have the permission, or has left the company since they chose it. */
                 tenant: components["parameters"]["Tenant"];
             };
             cookie?: never;

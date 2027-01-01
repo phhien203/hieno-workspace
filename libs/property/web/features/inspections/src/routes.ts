@@ -1,5 +1,5 @@
 import type { Routes } from '@angular/router'
-import type { InspectionPage } from './editor/inspection-page'
+import { leaveGuard } from '@property/tenancy'
 
 /** The pages about inspections, for a child route of a company. */
 export const INSPECTION_ROUTES: Routes = [
@@ -12,7 +12,7 @@ export const INSPECTION_ROUTES: Routes = [
   {
     path: ':inspectionId',
     title: 'Inspection',
-    canDeactivate: [(page: InspectionPage) => page.canLeave()],
+    canDeactivate: [leaveGuard],
     loadComponent: () =>
       import('./editor/inspection-page').then((m) => m.InspectionPage),
   },

@@ -1,14 +1,18 @@
 import { Component, inject, input } from '@angular/core'
-import { RouterLink } from '@angular/router'
 import { HnMenu, HnMenuFor, HnMenuItem } from '@hieno/angular/dropdown-menu'
 import { NgIcon, provideIcons } from '@ng-icons/core'
 import { lucideCheck, lucideChevronsUpDown } from '@ng-icons/lucide'
-import { CurrentTenant, SessionStore, TenantBrand } from '@property/tenancy'
+import {
+  CurrentTenant,
+  SessionStore,
+  TenantBrand,
+  TenantLink,
+} from '@property/tenancy'
 
 /** Shows the company, and a menu with the others when there are any. */
 @Component({
   selector: 'property-tenant-switcher',
-  imports: [HnMenu, HnMenuFor, HnMenuItem, NgIcon, RouterLink],
+  imports: [HnMenu, HnMenuFor, HnMenuItem, NgIcon, TenantLink],
   viewProviders: [provideIcons({ lucideCheck, lucideChevronsUpDown })],
   host: { '[class.collapsed]': 'collapsed()' },
   template: `
@@ -43,7 +47,7 @@ import { CurrentTenant, SessionStore, TenantBrand } from '@property/tenancy'
             [attr.aria-current]="
               each.tenant.slug === tenant.slug ? 'true' : null
             "
-            [routerLink]="['/t', each.tenant.slug]"
+            [propertyTenantLink]="['/t', each.tenant.slug]"
           >
             {{ each.tenant.name }}
             @if (each.tenant.slug === tenant.slug) {

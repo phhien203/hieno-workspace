@@ -2,6 +2,7 @@ import type { components } from './schema'
 
 type Schemas = components['schemas']
 
+export type ActiveTenant = Schemas['ActiveTenant']
 export type Answer = Schemas['Answer']
 export type AnswerUpdate = Schemas['AnswerUpdate']
 export type Brand = Schemas['Brand']

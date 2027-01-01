@@ -1,5 +1,5 @@
 import type { Routes } from '@angular/router'
-import type { ChecklistPage } from './builder/checklist-page'
+import { leaveGuard } from '@property/tenancy'
 
 /** The pages about checklists, for a child route of a company. */
 export const CHECKLIST_ROUTES: Routes = [
@@ -12,7 +12,7 @@ export const CHECKLIST_ROUTES: Routes = [
   {
     path: ':checklistId',
     title: 'Checklist',
-    canDeactivate: [(page: ChecklistPage) => page.canLeave()],
+    canDeactivate: [leaveGuard],
     loadComponent: () =>
       import('./builder/checklist-page').then((m) => m.ChecklistPage),
   },

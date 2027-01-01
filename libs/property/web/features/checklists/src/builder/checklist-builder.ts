@@ -61,6 +61,7 @@ import { History } from './history'
 import { TYPE_NAMES, nameOf } from './names'
 import { type Edit, QuestionPanel } from './question-panel'
 import { SectionPanel } from './section-panel'
+import { isConflict } from '@property/tenancy'
 
 interface Draft {
   readonly name: string
@@ -467,7 +468,7 @@ function isDifferent(draft: Draft, other: Draft | null | undefined): boolean {
 function explain(error: unknown): string {
   const status = error instanceof HttpErrorResponse ? error.status : 0
   if (status === 403) return 'You no longer have permission to do this.'
-  if (status === 409) {
+  if (isConflict(error)) {
     return 'Somebody else changed this checklist while you worked. Load this page again to see it. You lose your unsaved changes.'
   }
   if (status === 422) return 'Check the name and the texts, and try again.'

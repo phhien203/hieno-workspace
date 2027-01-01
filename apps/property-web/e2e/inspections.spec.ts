@@ -4,6 +4,7 @@ import {
   expectAccessible,
   row,
   setBackend,
+  chooseCompany,
   signIn,
   switchCompany,
 } from './property'
@@ -126,6 +127,7 @@ test('signing out and switching company save the last answer first', async ({
   await choose(page, ROOF, 'Pass')
   await switchCompany(page, 'Harbour Property Services')
   await page.goBack()
+  await chooseCompany(page, 'Northside Care')
   await expect(page.getByText('1 of 12 answered')).toBeVisible()
 
   await choose(page, YARD, 'Pass')

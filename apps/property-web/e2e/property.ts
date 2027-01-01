@@ -16,13 +16,33 @@ export async function setBackend(page: Page, settings: Settings) {
   )
 }
 
-/** Opens an address as one of the demo users. */
+const COMPANIES: Record<string, string> = {
+  northside: 'Northside Care',
+  harbour: 'Harbour Property Services',
+}
+
+/**
+ * Opens an address as one of the demo users. People with several companies choose the one of the
+ * address, or the first.
+ */
 export async function signIn(page: Page, name: string, address = '/') {
   await page.goto(address)
   await page.getByRole('button', { name: `Continue as ${name}` }).click()
   await expect(page.getByRole('main')).toBeVisible()
   await expect(page).not.toHaveURL(/sign-in/)
+  if (name === 'Aino Virtanen') {
+    const slug = /^\/t\/(\w+)/.exec(address)?.[1] ?? 'northside'
+    await chooseCompany(page, COMPANIES[slug] ?? '')
+  }
   await setBackend(page, {})
+}
+
+export async function chooseCompany(page: Page, name: string) {
+  await expect(
+    page.getByRole('heading', { name: 'Choose a company' }),
+  ).toBeVisible()
+  await page.getByRole('link', { name: `Open ${name}` }).click()
+  await expect(page).not.toHaveURL(/select-company/)
 }
 
 export async function switchCompany(page: Page, name: string) {

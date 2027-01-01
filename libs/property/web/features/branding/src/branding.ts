@@ -27,7 +27,12 @@ import {
   nearestReadable,
   parseColor,
 } from '@property/brand-colors'
-import { CurrentTenant, SessionStore, TenantBrand } from '@property/tenancy'
+import {
+  CurrentTenant,
+  SessionStore,
+  TenantBrand,
+  isConflict,
+} from '@property/tenancy'
 import { firstValueFrom } from 'rxjs'
 import { BrandPreviewFrame } from './brand-preview-frame'
 import { shrinkLogo } from './shrink-logo'
@@ -177,7 +182,7 @@ export class Branding {
 function explain(error: unknown): string {
   const status = error instanceof HttpErrorResponse ? error.status : 0
   if (status === 403) return 'You no longer have permission to do this.'
-  if (status === 409) {
+  if (isConflict(error)) {
     return 'Somebody else published a brand while you worked. Load this page again to see it.'
   }
   return 'Your changes are still here. Try again.'

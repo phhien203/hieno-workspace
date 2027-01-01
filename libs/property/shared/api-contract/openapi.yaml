@@ -52,6 +52,34 @@ paths:
       operationId: signOut
       responses:
         '204': { description: Signed out }
+  /api/session/tenant:
+    get:
+      operationId: getActiveTenant
+      summary: The company that this session works in, in every tab of the browser
+      responses:
+        '200':
+          description: The active company, or null when the person has not chosen one yet
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ActiveTenant' }
+        '401': { $ref: '#/components/responses/Problem' }
+    put:
+      operationId: chooseTenant
+      summary: Work in another company. Requests about any other company fail from now on.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [slug]
+              properties:
+                slug: { type: string }
+      responses:
+        '204': { description: This is the active company now }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
   /api/tenants/{tenant}/buildings:
     parameters:
       - $ref: '#/components/parameters/Tenant'
@@ -80,6 +108,7 @@ paths:
               schema: { $ref: '#/components/schemas/BuildingPage' }
         '401': { $ref: '#/components/responses/Problem' }
         '403': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
     post:
       operationId: createBuilding
       requestBody: { $ref: '#/components/requestBodies/Building' }
@@ -87,6 +116,7 @@ paths:
         '201': { $ref: '#/components/responses/Building' }
         '401': { $ref: '#/components/responses/Problem' }
         '403': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
         '422': { $ref: '#/components/responses/Problem' }
   /api/tenants/{tenant}/buildings/{buildingId}:
     parameters:
@@ -102,6 +132,7 @@ paths:
         '401': { $ref: '#/components/responses/Problem' }
         '403': { $ref: '#/components/responses/Problem' }
         '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
     put:
       operationId: updateBuilding
       requestBody:
@@ -137,6 +168,7 @@ paths:
         '401': { $ref: '#/components/responses/Problem' }
         '403': { $ref: '#/components/responses/Problem' }
         '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
   /api/tenants/{tenant}/buildings/{buildingId}/checklists:
     parameters:
       - $ref: '#/components/parameters/Tenant'
@@ -158,6 +190,7 @@ paths:
         '401': { $ref: '#/components/responses/Problem' }
         '403': { $ref: '#/components/responses/Problem' }
         '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
   /api/tenants/{tenant}/checklists:
     parameters:
       - $ref: '#/components/parameters/Tenant'
@@ -174,6 +207,7 @@ paths:
                 items: { $ref: '#/components/schemas/ChecklistSummary' }
         '401': { $ref: '#/components/responses/Problem' }
         '403': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
     post:
       operationId: createChecklist
       requestBody:
@@ -193,6 +227,7 @@ paths:
         '401': { $ref: '#/components/responses/Problem' }
         '403': { $ref: '#/components/responses/Problem' }
         '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
         '422': { $ref: '#/components/responses/Problem' }
   /api/tenants/{tenant}/checklists/{checklistId}:
     parameters:
@@ -205,6 +240,7 @@ paths:
         '401': { $ref: '#/components/responses/Problem' }
         '403': { $ref: '#/components/responses/Problem' }
         '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
     put:
       operationId: saveChecklist
       summary: Save the draft. Inspectors do not see it, so it can be unfinished.
@@ -268,6 +304,7 @@ paths:
               schema: { $ref: '#/components/schemas/InspectionPage' }
         '401': { $ref: '#/components/responses/Problem' }
         '403': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
     post:
       operationId: startInspection
       summary: Start an inspection. A person has one draft for each building, and gets that one again.
@@ -292,6 +329,7 @@ paths:
         '401': { $ref: '#/components/responses/Problem' }
         '403': { $ref: '#/components/responses/Problem' }
         '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
         '422': { $ref: '#/components/responses/Problem' }
   /api/tenants/{tenant}/inspections/{inspectionId}:
     parameters:
@@ -304,6 +342,7 @@ paths:
         '401': { $ref: '#/components/responses/Problem' }
         '403': { $ref: '#/components/responses/Problem' }
         '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
   /api/tenants/{tenant}/inspections/{inspectionId}/answers/{itemId}:
     parameters:
       - $ref: '#/components/parameters/Tenant'
@@ -360,6 +399,7 @@ paths:
         '401': { $ref: '#/components/responses/Problem' }
         '403': { $ref: '#/components/responses/Problem' }
         '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
         '413': { $ref: '#/components/responses/Problem' }
         '422': { $ref: '#/components/responses/Problem' }
         '507': { $ref: '#/components/responses/Problem' }
@@ -381,6 +421,7 @@ paths:
         '401': { $ref: '#/components/responses/Problem' }
         '403': { $ref: '#/components/responses/Problem' }
         '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
   /api/tenants/{tenant}/inspections/{inspectionId}/submission:
     parameters:
       - $ref: '#/components/parameters/Tenant'
@@ -432,8 +473,10 @@ components:
       in: path
       required: true
       description: >-
-        The slug of the company. The answer is 403 when the person is not a member, also when the
-        company does not exist.
+        The slug of the company. First, the answer is 409 with the code `other-tenant` when it is
+        not the active company of the session. That is also so for a company that does not exist or
+        that the person is not in, because nobody can choose those. It is 403 when the person does
+        not have the permission, or has left the company since they chose it.
       schema: { type: string }
     Inspection:
       name: inspectionId
@@ -485,8 +528,19 @@ components:
         code:
           type: string
           enum:
-            [signed-out, forbidden, not-found, conflict, invalid, unavailable]
+            - signed-out
+            - forbidden
+            - not-found
+            - conflict
+            - other-tenant
+            - invalid
+            - unavailable
         message: { type: string }
+    ActiveTenant:
+      type: object
+      required: [slug]
+      properties:
+        slug: { type: [string, 'null'] }
     DemoUser:
       type: object
       required: [id, name, description]

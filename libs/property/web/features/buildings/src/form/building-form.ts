@@ -19,6 +19,7 @@ import {
 } from '@hieno/angular/native-select'
 import { HnNotification } from '@hieno/angular/notification'
 import type { BuildingInput, BuildingKind } from '@property/api-contract'
+import { isConflict } from '@property/tenancy'
 
 /** What people write. The type is empty until they choose one. */
 export interface BuildingDraft extends Omit<BuildingInput, 'kind'> {
@@ -122,7 +123,7 @@ export class BuildingForm {
 function explain(error: unknown): string {
   const status = error instanceof HttpErrorResponse ? error.status : 0
   if (status === 403) return 'You no longer have permission to do this.'
-  if (status === 409) {
+  if (isConflict(error)) {
     return 'Somebody else changed it while you worked. Copy what you need, and load this page again.'
   }
   return 'Your changes are still here. Try again.'

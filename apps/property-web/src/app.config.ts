@@ -13,10 +13,12 @@ import {
   withRouterConfig,
 } from '@angular/router'
 import {
+  TenantSwitch,
   SessionStore,
   TenantRouteReuse,
   TenantTitle,
   fromTheAppInterceptor,
+  otherTenantInterceptor,
   signedOutInterceptor,
 } from '@property/tenancy'
 import { routes } from './routes'
@@ -25,7 +27,11 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideHttpClient(
-      withInterceptors([fromTheAppInterceptor, signedOutInterceptor]),
+      withInterceptors([
+        fromTheAppInterceptor,
+        signedOutInterceptor,
+        otherTenantInterceptor,
+      ]),
     ),
     provideRouter(
       routes,
@@ -34,6 +40,10 @@ export const appConfig: ApplicationConfig = {
     ),
     { provide: RouteReuseStrategy, useExisting: TenantRouteReuse },
     { provide: TitleStrategy, useExisting: TenantTitle },
-    provideAppInitializer(() => inject(SessionStore).load()),
+    provideAppInitializer(() => {
+      // From now on, it listens to the other tabs.
+      inject(TenantSwitch)
+      return inject(SessionStore).load()
+    }),
   ],
 }

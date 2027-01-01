@@ -10,7 +10,7 @@ We considered an API that signs people in and makes its own tokens. We would the
 
 1. `/auth/login?returnTo=` sends people to Keycloak, with the code flow and PKCE. What the BFF has to remember is encrypted in a cookie of ten minutes.
 2. `/auth/callback` changes the code for tokens, starts a new session and sets the cookie.
-3. For `/api/...`, the BFF finds the session and sends the request on with the access token, without the cookie. It gets a new token when the old one is about to end.
+3. For `/api/...`, the BFF finds the session and sends the request on with the access token, without the cookie. It gets a new token when the old one is about to end. It refuses requests about any company but the active one, see [ADR 0021](0021-one-active-company-for-each-session.md).
 4. The API checks the signature, issuer, audience, type and end of the token. Then it looks up the company in the address, and what the person can do there.
 5. `DELETE /api/session` ends the session in Keycloak first, and then here.
 

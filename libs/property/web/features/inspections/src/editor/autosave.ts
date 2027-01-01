@@ -1,6 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http'
 import { type Signal, computed, signal } from '@angular/core'
 import type { AnswerDraft } from '@property/checklist-form'
+import { isConflict } from '@property/tenancy'
 
 export interface Save {
   readonly answer: AnswerDraft
@@ -133,9 +134,11 @@ export class Autosave {
 
   private fail(error: unknown) {
     const status = error instanceof HttpErrorResponse ? error.status : 0
-    if (status === 409) this.problem.set('conflict')
-    else if (status >= 400 && status < 500) this.problem.set('refused')
-    else {
+    if (isConflict(error)) this.problem.set('conflict')
+    // The other 409 is about the active company. It can be this one again at the next try.
+    else if (status >= 400 && status < 500 && status !== 409) {
+      this.problem.set('refused')
+    } else {
       this.problem.set('failed')
       this.schedule(
         RETRY_DELAYS[Math.min(this.failures, RETRY_DELAYS.length - 1)],
