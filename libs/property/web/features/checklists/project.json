@@ -1,9 +1,9 @@
 {
-  "name": "@property/tenancy",
-  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "name": "@property/checklists",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
-  "sourceRoot": "libs/property/web/tenancy/src",
-  "tags": ["scope:property", "platform:web", "type:data-access"],
+  "sourceRoot": "libs/property/web/features/checklists/src",
+  "tags": ["scope:property", "platform:web", "type:feature"],
   "targets": {
     "typecheck": {
       "command": "ngc -p tsconfig.json --noEmit",

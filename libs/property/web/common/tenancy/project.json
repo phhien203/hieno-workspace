@@ -1,9 +1,9 @@
 {
-  "name": "@property/inspection-pages",
-  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "name": "@property/tenancy",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
-  "sourceRoot": "libs/property/web/inspection-pages/src",
-  "tags": ["scope:property", "platform:web", "type:feature"],
+  "sourceRoot": "libs/property/web/common/tenancy/src",
+  "tags": ["scope:property", "platform:web", "type:data-access"],
   "targets": {
     "typecheck": {
       "command": "ngc -p tsconfig.json --noEmit",

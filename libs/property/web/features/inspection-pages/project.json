@@ -1,8 +1,8 @@
 {
-  "name": "@property/checklists",
-  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "name": "@property/inspection-pages",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
-  "sourceRoot": "libs/property/web/checklists/src",
+  "sourceRoot": "libs/property/web/features/inspection-pages/src",
   "tags": ["scope:property", "platform:web", "type:feature"],
   "targets": {
     "typecheck": {

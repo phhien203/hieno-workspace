@@ -1,9 +1,9 @@
 {
-  "name": "@property/shell",
-  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "name": "@property/checklist-form",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
-  "sourceRoot": "libs/property/web/shell/src",
-  "tags": ["scope:property", "platform:web", "type:feature"],
+  "sourceRoot": "libs/property/web/common/checklist-form/src",
+  "tags": ["scope:property", "platform:web", "type:ui"],
   "targets": {
     "typecheck": {
       "command": "ngc -p tsconfig.json --noEmit",

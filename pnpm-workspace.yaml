@@ -1,6 +1,8 @@
 packages:
   - 'libs/design-system/*'
-  - 'libs/property/*/*'
+  - 'libs/property/server/*'
+  - 'libs/property/shared/*'
+  - 'libs/property/web/*/*'
   - 'apps/*'
 autoInstallPeers: true
 saveExact: true

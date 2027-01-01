@@ -1,16 +1,16 @@
 {
-  "extends": "../../../../tsconfig.base.json",
+  "extends": "../../../../../tsconfig.base.json",
   "compilerOptions": {
     "allowImportingTsExtensions": true,
     "isolatedModules": true,
     "noEmit": true,
     "noImplicitOverride": true,
     "noImplicitReturns": true,
-    "types": []
+    "types": ["node"]
   },
   "angularCompilerOptions": {
     "strictInjectionParameters": true,
     "strictTemplates": true
   },
-  "include": ["src/**/*.ts"]
+  "include": ["src/**/*.ts", "vitest.config.ts"]
 }

@@ -1,8 +1,8 @@
 {
-  "name": "@property/branding",
-  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "name": "@property/shell",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
-  "sourceRoot": "libs/property/web/branding/src",
+  "sourceRoot": "libs/property/web/features/shell/src",
   "tags": ["scope:property", "platform:web", "type:feature"],
   "targets": {
     "typecheck": {

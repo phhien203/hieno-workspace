@@ -1,8 +1,8 @@
 {
   "name": "@property/buildings",
-  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
-  "sourceRoot": "libs/property/web/buildings/src",
+  "sourceRoot": "libs/property/web/features/buildings/src",
   "tags": ["scope:property", "platform:web", "type:feature"],
   "targets": {
     "typecheck": {
