@@ -1,5 +1,5 @@
 {
-  "name": "@property/inspections",
+  "name": "@property/web",
   "version": "0.0.0",
   "license": "MIT",
   "private": true,
@@ -18,7 +18,7 @@
     "@property/branding": "workspace:^",
     "@property/buildings": "workspace:^",
     "@property/checklists": "workspace:^",
-    "@property/inspection-pages": "workspace:^",
+    "@property/inspections": "workspace:^",
     "@property/mock-api": "workspace:^",
     "@property/shell": "workspace:^",
     "@property/tenancy": "workspace:^",

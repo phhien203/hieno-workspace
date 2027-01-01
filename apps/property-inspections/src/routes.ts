@@ -36,7 +36,7 @@ export const routes: Routes = [
       {
         path: 'inspections',
         loadChildren: () =>
-          import('@property/inspection-pages').then((m) => m.INSPECTION_ROUTES),
+          import('@property/inspections').then((m) => m.INSPECTION_ROUTES),
       },
       {
         path: 'checklists',

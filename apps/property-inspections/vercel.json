@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "pnpm install --frozen-lockfile",
-  "buildCommand": "pnpm nx build @property/inspections",
+  "buildCommand": "pnpm nx build @property/web",
   "outputDirectory": "dist/browser",
   "routes": [
     { "handle": "filesystem" },

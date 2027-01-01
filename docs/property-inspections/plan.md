@@ -55,22 +55,22 @@ A sidebar as high as the window, with the company and its switcher at the top, t
 
 ### Projects
 
-| Project                                       | Tag                | Contents                                                                     |
-| --------------------------------------------- | ------------------ | ---------------------------------------------------------------------------- |
-| `apps/property-inspections`                   | `type:app`         | Routes, sign-in and error pages, browser tests                               |
-| `libs/property/web/features/shell`            | `type:feature`     | The layout                                                                   |
-| `libs/property/web/features/buildings`        | `type:feature`     | The pages about buildings                                                    |
-| `libs/property/web/features/inspection-pages` | `type:feature`     | The list of inspections, the checklist and the summary                       |
-| `libs/property/web/common/tenancy`            | `type:data-access` | Session, current company, guards, brand, page title                          |
-| `libs/property/web/features/branding`         | `type:feature`     | The branding settings                                                        |
-| `libs/property/shared/brand-colors`           | `type:util`        | The steps of a brand colour, and whether people can read it                  |
-| `libs/property/web/features/checklists`       | `type:feature`     | The checklist builder                                                        |
-| `libs/property/web/common/checklist-form`     | `type:ui`          | The questions as inspectors see them, for inspections and for trying a draft |
-| `libs/property/shared/checklist-rules`        | `type:util`        | What to ask, what is a fault, and what is wrong with a checklist             |
-| `libs/property/shared/demo-data`              | `type:util`        | The checklists and answers of the demo, for the mock and the database        |
-| `libs/property/server/http-server`            | `type:server`      | Settings, logs, errors and a clean stop for the BFF and the API              |
-| `libs/property/shared/mock-api`               | `type:mock`        | The mock backend, with its data                                              |
-| `libs/property/shared/api-contract`           | `type:contract`    | OpenAPI and its types                                                        |
+| Project                                   | Tag                | Contents                                                                     |
+| ----------------------------------------- | ------------------ | ---------------------------------------------------------------------------- |
+| `apps/property-inspections`               | `type:app`         | Routes, sign-in and error pages, browser tests                               |
+| `libs/property/web/features/shell`        | `type:feature`     | The layout                                                                   |
+| `libs/property/web/features/buildings`    | `type:feature`     | The pages about buildings                                                    |
+| `libs/property/web/features/inspections`  | `type:feature`     | The list of inspections, the checklist and the summary                       |
+| `libs/property/web/common/tenancy`        | `type:data-access` | Session, current company, guards, brand, page title                          |
+| `libs/property/web/features/branding`     | `type:feature`     | The branding settings                                                        |
+| `libs/property/shared/brand-colors`       | `type:util`        | The steps of a brand colour, and whether people can read it                  |
+| `libs/property/web/features/checklists`   | `type:feature`     | The checklist builder                                                        |
+| `libs/property/web/common/checklist-form` | `type:ui`          | The questions as inspectors see them, for inspections and for trying a draft |
+| `libs/property/shared/checklist-rules`    | `type:util`        | What to ask, what is a fault, and what is wrong with a checklist             |
+| `libs/property/shared/demo-data`          | `type:util`        | The checklists and answers of the demo, for the mock and the database        |
+| `libs/property/server/http-server`        | `type:server`      | Settings, logs, errors and a clean stop for the BFF and the API              |
+| `libs/property/shared/mock-api`           | `type:mock`        | The mock backend, with its data                                              |
+| `libs/property/shared/api-contract`       | `type:contract`    | OpenAPI and its types                                                        |
 
 The folders say where code can run, and each has a tag:
 
@@ -231,9 +231,9 @@ It needs Docker. The first command starts PostgreSQL, Valkey and Keycloak, and p
 
 ```sh
 pnpm nx run @property/api:seed
-pnpm nx run @property/inspections:serve-bff      # http://localhost:4325, with the BFF and the API
+pnpm nx run @property/web:serve-bff              # http://localhost:4325, with the BFF and the API
 pnpm nx run @property/api:test-database
-pnpm nx run @property/inspections:e2e-bff
+pnpm nx run @property/web:e2e-bff
 docker compose -f infra/property/compose.yaml down
 ```
 
@@ -242,8 +242,8 @@ Sign in as `aino`, `mikko`, `sofia` or `noora`, who has no company. The password
 ## Run it with the mock
 
 ```sh
-pnpm nx serve @property/inspections              # http://localhost:4320
-pnpm nx e2e @property/inspections
+pnpm nx serve @property/web                      # http://localhost:4320
+pnpm nx e2e @property/web
 pnpm nx run @property/api-contract:generate      # after a change in openapi.yaml
 ```
 

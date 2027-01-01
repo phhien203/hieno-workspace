@@ -1,8 +1,8 @@
 {
-  "name": "@property/inspection-pages",
+  "name": "@property/inspections",
   "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
-  "sourceRoot": "libs/property/web/features/inspection-pages/src",
+  "sourceRoot": "libs/property/web/features/inspections/src",
   "tags": ["scope:property", "platform:web", "type:feature"],
   "targets": {
     "typecheck": {

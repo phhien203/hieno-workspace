@@ -55,7 +55,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @hieno/angular exec playwright install --with-deps --only-shell chromium
       - run: pnpm nx run @property/api:test-database
-      - run: pnpm nx run @property/inspections:e2e-bff
+      - run: pnpm nx run @property/web:e2e-bff
 
   # On its own, because it takes longer than everything else together.
   # Each package has its own runner: together they would slow each other down.

@@ -637,9 +637,9 @@ importers:
       '@property/checklists':
         specifier: workspace:^
         version: link:../../libs/property/web/features/checklists
-      '@property/inspection-pages':
+      '@property/inspections':
         specifier: workspace:^
-        version: link:../../libs/property/web/features/inspection-pages
+        version: link:../../libs/property/web/features/inspections
       '@property/mock-api':
         specifier: workspace:^
         version: link:../../libs/property/shared/mock-api
@@ -1331,7 +1331,7 @@ importers:
         specifier: 'catalog:'
         version: 4.1.12(@types/node@24.19.5)(@vitest/browser-playwright@4.1.12)(@vitest/browser@4.1.12)(@vitest/coverage-v8@4.1.12)(jsdom@31.3.0)(msw@3.0.13(@types/node@24.19.5)(supports-color@7.2.0)(typescript@6.0.3)(vite@8.4.6(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@7.2.0))(sass-embedded@1.108.2)(sass@1.108.2)(yaml@2.9.1)))(vite@8.4.6(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@7.2.0))(sass-embedded@1.108.2)(sass@1.108.2)(yaml@2.9.1))
 
-  libs/property/web/features/inspection-pages:
+  libs/property/web/features/inspections:
     dependencies:
       '@angular/cdk':
         specifier: 'catalog:'

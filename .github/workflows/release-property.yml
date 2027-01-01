@@ -30,7 +30,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm nx run-many -t test -p @property/api,@property/bff,@property/http-server
-      - run: pnpm nx run @property/inspections:build-bff
+      - run: pnpm nx run @property/web:build-bff
       - name: Build and push
         env:
           TOKEN: ${{ github.token }}
