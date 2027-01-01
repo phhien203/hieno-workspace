@@ -596,7 +596,7 @@ importers:
         specifier: 'catalog:'
         version: 4.1.12(@types/node@24.19.5)(@vitest/browser-playwright@4.1.12)(@vitest/browser@4.1.12)(@vitest/coverage-v8@4.1.12)(jsdom@31.3.0)(vite@8.4.6(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.108.2)(sass@1.108.2)(yaml@2.9.1))
 
-  apps/property-inspections:
+  apps/property-web:
     dependencies:
       '@angular/cdk':
         specifier: 'catalog:'

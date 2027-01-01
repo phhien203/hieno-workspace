@@ -2,7 +2,7 @@
   "name": "@property/web",
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "projectType": "application",
-  "sourceRoot": "apps/property-inspections/src",
+  "sourceRoot": "apps/property-web/src",
   "tags": ["scope:property", "platform:web", "type:app"],
   "targets": {
     "build": {

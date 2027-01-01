@@ -37,7 +37,7 @@ A multi-tenant SaaS platform that shows the owner's experience, built with the H
 ### Names
 
 - Folders say what people do in the app. They do not contain a product name, so a new brand does not rename projects.
-- `apps/property-inspections`: the Angular app for admins and inspectors. `apps/staff` was too vague.
+- `apps/property-web`: the Angular app for admins and inspectors. `apps/staff` was too vague.
 - `apps/property-bff` signs people in, and `apps/property-api` is the backend. Later: `apps/property-owner-portal` (React).
 - There is no product name yet. Kunto, Finnish for "condition", was the favourite. Nobody has checked names, domains or trademarks.
 
@@ -57,7 +57,7 @@ A sidebar as high as the window, with the company and its switcher at the top, t
 
 | Project                                   | Tag                | Contents                                                                     |
 | ----------------------------------------- | ------------------ | ---------------------------------------------------------------------------- |
-| `apps/property-inspections`               | `type:app`         | Routes, sign-in and error pages, browser tests                               |
+| `apps/property-web`                       | `type:app`         | Routes, sign-in and error pages, browser tests                               |
 | `libs/property/web/features/shell`        | `type:feature`     | The layout                                                                   |
 | `libs/property/web/features/buildings`    | `type:feature`     | The pages about buildings                                                    |
 | `libs/property/web/features/inspections`  | `type:feature`     | The list of inspections, the checklist and the summary                       |
@@ -212,9 +212,9 @@ Not planned: microservices, a database for each company, a mobile app and AI fea
 
 ## Deployment
 
-The app is the Vercel project `property-inspections`, with `apps/property-inspections` as its root. The Storybook is another project, which uses the `vercel.json` in the root of the repository. The mock backend runs in the browser, so the host only serves files.
+The app is the Vercel project `property-inspections`, with `apps/property-web` as its root. The Storybook is another project, which uses the `vercel.json` in the root of the repository. The mock backend runs in the browser, so the host only serves files.
 
-The routes in `apps/property-inspections/vercel.json` are written out on purpose. With `rewrites`, Vercel adds a rule that answers every unknown path with `index.html`. A script that is gone after a new version would then be HTML, and the browser would keep it.
+The routes in `apps/property-web/vercel.json` are written out on purpose. With `rewrites`, Vercel adds a rule that answers every unknown path with `index.html`. A script that is gone after a new version would then be HTML, and the browser would keep it.
 
 ## The hosted real backend
 

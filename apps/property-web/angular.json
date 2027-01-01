@@ -6,7 +6,7 @@
     "packageManager": "pnpm"
   },
   "projects": {
-    "property-inspections": {
+    "property-web": {
       "projectType": "application",
       "root": "",
       "sourceRoot": "src",
@@ -70,13 +70,13 @@
         "serve": {
           "builder": "@angular/build:dev-server",
           "options": {
-            "buildTarget": "property-inspections:build:development",
+            "buildTarget": "property-web:build:development",
             "port": 4320,
             "prebundle": false
           },
           "configurations": {
             "bff": {
-              "buildTarget": "property-inspections:build:development,bff",
+              "buildTarget": "property-web:build:development,bff",
               "port": 4325,
               "proxyConfig": "proxy.bff.json"
             }

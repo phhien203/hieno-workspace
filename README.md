@@ -21,7 +21,7 @@ The packages are not published to npm yet.
 
 ## Property Inspections
 
-`apps/property-inspections` is a multi-tenant SaaS app built with the design system. Property maintenance companies use it to inspect buildings. The demo runs in the browser with a mock backend. A real one, with a BFF, Keycloak and PostgreSQL, runs with Docker. The [plan](docs/property-inspections/plan.md) has the decisions, the progress and how to run it.
+`apps/property-web` is a multi-tenant SaaS app built with the design system. Property maintenance companies use it to inspect buildings. The demo runs in the browser with a mock backend. A real one, with a BFF, Keycloak and PostgreSQL, runs with Docker. The [plan](docs/property-inspections/plan.md) has the decisions, the progress and how to run it.
 
 ```sh
 pnpm nx serve @property/web   # http://localhost:4320

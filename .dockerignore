@@ -7,7 +7,7 @@
 !apps/property-api/src
 !apps/property-bff/package.json
 !apps/property-bff/src
-!apps/property-inspections/dist-bff/browser
+!apps/property-web/dist-bff/browser
 !libs/property/server/*/package.json
 !libs/property/shared/*/package.json
 !libs/property/server/*/src

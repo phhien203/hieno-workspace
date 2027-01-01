@@ -16,6 +16,6 @@ COPY apps/property-bff/src /repo/apps/property-bff/src
 COPY libs/property/server/http-server/src /repo/libs/property/server/http-server/src
 COPY libs/property/shared/api-contract/src /repo/libs/property/shared/api-contract/src
 # From `nx run @property/web:build-bff`
-COPY apps/property-inspections/dist-bff/browser /app
+COPY apps/property-web/dist-bff/browser /app
 USER node
 CMD ["node", "src/main.ts"]
