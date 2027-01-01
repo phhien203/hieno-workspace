@@ -275,7 +275,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Upload a photo. It belongs to an answer once that answer has its id. */
+        /** Upload a photo of 2 MB at most. It belongs to an answer once that answer has its id. */
         post: operations["addPhoto"];
         delete?: never;
         options?: never;
@@ -1144,6 +1144,7 @@ export interface operations {
             401: components["responses"]["Problem"];
             403: components["responses"]["Problem"];
             404: components["responses"]["Problem"];
+            413: components["responses"]["Problem"];
             422: components["responses"]["Problem"];
             507: components["responses"]["Problem"];
         };

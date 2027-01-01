@@ -3,7 +3,7 @@ import type {
   ChecklistSection,
   QuestionType,
 } from '@property/api-contract'
-import { BUILDING_KINDS } from './building-kinds'
+import { BUILDING_KINDS } from './building-kinds.ts'
 
 /** Why people cannot publish a checklist. */
 export interface ChecklistProblem {

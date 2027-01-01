@@ -67,6 +67,7 @@ A sidebar as high as the window, with the company and its switcher at the top, t
 | `libs/property/web/checklists`         | `type:feature`     | The checklist builder                                                        |
 | `libs/property/web/checklist-form`     | `type:ui`          | The questions as inspectors see them, for inspections and for trying a draft |
 | `libs/property/shared/checklist-rules` | `type:util`        | What to ask, what is a fault, and what is wrong with a checklist             |
+| `libs/property/shared/demo-data`       | `type:util`        | The checklists and answers of the demo, for the mock and the database        |
 | `libs/property/server/http-server`     | `type:server`      | Settings, logs, errors and a clean stop for the BFF and the API              |
 | `libs/property/shared/mock-api`        | `type:mock`        | The mock backend, with its data                                              |
 | `libs/property/shared/api-contract`    | `type:contract`    | OpenAPI and its types                                                        |
@@ -82,6 +83,8 @@ The folders say where code can run, and each has a tag:
 ESLint enforces the direction: app → feature → data-access → contract. Features can also use `type:ui`, and features and the mock backend `type:util`. `type:util` knows only the contract. Features do not know each other. Only the app knows the mock backend. The design system knows none of these.
 
 The libraries have no build of their own. The app compiles their source.
+
+Node runs the source of the shared libraries that the API uses. Imports inside those libraries therefore end in `.ts`, except imports of types, which Node leaves out.
 
 The app uses the Angular CLI from its own folder, like `apps/ssr`, because pnpm installs packages there and not in the root. `prebundle` is off in `angular.json`: with it, the dev server cannot find the packages that the libraries use, and takes our TypeScript source for finished packages.
 
@@ -105,7 +108,9 @@ The app uses the Angular CLI from its own folder, like `apps/ssr`, because pnpm 
 - Answers save by themselves, one request at a time. Each save sends the version that it read, and the backend refuses an old one with `409`. A second try has the same `saveId`, so a save that arrived without its answer coming back is not a conflict.
 - After a lost connection the app tries again by itself. Leaving the page saves first, and asks when that fails. Sign-out is a page for this reason: the page before it can save while the session still exists.
 - Building edits use the same versions.
-- The browser makes photos smaller, which also removes the place where they were taken. For now they are in the session storage, with room for only a few. Real uploads come with the backend.
+- The real backend keeps the name of the inspector with the inspection, because only Keycloak knows the names of people. A new name shows from the next inspection on.
+- The date of the last inspection is the day in Finland, wherever the server is.
+- The browser makes photos smaller, which also removes the place where they were taken. The mock keeps them in the session storage, with room for only a few. The real backend keeps them in PostgreSQL, where the policies for companies and the transactions also cover them. A photo can have 2 MB, those of an inspection 50 MB, and all photos of a company 200 MB.
 - The building page shows inspections and faults through its own API calls, because features do not know each other.
 
 ### Checklists
@@ -173,7 +178,7 @@ The owner wanted to show experience with large questionnaires, without a copy of
 
 1. Checklist builder — built
 2. Repair jobs
-3. The real backend. Built: the BFF, Keycloak, and an API on PostgreSQL with row-level security, for the session and buildings. Next: checklists, inspections with photos, branding
+3. The real backend. Built: the BFF, Keycloak, and an API on PostgreSQL with row-level security, for the session, buildings, checklists, and inspections with photos. Next: branding
 4. React owner portal, with single sign-on between it and the Angular app. It can use `@hieno/tokens` and `@hieno/styles`, but not the Angular components
 5. Docker and k3s
 6. Plans with limits and features, and Stripe in test mode
@@ -184,7 +189,7 @@ Not planned: microservices, a database for each company, a mobile app and AI fea
 ## Known gaps
 
 - The hosted database has no backups yet.
-- With the real backend, checklists, inspections and branding are hidden. The API gives only the permissions for what it can do.
+- With the real backend, branding is hidden. The API gives only the permissions for what it can do.
 - The BFF shares a refresh between requests in one process. Two processes could both refresh, which works as long as Keycloak allows a refresh token more than once, as it does now.
 - The limit on the number of requests is in Traefik, for all people together or for each address, depending on what the server lets Traefik see. Keycloak slows down people who guess passwords.
 
@@ -192,7 +197,7 @@ Not planned: microservices, a database for each company, a mobile app and AI fea
 - With the keyboard, questions move with buttons, not in the outline itself.
 - Inspections do not work offline. Closing the tab without a connection loses answers that are not saved, after a warning from the browser.
 - After a conflict, people load the latest version and enter their last change again.
-- A photo that is uploaded, but never saved in an answer, stays in the storage. The backend has to clean these up.
+- A photo that is uploaded, but never saved in an answer, stays in the storage. The real backend removes it when the inspection is submitted, or after a week, when somebody in the company adds another photo.
 - Faults have no status. Closing them comes with repair jobs.
 - The building form and the branding page do not warn about unsaved changes, also when people switch company.
 - The demo data is in the session storage, so each tab has its own.
@@ -207,6 +212,8 @@ The routes in `apps/property-inspections/vercel.json` are written out on purpose
 ## The hosted real backend
 
 It is at https://property.hien.page, with Keycloak at https://auth.hien.page, on a server with k3s. The manifests and the passwords are in the private repository `hp-gitops`, in `overlays/property/prod`. The sign-in page shows the usernames and passwords of the demo accounts to everybody, so there may only be demo data.
+
+A database that had companies before the checklists came gets the new tables, but no demo checklists or inspections: the seed with `--only-when-empty` does nothing there. Publish a checklist by hand, or run the seed without it, which removes everything that was there.
 
 - The BFF serves the built app, so both have one origin. `build-bff` makes that build.
 - A tag such as `property-v0.1.1` makes the images, and Argo CD starts them. A push to `main` does not.

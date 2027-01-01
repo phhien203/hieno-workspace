@@ -16,7 +16,7 @@ import {
   sectionsFor,
   visibleSections,
   withoutHidden,
-} from './index'
+} from './index.ts'
 
 function item(id: string, change: Partial<ChecklistItem> = {}): ChecklistItem {
   return {
@@ -221,7 +221,7 @@ describe('the problems of a checklist', () => {
   it('find a rule that some buildings can never meet', () => {
     const homes = section([HEATING], ['residential'], 'homes')
     expect(messages(homes, section([PRESSURE], ['residential']))).toEqual([])
-    expect(messages(homes, section([PRESSURE]))[0][1]).toMatch(/never get/)
+    expect(messages(homes, section([PRESSURE]))[0]?.[1]).toMatch(/never get/)
   })
 
   it('find what is not finished', () => {

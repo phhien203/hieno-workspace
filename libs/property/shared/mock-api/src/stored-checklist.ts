@@ -14,6 +14,7 @@ import type {
 import {
   BUILDING_KINDS,
   LIMITS,
+  countQuestions,
   hasOptions,
   isSame,
   sectionsFor,
@@ -51,7 +52,7 @@ export function toChecklistSummary(
   return {
     id,
     name,
-    questionCount: sections.flatMap(({ items }) => items).length,
+    questionCount: countQuestions(sections),
     updatedAt,
     publishedNumber: published?.number ?? null,
     hasChanges: hasChanges(checklist),
@@ -70,9 +71,7 @@ export function toChoice(
 ): ChecklistChoice | undefined {
   if (!published) return undefined
 
-  const questionCount = sectionsFor(published.sections, kind).flatMap(
-    ({ items }) => items,
-  ).length
+  const questionCount = countQuestions(sectionsFor(published.sections, kind))
   return questionCount > 0
     ? { id, name: published.name, questionCount }
     : undefined

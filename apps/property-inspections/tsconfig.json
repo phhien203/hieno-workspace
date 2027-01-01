@@ -4,6 +4,7 @@
     "isolatedModules": true,
     "noImplicitOverride": true,
     "noImplicitReturns": true,
+    "rewriteRelativeImportExtensions": true,
     "types": []
   },
   "angularCompilerOptions": {

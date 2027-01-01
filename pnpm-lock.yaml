@@ -518,6 +518,12 @@ importers:
       '@property/api-contract':
         specifier: workspace:^
         version: link:../../libs/property/shared/api-contract
+      '@property/checklist-rules':
+        specifier: workspace:^
+        version: link:../../libs/property/shared/checklist-rules
+      '@property/demo-data':
+        specifier: workspace:^
+        version: link:../../libs/property/shared/demo-data
       '@property/http-server':
         specifier: workspace:^
         version: link:../../libs/property/server/http-server
@@ -1030,6 +1036,19 @@ importers:
         specifier: 'catalog:'
         version: 4.1.12(@types/node@24.19.5)(@vitest/browser-playwright@4.1.12)(@vitest/browser@4.1.12)(@vitest/coverage-v8@4.1.12)(jsdom@31.3.0)(msw@3.0.13(@types/node@24.19.5)(supports-color@7.2.0)(typescript@6.0.3)(vite@8.4.6(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@7.2.0))(sass-embedded@1.108.2)(sass@1.108.2)(yaml@2.9.1)))(vite@8.4.6(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@7.2.0))(sass-embedded@1.108.2)(sass@1.108.2)(yaml@2.9.1))
 
+  libs/property/shared/demo-data:
+    dependencies:
+      '@property/api-contract':
+        specifier: workspace:^
+        version: link:../api-contract
+    devDependencies:
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.5
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+
   libs/property/shared/mock-api:
     dependencies:
       '@property/api-contract':
@@ -1041,6 +1060,9 @@ importers:
       '@property/checklist-rules':
         specifier: workspace:^
         version: link:../checklist-rules
+      '@property/demo-data':
+        specifier: workspace:^
+        version: link:../demo-data
       msw:
         specifier: 'catalog:'
         version: 3.0.13(@types/node@24.19.5)(supports-color@7.2.0)(typescript@6.0.3)(vite@8.4.6(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@7.2.0))(sass-embedded@1.108.2)(sass@1.108.2)(yaml@2.9.1))
@@ -6460,6 +6482,7 @@ packages:
 
   openapi-typescript@7.13.0:
     resolution: {integrity: sha512-EFP392gcqXS7ntPvbhBzbF8TyBA+baIYEm791Hy5YkjDYKTnk/Tn5OQeKm5BIZvJihpp8Zzr4hzx0Irde1LNGQ==}
+    deprecated: openapi-typescript is in maintenance mode, and will not be getting any new updates or security fixes. please move to an alternative package.
     hasBin: true
     peerDependencies:
       typescript: ^5.x

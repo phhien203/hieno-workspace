@@ -1,11 +1,10 @@
 import type { Building, BuildingPage } from '@property/api-contract'
 import { type Selectable, sql } from 'kysely'
+import { PAGE_SIZE, pageAt } from '../../common/paging.ts'
 import type { Tables, Work } from '../../infra/db/database.ts'
 import type { BuildingInput, BuildingQuery } from './buildings.schemas.ts'
 
 // All of these need a transaction of `inCompany`. Without it, the database hides every row.
-
-const PAGE_SIZE = 10
 
 const COLUMNS = {
   name: sql`name collate "fi-x-icu"`,
@@ -27,8 +26,7 @@ export async function listBuildings(
     .select(({ fn }) => fn.countAll<string>().as('count'))
     .executeTakeFirstOrThrow()
   const total = Number(count)
-  const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE))
-  const page = Math.min(wanted, pageCount)
+  const { page, pageCount, offset } = pageAt(total, wanted)
   const rows = await found
     .selectAll()
     // What nobody has inspected is older than everything else.
@@ -38,7 +36,7 @@ export async function listBuildings(
     .orderBy(COLUMNS.name)
     .orderBy('id')
     .limit(PAGE_SIZE)
-    .offset((page - 1) * PAGE_SIZE)
+    .offset(offset)
     .execute()
   return { items: rows.map(toBuilding), page, pageCount, total }
 }

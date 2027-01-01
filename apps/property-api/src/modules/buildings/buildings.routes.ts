@@ -1,6 +1,5 @@
-import { HttpProblem } from '@property/http-server'
-import { type Request, Router } from 'express'
-import { z } from 'zod'
+import { Router } from 'express'
+import { conflict, idOf, notFound, parse } from '../../common/requests.ts'
 import { inCompany } from '../../common/tenancy/companies.ts'
 import type { Database } from '../../infra/db/database.ts'
 import {
@@ -67,34 +66,11 @@ export function buildingRoutes(database: Database): Router {
         const saved = await updateBuilding(transaction, id, version, input)
         if (saved) return saved
 
-        throw (await findBuilding(transaction, id))
-          ? new HttpProblem(
-              409,
-              'conflict',
-              'Somebody saved after you read this',
-            )
-          : notFound()
+        throw (await findBuilding(transaction, id)) ? conflict() : notFound()
       },
     )
     response.json(building)
   })
 
   return router
-}
-
-const notFound = () =>
-  new HttpProblem(404, 'not-found', 'There is no such thing')
-
-/** Postgres fails on an id with another shape. */
-function idOf(text: string): string {
-  if (!z.guid().safeParse(text).success) throw notFound()
-  return text
-}
-
-function parse<T extends z.ZodType>(schema: T, { body }: Request): z.output<T> {
-  const result = schema.safeParse(body)
-  if (!result.success) {
-    throw new HttpProblem(422, 'invalid', 'Some fields are not valid')
-  }
-  return result.data
 }

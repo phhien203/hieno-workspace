@@ -1,12 +1,23 @@
-import type { BuildingKind, Role } from '@property/api-contract'
+import type {
+  BuildingKind,
+  ChecklistSection,
+  Role,
+} from '@property/api-contract'
+import { sectionsFor, withoutHidden } from '@property/checklist-rules'
+import { QUICK, YEARLY, demoAnswers } from '@property/demo-data'
 import { readSettings } from '@property/http-server'
 import { z } from 'zod'
-import { connect } from './database.ts'
+import { type Work, connect } from './database.ts'
 
 // The ids of infra/property/property-realm.json. Noora belongs to no company.
 const AINO = '11111111-1111-4111-8111-111111111111'
 const MIKKO = '22222222-2222-4222-8222-222222222222'
 const SOFIA = '33333333-3333-4333-8333-333333333333'
+const NAMES: Readonly<Record<string, string>> = {
+  [AINO]: 'Aino Virtanen',
+  [MIKKO]: 'Mikko Laine',
+  [SOFIA]: 'Sofia Lindberg',
+}
 
 type Row = readonly [
   string,
@@ -51,6 +62,11 @@ const COMPANIES = [
     },
     roles: { [AINO]: 'admin', [MIKKO]: 'inspector' },
     buildings: NORTHSIDE,
+    publisher: AINO,
+    checklists: [
+      { name: 'Quick round', sections: QUICK, isYearly: false },
+      { name: 'Yearly inspection', sections: YEARLY, isYearly: true },
+    ],
   },
   {
     slug: 'harbour',
@@ -63,8 +79,20 @@ const COMPANIES = [
     },
     roles: { [AINO]: 'inspector', [SOFIA]: 'admin' },
     buildings: HARBOUR,
+    publisher: SOFIA,
+    checklists: [{ name: 'Basic round', sections: QUICK, isYearly: false }],
   },
-] satisfies readonly { roles: Record<string, Role>; [key: string]: unknown }[]
+] satisfies readonly {
+  roles: Record<string, Role>
+  checklists: readonly DemoChecklist[]
+  [key: string]: unknown
+}[]
+
+interface DemoChecklist {
+  readonly name: string
+  readonly sections: readonly ChecklistSection[]
+  readonly isYearly: boolean
+}
 
 const { OWNER_DATABASE_URL } = readSettings(
   z.object({ OWNER_DATABASE_URL: z.url() }),
@@ -85,7 +113,9 @@ await database.transaction().execute(async (transaction) => {
     if (any) return
   }
   await transaction.deleteFrom('tenants').execute()
-  for (const { slug, name, colors, roles, buildings } of COMPANIES) {
+  for (const company of COMPANIES) {
+    const { slug, name, colors, roles, buildings, publisher, checklists } =
+      company
     const { id } = await transaction
       .insertInto('tenants')
       .values({ slug, name, logo_url: `/demo-logos/${slug}.svg`, ...colors })
@@ -101,7 +131,7 @@ await database.transaction().execute(async (transaction) => {
         })),
       )
       .execute()
-    await transaction
+    const rows = await transaction
       .insertInto('buildings')
       .values(
         buildings.map(
@@ -116,7 +146,79 @@ await database.transaction().execute(async (transaction) => {
           }),
         ),
       )
+      .returning(['id', 'kind', 'last_inspected_on'])
       .execute()
+    for (const checklist of checklists) {
+      await publish(transaction, id, checklist, NAMES[publisher] ?? '')
+    }
+    await inspect(transaction, id, rows, Object.keys(roles), checklists)
   }
 })
 await database.destroy()
+
+async function publish(
+  transaction: Work,
+  tenantId: string,
+  { name, sections }: DemoChecklist,
+  publisherName: string,
+) {
+  const publishedAt = new Date('2026-05-04T07:00:00Z')
+  const values = {
+    tenant_id: tenantId,
+    name,
+    sections: JSON.stringify(sections),
+  }
+  const { id } = await transaction
+    .insertInto('checklists')
+    .values({ ...values, updated_at: publishedAt, published_number: 1 })
+    .returning('id')
+    .executeTakeFirstOrThrow()
+  await transaction
+    .insertInto('checklist_versions')
+    .values({
+      ...values,
+      checklist_id: id,
+      number: 1,
+      published_at: publishedAt,
+      publisher_name: publisherName,
+    })
+    .execute()
+}
+
+/** Gives each building with a date the inspection that explains the date. */
+async function inspect(
+  transaction: Work,
+  tenantId: string,
+  buildings: readonly {
+    id: string
+    kind: BuildingKind
+    last_inspected_on: string | null
+  }[],
+  inspectors: readonly string[],
+  checklists: readonly DemoChecklist[],
+) {
+  for (const [index, building] of buildings.entries()) {
+    const checklist = checklists[index % checklists.length]
+    const inspector = inspectors[index % inspectors.length]
+    const day = building.last_inspected_on
+    if (!day || !checklist || !inspector) continue
+
+    const sections = sectionsFor(checklist.sections, building.kind)
+    const answers = demoAnswers(sections, index, checklist.isYearly)
+    await transaction
+      .insertInto('inspections')
+      .values({
+        tenant_id: tenantId,
+        building_id: building.id,
+        inspector_subject: inspector,
+        inspector_name: NAMES[inspector] ?? '',
+        checklist_name: checklist.name,
+        checklist_number: 1,
+        started_at: new Date(`${day}T08:00:00Z`),
+        submitted_at: new Date(`${day}T09:30:00Z`),
+        sections: JSON.stringify(sections),
+        answers: JSON.stringify(withoutHidden(sections, answers)),
+      })
+      .execute()
+  }
+}

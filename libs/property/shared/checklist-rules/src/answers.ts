@@ -3,7 +3,7 @@ import type {
   ChecklistItem,
   ChecklistSection,
 } from '@property/api-contract'
-import { answersOf, hasOptions } from './problems'
+import { answersOf, hasOptions } from './problems.ts'
 
 /** The parts of an answer that the rules need. */
 export interface AnswerValues {
@@ -29,6 +29,11 @@ export function sectionsFor(
     ({ buildingKinds }) =>
       buildingKinds.length === 0 || buildingKinds.includes(kind),
   )
+}
+
+/** All questions, also those that depend on an answer. */
+export function countQuestions(sections: readonly ChecklistSection[]): number {
+  return sections.flatMap(({ items }) => items).length
 }
 
 /** The questions to ask with these answers. A section without questions is left out. */
@@ -174,8 +179,9 @@ export function formatAnswer(
   values: readonly string[],
 ): string {
   if (isBlank(values)) return ''
-  if (item.type === 'text') return values[0]
-  if (item.type === 'number') return `${values[0].trim()} ${item.unit}`.trim()
+  const [first = ''] = values
+  if (item.type === 'text') return first
+  if (item.type === 'number') return `${first.trim()} ${item.unit}`.trim()
   return answersOf(item)
     .filter(({ value }) => values.includes(value))
     .map(({ label }) => label)

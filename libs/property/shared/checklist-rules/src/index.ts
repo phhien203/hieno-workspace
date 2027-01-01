@@ -1,6 +1,7 @@
 export {
   type AnswerValues,
   countAnswers,
+  countQuestions,
   formatAnswer,
   isComplete,
   isFault,
@@ -9,13 +10,13 @@ export {
   sectionsFor,
   visibleSections,
   withoutHidden,
-} from './answers'
-export { BUILDING_KINDS, KIND_NAMES } from './building-kinds'
-export { type ChecklistChanges, changesBetween, isSame } from './changes'
-export { LIMITS } from './limits'
+} from './answers.ts'
+export { BUILDING_KINDS, KIND_NAMES } from './building-kinds.ts'
+export { type ChecklistChanges, changesBetween, isSame } from './changes.ts'
+export { LIMITS } from './limits.ts'
 export {
   type ChecklistProblem,
   answersOf,
   findProblems,
   hasOptions,
-} from './problems'
+} from './problems.ts'

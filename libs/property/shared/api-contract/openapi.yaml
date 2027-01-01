@@ -4,7 +4,7 @@ info:
   version: 0.1.0
   description: >-
     The contract between the apps and the backend. The mock backend answers all of it. The BFF and
-    the API answer the session and the buildings so far. The browser only has a session cookie,
+    the API answer everything but the demo users, the reset and the brand. The browser only has a session cookie,
     never a token. The BFF refuses a change without the header `X-Requested-By`. People sign in at
     `/auth/login?returnTo=`, which is a page and not a part of this API.
 paths:
@@ -341,7 +341,7 @@ paths:
       - $ref: '#/components/parameters/Inspection'
     post:
       operationId: addPhoto
-      summary: Upload a photo. It belongs to an answer once that answer has its id.
+      summary: Upload a photo of 2 MB at most. It belongs to an answer once that answer has its id.
       requestBody:
         required: true
         content:
@@ -360,6 +360,7 @@ paths:
         '401': { $ref: '#/components/responses/Problem' }
         '403': { $ref: '#/components/responses/Problem' }
         '404': { $ref: '#/components/responses/Problem' }
+        '413': { $ref: '#/components/responses/Problem' }
         '422': { $ref: '#/components/responses/Problem' }
         '507': { $ref: '#/components/responses/Problem' }
   /api/tenants/{tenant}/photos/{photoId}:

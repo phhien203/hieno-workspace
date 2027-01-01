@@ -14,6 +14,7 @@
     "@property/api-contract": "workspace:^",
     "@property/brand-colors": "workspace:^",
     "@property/checklist-rules": "workspace:^",
+    "@property/demo-data": "workspace:^",
     "msw": "catalog:"
   },
   "devDependencies": {

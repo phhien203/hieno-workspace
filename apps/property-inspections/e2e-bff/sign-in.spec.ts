@@ -1,19 +1,7 @@
-import { type Page, expect, test } from '@playwright/test'
+import { expect, test } from '@playwright/test'
+import { fillIn, signIn } from './property'
 
 const SESSION = '__Host-property-session'
-
-async function fillIn(page: Page, name: string) {
-  await page.getByLabel('Username or email').fill(name)
-  await page.getByLabel('Password', { exact: true }).fill(name)
-  await page.getByRole('button', { name: 'Sign In' }).click()
-}
-
-async function signIn(page: Page, name: string, address = '/') {
-  await page.goto(address)
-  await page.getByRole('link', { name: 'Sign in' }).click()
-  await fillIn(page, name)
-  await page.waitForURL(/localhost:4325/)
-}
 
 test('people come back to the page that they wanted', async ({ page }) => {
   const address = '/t/northside/buildings?search=Birch'
@@ -24,10 +12,9 @@ test('people come back to the page that they wanted', async ({ page }) => {
     page.getByRole('heading', { level: 1, name: 'Birch House' }),
   ).toBeVisible()
 
-  // The API has no inspections yet, so nothing in the app offers them.
-  await expect(page.getByRole('link', { name: 'Edit building' })).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Inspections' })).toBeHidden()
-  await expect(page.getByRole('link', { name: 'Checklists' })).toBeHidden()
+  // The API cannot change the brand yet, so nothing in the app offers it.
+  await expect(page.getByRole('link', { name: 'Checklists' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Branding' })).toBeHidden()
 })
 
 test('the sign-in page shows accounts to try the demo', async ({ page }) => {

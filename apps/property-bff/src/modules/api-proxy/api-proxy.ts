@@ -39,6 +39,8 @@ export function apiProxy(
     }
     const stop = new AbortController()
     response.on('close', () => stop.abort())
+    // A photo can take a while from a cellar.
+    const limit = /\/photos(\/|$)/.test(target.pathname) ? 60_000 : 15_000
     const hasBody = !['GET', 'HEAD'].includes(request.method)
 
     const answer = await fetch(target, {
@@ -49,7 +51,7 @@ export function apiProxy(
         duplex: 'half' as const,
       }),
       redirect: 'error',
-      signal: AbortSignal.any([stop.signal, AbortSignal.timeout(15_000)]),
+      signal: AbortSignal.any([stop.signal, AbortSignal.timeout(limit)]),
     }).catch((error) => {
       throw new HttpProblem(503, 'unavailable', 'We cannot reach the service', {
         cause: error,

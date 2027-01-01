@@ -9,8 +9,15 @@ import type { Person } from '../auth/tokens.ts'
  * offer the rest.
  */
 export const PERMISSIONS: Readonly<Record<Role, readonly Permission[]>> = {
-  admin: ['building.read', 'building.create', 'building.update'],
-  inspector: ['building.read'],
+  admin: [
+    'building.read',
+    'building.create',
+    'building.update',
+    'inspection.read',
+    'inspection.perform',
+    'checklist.manage',
+  ],
+  inspector: ['building.read', 'inspection.read', 'inspection.perform'],
 }
 
 /** A transaction that sees the companies of this person, and nothing in them. */

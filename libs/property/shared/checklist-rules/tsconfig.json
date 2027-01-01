@@ -1,8 +1,12 @@
 {
   "extends": "../../../../tsconfig.base.json",
   "compilerOptions": {
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
     "isolatedModules": true,
+    "noEmit": true,
     "noImplicitReturns": true,
+    "noUncheckedIndexedAccess": true,
     "types": ["node"]
   },
   "include": ["src/**/*.ts", "vitest.config.ts"]

@@ -1,0 +1,18 @@
+{
+  "name": "@property/demo-data",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/property/shared/demo-data/src",
+  "tags": ["scope:property", "platform:shared", "type:util"],
+  "targets": {
+    "typecheck": {
+      "command": "tsc -p tsconfig.json --noEmit",
+      "cache": true,
+      "dependsOn": ["^build"],
+      "inputs": ["default", "^production"],
+      "options": {
+        "cwd": "{projectRoot}"
+      }
+    }
+  }
+}
